@@ -40,7 +40,7 @@ jobs:
       - name: golangci-lint
         uses: golangci/golangci-lint-action@v9.3.0
         with:
-          version: v2.15.0
+          version: v2.16.0
           # Only fail on issues introduced by the PR. Pre-existing, documented
           # baseline findings never block builds, and a future linter upgrade
           # can't retroactively turn every open PR red (the CodeQL failure mode).
