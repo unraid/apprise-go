@@ -4,36 +4,95 @@ import (
 	"fmt"
 	"net/url"
 	"regexp"
+	"strings"
 )
 
-const serverChanURL = "https://sctapi.ftqq.com/%s.send"
+const (
+	serverChanURL    = "https://sctapi.ftqq.com/%s.send"
+	serverChanSC3URL = "https://%s.push.ft07.com/send/%s.send"
+	serverChanMaxURL = "https://%s.max.ft07.com/%s.send"
+)
 
 type ServerChanTarget struct {
-	token string
+	token    string
+	endpoint string
 }
 
-// serverChanTokenRe mirrors upstream's token regex.
-var serverChanTokenRe = regexp.MustCompile(`(?i)^[a-z0-9-]+$`)
+var (
+	// serverChanTokenRe mirrors upstream's token regex for Turbo and SC3 keys.
+	serverChanTokenRe = regexp.MustCompile(`(?i)^[a-z0-9-]+$`)
+	// serverChanMaxTokenRe matches ServerChan Max SendKeys (strictly case-sensitive).
+	serverChanMaxTokenRe = regexp.MustCompile(`^scx-([1-9][0-9]{0,19})-(.+)$`)
+	// serverChanSC3TokenRe matches ServerChan3 SendKeys.
+	serverChanSC3TokenRe = regexp.MustCompile(`^sctp([0-9]+)t`)
+)
+
+func resolveServerChanEndpoint(rawToken string) (string, string, error) {
+	token := strings.TrimSpace(rawToken)
+	if token == "" {
+		return "", "", fmt.Errorf("missing token")
+	}
+
+	if strings.HasPrefix(token, "scx-") {
+		match := serverChanMaxTokenRe.FindStringSubmatch(token)
+		if len(match) != 3 || strings.ContainsAny(match[2], " \t\r\n/?#\\") {
+			return "", "", fmt.Errorf("invalid serverchan max sendkey format")
+		}
+		return token, fmt.Sprintf(serverChanMaxURL, match[1], token), nil
+	}
+
+	if strings.HasPrefix(token, "sctp") {
+		match := serverChanSC3TokenRe.FindStringSubmatch(token)
+		if len(match) != 2 || !serverChanTokenRe.MatchString(token) {
+			return "", "", fmt.Errorf("invalid serverchan3 sendkey format")
+		}
+		return token, fmt.Sprintf(serverChanSC3URL, match[1], token), nil
+	}
+
+	if !serverChanTokenRe.MatchString(token) {
+		return "", "", fmt.Errorf("invalid serverchan api token")
+	}
+
+	return token, fmt.Sprintf(serverChanURL, token), nil
+}
 
 func NewServerChanTarget(target *ParsedURL) (*ServerChanTarget, error) {
-	token := target.Host
-	if token == "" {
-		segments := splitPath(target.Path)
-		if len(segments) > 0 {
-			token = segments[0]
-		}
-	}
-	if token == "" {
-		return nil, fmt.Errorf("missing token")
-	}
-	if !serverChanTokenRe.MatchString(token) {
-		return nil, fmt.Errorf("invalid serverchan api token: %q", token)
+	if target == nil {
+		return nil, fmt.Errorf("missing target")
 	}
 
-	return &ServerChanTarget{token: token}, nil
+	rawToken := strings.TrimSpace(target.Host)
+	if rawToken == "" {
+		segments := splitPath(target.Path)
+		if len(segments) > 0 {
+			rawToken = segments[0]
+		}
+	}
+	if queryToken, ok := target.Query["token"]; ok && strings.TrimSpace(queryToken) != "" {
+		rawToken = queryToken
+	}
+
+	token, endpoint, err := resolveServerChanEndpoint(rawToken)
+	if err != nil {
+		return nil, err
+	}
+
+	return &ServerChanTarget{
+		token:    token,
+		endpoint: endpoint,
+	}, nil
 }
 
 func (s *ServerChanTarget) BuildRequest(body, title string, notifyType NotifyType) (RequestSpec, error) {
+	endpoint := s.endpoint
+	if endpoint == "" {
+		var err error
+		_, endpoint, err = resolveServerChanEndpoint(s.token)
+		if err != nil {
+			return RequestSpec{}, err
+		}
+	}
+
 	values := url.Values{}
 	values.Set("title", title)
 	values.Set("desp", body)
@@ -47,7 +106,7 @@ func (s *ServerChanTarget) BuildRequest(body, title string, notifyType NotifyTyp
 
 	return RequestSpec{
 		Method:  "POST",
-		URL:     fmt.Sprintf(serverChanURL, s.token),
+		URL:     endpoint,
 		Headers: headers,
 		Body:    values.Encode(),
 	}, nil
