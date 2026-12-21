@@ -107,6 +107,22 @@ func TestAppriseSendNoTargets(t *testing.T) {
 	}
 }
 
+func TestAppriseSendNotiflyErrorOmitsCredential(t *testing.T) {
+	const rawURL = "NoTiFlY://fixture-notifly-api-key/workflow"
+	err := Send([]string{rawURL}, "hello")
+	if err == nil || err.Error() != "notifly: no Notifly subscribers" {
+		t.Fatalf("send error = %v, want provider and cause without URL", err)
+	}
+
+	var targetErr *TargetError
+	if !errors.As(err, &targetErr) || targetErr.URL != rawURL {
+		t.Fatalf("send error does not preserve the configured target URL")
+	}
+	if targetErr.Err == nil || !errors.Is(err, targetErr.Err) {
+		t.Fatalf("send error does not wrap the provider failure")
+	}
+}
+
 func TestAppriseAddRejectsUnsupportedSchema(t *testing.T) {
 	err := New().Add("unknown://example.com")
 	if err == nil || !strings.Contains(err.Error(), "unsupported URL scheme: unknown") {
