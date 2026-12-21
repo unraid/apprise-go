@@ -1,0 +1,34 @@
+[
+  {
+    "name": "default",
+    "requests": [
+      {
+        "body": "{\"message\": \"Service restored\", \"priority\": \"normal\"}",
+        "headers": {
+          "accept": "application/json",
+          "content-type": "application/json",
+          "idempotency-key": "<volatile>",
+          "user-agent": "anypush-apprise/2.4.0"
+        },
+        "method": "POST",
+        "url": "https://anypush.app/h/abcdefghijklmnopqrstuvw2"
+      }
+    ]
+  },
+  {
+    "name": "delivery-options",
+    "requests": [
+      {
+        "body": "{\"message\": \"New alert\", \"priority\": \"high\", \"title\": \"Maintenance\", \"url\": \"https://example.com/details\"}",
+        "headers": {
+          "accept": "application/json",
+          "content-type": "application/json",
+          "idempotency-key": "<volatile>",
+          "user-agent": "anypush-apprise/2.4.0"
+        },
+        "method": "POST",
+        "url": "https://anypush.app/h/abcdefghijklmnopqrstuvw2"
+      }
+    ]
+  }
+]

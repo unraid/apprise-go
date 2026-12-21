@@ -1,0 +1,32 @@
+[
+  {
+    "name": "with-icon",
+    "requests": [
+      {
+        "body": "{\"text\": \"Service restored\", \"iconUrl\": \"https://raw.githubusercontent.com/unraid/apprise-go/main/assets/themes/default/apprise-info-128x128.png\"}",
+        "headers": {
+          "accept": "application/json",
+          "content-type": "application/json",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://push.getnotifyapp.com/notify-json/demo-group?token=demo-token"
+      }
+    ]
+  },
+  {
+    "name": "urgent-thread",
+    "requests": [
+      {
+        "body": "{\"text\": \"New alert\", \"title\": \"Maintenance\", \"groupType\": \"backups\", \"timeSensitive\": true}",
+        "headers": {
+          "accept": "application/json",
+          "content-type": "application/json",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://push.getnotifyapp.com/notify-json/demo-device?token=demo-token"
+      }
+    ]
+  }
+]

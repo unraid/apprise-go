@@ -360,6 +360,9 @@ func TargetSchemaName(schema string) string {
 }
 
 var targetBuilders = map[string]buildTargetFunc{
+	"opush":         NewOpushTarget,
+	"notifyapp":     NewNotifyAppTarget,
+	"anypush":       NewAnypushTarget,
 	"amqp":          func(p *ParsedURL) (Sender, error) { return NewAMQPTarget(p) },
 	"amqps":         func(p *ParsedURL) (Sender, error) { return NewAMQPTarget(p) },
 	"cliq":          func(p *ParsedURL) (Sender, error) { return NewCliqTarget(p) },

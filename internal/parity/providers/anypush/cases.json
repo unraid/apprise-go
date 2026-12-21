@@ -1,0 +1,13 @@
+[
+  {
+    "name": "default",
+    "url": "anypush://ABCDEFGHIJKLMNOPQRSTUVW2",
+    "body": "Service restored"
+  },
+  {
+    "name": "delivery-options",
+    "url": "anypush://placeholder?token=abcdefghijklmnopqrstuvw2&priority=urge&url=https%3A%2F%2Fexample.com%2Fdetails",
+    "body": "New alert",
+    "title": "Maintenance"
+  }
+]
