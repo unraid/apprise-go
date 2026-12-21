@@ -73,5 +73,13 @@
     "body": "# Heading\n**Bold** [link](https://example.com?a=1&b=2) & `code <b>`",
     "title": "Title",
     "body_format": "markdown"
+  },
+  {
+    "name": "block-header-literal-limit",
+    "url": "slack://T1/B2/token?blocks=yes&image=no&footer=no&timestamp=no",
+    "body": "**body**",
+    "body_format": "markdown",
+    "title": "<Run> XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX & title continued beyond allowed width",
+    "type": "info"
   }
 ]

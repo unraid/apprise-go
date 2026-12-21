@@ -859,6 +859,16 @@ func dynamicOverflowLimits(schema string, target *ParsedURL, base overflowLimits
 	}
 
 	switch strings.ToLower(strings.TrimSpace(schema)) {
+	case "slack":
+		mode := slackNormalizeMode(target.Query["mode"])
+		if parseBool(target.Query["blocks"], false) && strings.TrimSpace(target.Query["template"]) == "" &&
+			mode != slackModeWorkflow && mode != slackModeTrigger {
+			base.titleMax = slackBlockTitleMax
+			base.bodyMax = 3000
+			return base, true
+		}
+		return base, false
+
 	case "github":
 		plugin, err := NewGitHubTarget(target)
 		if err != nil {

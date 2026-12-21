@@ -183,5 +183,20 @@
         "url": "https://hooks.slack.com/services/T1/B2/token"
       }
     ]
+  },
+  {
+    "name": "block-header-literal-limit",
+    "requests": [
+      {
+        "body": "{\"attachments\": [{\"blocks\": [{\"type\": \"header\", \"text\": {\"type\": \"plain_text\", \"text\": \"&lt;Run&gt; XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX\", \"emoji\": true}}, {\"type\": \"section\", \"text\": {\"type\": \"mrkdwn\", \"text\": \"*body*\"}}], \"color\": \"#3AA3E3\"}]}",
+        "headers": {
+          "accept": "application/json",
+          "content-type": "application/json; charset=utf-8",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://hooks.slack.com/services/T1/B2/token"
+      }
+    ]
   }
 ]

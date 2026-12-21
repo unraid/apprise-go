@@ -9,6 +9,8 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+	"unicode"
+	"unicode/utf8"
 )
 
 const (
@@ -573,7 +575,7 @@ func (s *SlackTarget) buildPayload(body, title string, notifyType NotifyType) (m
 			},
 		}
 		blocks := []any{blockText}
-		if title != "" {
+		if title := slackBlockTitle(title); title != "" {
 			header := map[string]any{
 				"type": "header",
 				"text": map[string]any{
@@ -640,6 +642,23 @@ func (s *SlackTarget) buildPayload(body, title string, notifyType NotifyType) (m
 	}
 
 	return payload, nil
+}
+
+const slackBlockTitleMax = 150
+
+func slackBlockTitle(title string) string {
+	var header strings.Builder
+	remaining := slackBlockTitleMax
+	for _, char := range title {
+		escaped := escapeSlackText(string(char))
+		width := utf8.RuneCountInString(escaped)
+		if width > remaining {
+			break
+		}
+		header.WriteString(escaped)
+		remaining -= width
+	}
+	return strings.TrimRightFunc(header.String(), unicode.IsSpace)
 }
 
 func escapeSlackText(text string) string {
