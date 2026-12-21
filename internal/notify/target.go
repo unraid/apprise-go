@@ -957,6 +957,8 @@ var targetBuilders = map[string]buildTargetFunc{
 	"cups":        func(parsed *ParsedURL) (Sender, error) { return NewIPPTarget(parsed) },
 	"cupss":       func(parsed *ParsedURL) (Sender, error) { return NewIPPTarget(parsed) },
 	"groundmail":  func(parsed *ParsedURL) (Sender, error) { return NewGroundmailTarget(parsed) },
+	"kakaotalk":   func(parsed *ParsedURL) (Sender, error) { return NewKakaoTalkTarget(parsed) },
+	"kakao":       func(parsed *ParsedURL) (Sender, error) { return NewKakaoTalkTarget(parsed) },
 	"telegram": func(parsed *ParsedURL) (Sender, error) {
 		return NewTelegramTarget(parsed)
 	},

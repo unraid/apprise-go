@@ -1,6 +1,8 @@
 package notify
 
 var chatSchemas = map[string]struct{}{
+	"kakaotalk":  {},
+	"kakao":      {},
 	"instagram":  {},
 	"discord":    {},
 	"feishu":     {},

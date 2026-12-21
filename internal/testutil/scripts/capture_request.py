@@ -710,7 +710,9 @@ def capture_request(url, body, title, notify_type, body_format=None, attach=None
         response = requests.Response()
         response.status_code = 200
         hostname = parsed.hostname or ""
-        if (provided_headers or {}).get("Content-Type") == "application/ipp":
+        if hostname == "kauth.kakao.com" and parsed.path == "/oauth/token":
+            response._content = b'{"access_token":"fixture-kakao-access","expires_in":3600}'
+        elif (provided_headers or {}).get("Content-Type") == "application/ipp":
             response._content = bytes((1, 1, 0, 0, 0, 0, 0, 1, 3))
         elif hostname == "callmemcp.com" and parsed.path == "/text":
             response._content = b'{"delivered":true}'

@@ -1,0 +1,65 @@
+[
+  {
+    "name": "token-owner",
+    "requests": [
+      {
+        "body": "grant_type=refresh_token&client_id=fakeclient&refresh_token=fake_refresh&client_secret=fakesecret",
+        "headers": {
+          "accept": "application/json",
+          "content-type": "application/x-www-form-urlencoded",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://kauth.kakao.com/oauth/token"
+      },
+      {
+        "body": "template_object=%7B%22object_type%22%3A+%22text%22%2C+%22text%22%3A+%22Alert%5Cr%5CnFixture+message%22%2C+%22link%22%3A+%7B%22web_url%22%3A+%22https%3A%2F%2Fdevelopers.kakao.com%22%2C+%22mobile_web_url%22%3A+%22https%3A%2F%2Fdevelopers.kakao.com%22%7D%7D",
+        "headers": {
+          "accept": "application/json",
+          "authorization": "Bearer fixture-kakao-access",
+          "content-type": "application/x-www-form-urlencoded",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://kapi.kakao.com/v2/api/talk/memo/default/send"
+      }
+    ]
+  },
+  {
+    "name": "friends",
+    "requests": [
+      {
+        "body": "grant_type=refresh_token&client_id=fakeclient&refresh_token=fake_refresh",
+        "headers": {
+          "accept": "application/json",
+          "content-type": "application/x-www-form-urlencoded",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://kauth.kakao.com/oauth/token"
+      },
+      {
+        "body": "template_object=%7B%22object_type%22%3A+%22text%22%2C+%22text%22%3A+%22Fixture+message%22%2C+%22link%22%3A+%7B%22web_url%22%3A+%22https%3A%2F%2Fexample.test%22%2C+%22mobile_web_url%22%3A+%22https%3A%2F%2Fexample.test%22%7D%7D&receiver_uuids=%5B%22Afriend%22%5D",
+        "headers": {
+          "accept": "application/json",
+          "authorization": "Bearer fixture-kakao-access",
+          "content-type": "application/x-www-form-urlencoded",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://kapi.kakao.com/v1/api/talk/friends/message/default/send"
+      },
+      {
+        "body": "template_object=%7B%22object_type%22%3A+%22text%22%2C+%22text%22%3A+%22Fixture+message%22%2C+%22link%22%3A+%7B%22web_url%22%3A+%22https%3A%2F%2Fexample.test%22%2C+%22mobile_web_url%22%3A+%22https%3A%2F%2Fexample.test%22%7D%7D&receiver_uuids=%5B%22Zfriend%22%5D",
+        "headers": {
+          "accept": "application/json",
+          "authorization": "Bearer fixture-kakao-access",
+          "content-type": "application/x-www-form-urlencoded",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://kapi.kakao.com/v1/api/talk/friends/message/default/send"
+      }
+    ]
+  }
+]
