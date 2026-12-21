@@ -697,6 +697,11 @@ def capture_request(url, body, title, notify_type, body_format=None, attach=None
             except (TypeError, ValueError):
                 pass
 
+        if parsed.hostname == "api.vk.ru" and parsed.path == "/method/messages.send":
+            fields = parse_qs(body_text, keep_blank_values=True)
+            assert 0 < int(fields["random_id"][0]) < 2**31
+            body_text = body_text.replace("random_id=" + fields["random_id"][0], "random_id=1", 1)
+
         record = {
             "method": prepared.method,
             "url": prepared.url,
@@ -719,6 +724,17 @@ def capture_request(url, body, title, notify_type, body_format=None, attach=None
         elif hostname == "api.notifly.io" and parsed.path == "/v1/events/trigger":
             response.status_code = 201
             response._content = b'{"data":{"acknowledged":true,"status":"processed"}}'
+        elif hostname == "api.vk.ru":
+            response._content = {
+                "/method/photos.getMessagesUploadServer": b'{"response":{"upload_url":"https://upload.example.com/vk/photo"}}',
+                "/method/docs.getMessagesUploadServer": b'{"response":{"upload_url":"https://upload.example.com/vk/file"}}',
+                "/method/photos.saveMessagesPhoto": b'{"response":[{"owner_id":1,"id":42,"access_key":"demo"}]}',
+                "/method/docs.save": b'{"response":{"doc":{"owner_id":1,"id":43}}}',
+            }.get(parsed.path, b'{"response":111}')
+        elif hostname == "upload.example.com" and parsed.path == "/vk/photo":
+            response._content = b'{"photo":"[123]","server":7,"hash":"hash123"}'
+        elif hostname == "upload.example.com" and parsed.path == "/vk/file":
+            response._content = b'{"file":"file123"}'
         elif hostname == "gate.whapi.cloud" and parsed.path.startswith("/messages/"):
             response._content = b'{"sent":true}'
         elif hostname.endswith(".max.ru") and parsed.path == "/uploads":

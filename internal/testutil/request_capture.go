@@ -57,7 +57,27 @@ func (c *captureTransport) RoundTrip(req *http.Request) (*http.Response, error) 
 
 	responseBody := "ok"
 	contentType := "text/plain"
-	if req.URL.Host == "gate.whapi.cloud" && strings.HasPrefix(req.URL.Path, "/messages/") {
+	if req.URL.Host == "api.vk.ru" {
+		switch req.URL.Path {
+		case "/method/photos.getMessagesUploadServer":
+			responseBody = `{"response":{"upload_url":"https://upload.example.com/vk/photo"}}`
+		case "/method/docs.getMessagesUploadServer":
+			responseBody = `{"response":{"upload_url":"https://upload.example.com/vk/file"}}`
+		case "/method/photos.saveMessagesPhoto":
+			responseBody = `{"response":[{"owner_id":1,"id":42,"access_key":"demo"}]}`
+		case "/method/docs.save":
+			responseBody = `{"response":{"doc":{"owner_id":1,"id":43}}}`
+		default:
+			responseBody = `{"response":111}`
+		}
+		contentType = "application/json"
+	} else if req.URL.Host == "upload.example.com" && req.URL.Path == "/vk/photo" {
+		responseBody = `{"photo":"[123]","server":7,"hash":"hash123"}`
+		contentType = "application/json"
+	} else if req.URL.Host == "upload.example.com" && req.URL.Path == "/vk/file" {
+		responseBody = `{"file":"file123"}`
+		contentType = "application/json"
+	} else if req.URL.Host == "gate.whapi.cloud" && strings.HasPrefix(req.URL.Path, "/messages/") {
 		responseBody = `{"sent":true}`
 		contentType = "application/json"
 	} else if strings.HasSuffix(req.URL.Host, ".max.ru") && req.URL.Path == "/uploads" {
