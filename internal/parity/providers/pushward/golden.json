@@ -3,7 +3,7 @@
     "name": "default",
     "requests": [
       {
-        "body": "{\"title\": \"apprise parity\", \"body\": \"hello from python\", \"level\": \"active\", \"icon_url\": \"https://raw.githubusercontent.com/unraid/apprise-go/main/assets/themes/default/apprise-info-128x128.png\"}",
+        "body": "{\"title\": \"apprise parity\", \"body\": \"hello from python\", \"level\": \"active\", \"source\": \"apprise\", \"source_display_name\": \"Apprise\", \"icon_url\": \"https://raw.githubusercontent.com/unraid/apprise-go/main/assets/themes/default/apprise-info-128x128.png\"}",
         "headers": {
           "accept": "*/*",
           "authorization": "Bearer hlk_apikey1234567890",
@@ -19,7 +19,7 @@
     "name": "warning-level",
     "requests": [
       {
-        "body": "{\"title\": \"title\", \"body\": \"body\", \"level\": \"time-sensitive\", \"icon_url\": \"https://raw.githubusercontent.com/unraid/apprise-go/main/assets/themes/default/apprise-warning-128x128.png\"}",
+        "body": "{\"title\": \"title\", \"body\": \"body\", \"level\": \"time-sensitive\", \"source\": \"apprise\", \"source_display_name\": \"Apprise\", \"icon_url\": \"https://raw.githubusercontent.com/unraid/apprise-go/main/assets/themes/default/apprise-warning-128x128.png\"}",
         "headers": {
           "accept": "*/*",
           "authorization": "Bearer hlk_apikey1234567890",
@@ -35,7 +35,7 @@
     "name": "explicit-level",
     "requests": [
       {
-        "body": "{\"title\": \"title\", \"body\": \"body\", \"level\": \"critical\", \"icon_url\": \"https://raw.githubusercontent.com/unraid/apprise-go/main/assets/themes/default/apprise-info-128x128.png\", \"volume\": 0.5}",
+        "body": "{\"title\": \"title\", \"body\": \"body\", \"level\": \"critical\", \"source\": \"apprise\", \"source_display_name\": \"Apprise\", \"icon_url\": \"https://raw.githubusercontent.com/unraid/apprise-go/main/assets/themes/default/apprise-info-128x128.png\", \"volume\": 0.5}",
         "headers": {
           "accept": "*/*",
           "authorization": "Bearer hlk_apikey1234567890",
@@ -51,7 +51,7 @@
     "name": "per-type-override",
     "requests": [
       {
-        "body": "{\"title\": \"title\", \"body\": \"body\", \"level\": \"passive\", \"icon_url\": \"https://raw.githubusercontent.com/unraid/apprise-go/main/assets/themes/default/apprise-info-128x128.png\"}",
+        "body": "{\"title\": \"title\", \"body\": \"body\", \"level\": \"passive\", \"source\": \"apprise\", \"source_display_name\": \"Apprise\", \"icon_url\": \"https://raw.githubusercontent.com/unraid/apprise-go/main/assets/themes/default/apprise-info-128x128.png\"}",
         "headers": {
           "accept": "*/*",
           "authorization": "Bearer hlk_apikey1234567890",
