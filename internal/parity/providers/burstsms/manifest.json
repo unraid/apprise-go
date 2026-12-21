@@ -1,4 +1,7 @@
 {
   "name": "burstsms",
-  "schemas": ["burstsms"]
+  "schemas": [
+    "burstsms",
+    "kudosity"
+  ]
 }

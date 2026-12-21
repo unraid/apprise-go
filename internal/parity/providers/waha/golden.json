@@ -1,0 +1,54 @@
+[
+  {
+    "name": "private-session",
+    "requests": [
+      {
+        "body": "{\"session\": \"work\", \"chatId\": \"12025550191@c.us\", \"text\": \"Backup\\r\\nSystem restored\", \"linkPreview\": false}",
+        "headers": {
+          "accept": "application/json",
+          "content-type": "application/json",
+          "user-agent": "Apprise",
+          "x-api-key": "demo-key"
+        },
+        "method": "POST",
+        "url": "https://example.com:4443/api/sendText"
+      },
+      {
+        "body": "{\"session\": \"work\", \"chatId\": \"123456789012345678@g.us\", \"text\": \"Backup\\r\\nSystem restored\", \"linkPreview\": false}",
+        "headers": {
+          "accept": "application/json",
+          "content-type": "application/json",
+          "user-agent": "Apprise",
+          "x-api-key": "demo-key"
+        },
+        "method": "POST",
+        "url": "https://example.com:4443/api/sendText"
+      }
+    ]
+  },
+  {
+    "name": "text-and-file",
+    "requests": [
+      {
+        "body": "{\"session\": \"default\", \"chatId\": \"12025550191@c.us\", \"text\": \"Backup payload\", \"linkPreview\": true}",
+        "headers": {
+          "accept": "application/json",
+          "content-type": "application/json",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "http://example.com/api/sendText"
+      },
+      {
+        "body": "{\"session\": \"default\", \"chatId\": \"12025550191@c.us\", \"file\": {\"mimetype\": \"image/png\", \"filename\": \"pixel.png\", \"data\": \"iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==\"}}",
+        "headers": {
+          "accept": "application/json",
+          "content-type": "application/json",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "http://example.com/api/sendFile"
+      }
+    ]
+  }
+]

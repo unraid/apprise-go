@@ -9,6 +9,10 @@ import (
 
 func dialectFor(schema, format string) func(string) string {
 	switch schema {
+	case "nextmsg":
+		if format == "markdown" {
+			return convertNextMsgDialect
+		}
 	case "slack":
 		if format == "markdown" {
 			return commonMarkToSlack
@@ -24,11 +28,11 @@ func dialectFor(schema, format string) func(string) string {
 		if format == "markdown" {
 			return commonMarkToCliq
 		}
-	case "evolution", "evolutions":
+	case "evolution", "evolutions", "waha", "wahas", "whapi":
 		if format == "markdown" {
 			return commonMarkToWhatsApp
 		}
-	case "kook":
+	case "kook", "taskade":
 		if format == "markdown" {
 			return commonMarkHeadingsToBold
 		}
@@ -40,7 +44,7 @@ func applyDialectOverflow(parsed *ParsedURL, mode, format, inputFormat string, p
 		return parts
 	}
 	convert := dialectFor(parsed.Scheme, format)
-	if parsed.Scheme == "tgram" && parsed.Query["template"] == "" {
+	if isTelegramScheme(parsed.Scheme) && parsed.Query["template"] == "" {
 		switch format {
 		case "markdown":
 			strict := telegramMarkdownMode(parsed.Query["mdv"]) == "MarkdownV2"

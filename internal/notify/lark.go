@@ -1,7 +1,6 @@
 package notify
 
 import (
-	"encoding/json"
 	"fmt"
 	"regexp"
 	"strings"
@@ -12,7 +11,8 @@ const larkURL = "https://open.larksuite.com/open-apis/bot/v2/hook/%s"
 var larkTokenPattern = regexp.MustCompile(`(?i)^[a-z0-9-]+$`)
 
 type LarkTarget struct {
-	token string
+	token  string
+	parsed *ParsedURL
 }
 
 func NewLarkTarget(target *ParsedURL) (*LarkTarget, error) {
@@ -28,39 +28,11 @@ func NewLarkTarget(target *ParsedURL) (*LarkTarget, error) {
 		return nil, fmt.Errorf("invalid token")
 	}
 
-	return &LarkTarget{token: token}, nil
+	return &LarkTarget{token: token, parsed: target}, nil
 }
 
 func (l *LarkTarget) BuildRequest(body, title string, notifyType NotifyType) (RequestSpec, error) {
-	message := body
-	if title != "" {
-		message = title + "\n" + body
-	}
-
-	payload := map[string]any{
-		"msg_type": "text",
-		"content": map[string]string{
-			"text": message,
-		},
-	}
-
-	data, err := json.Marshal(payload)
-	if err != nil {
-		return RequestSpec{}, err
-	}
-
-	_ = notifyType
-
-	return RequestSpec{
-		Method: "POST",
-		URL:    fmt.Sprintf(larkURL, l.token),
-		Headers: map[string]string{
-			"User-Agent":   "Apprise",
-			"Accept":       "*/*",
-			"Content-Type": "application/json",
-		},
-		Body: string(data),
-	}, nil
+	return buildFeishuWebhookRequest(l.parsed, fmt.Sprintf(larkURL, l.token), "\n", body, title, notifyType)
 }
 
 func (l *LarkTarget) Send(body, title string, notifyType NotifyType) error {
@@ -69,7 +41,7 @@ func (l *LarkTarget) Send(body, title string, notifyType NotifyType) error {
 		return err
 	}
 
-	return SendRequest(spec)
+	return sendFeishuWebhookRequest(spec)
 }
 
 func init() {
@@ -100,7 +72,7 @@ func init() {
 					"name":      "Notify Format",
 					"private":   false,
 					"required":  false,
-					"supported": []any{"text"},
+					"supported": []any{"text", "markdown"},
 					"type":      "choice:string",
 					"values":    []any{"html", "markdown", "text"},
 				},

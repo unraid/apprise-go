@@ -1,0 +1,15 @@
+[
+  {
+    "name": "workflow-recipients",
+    "url": "notifly://demo-key/order-created/bob?to=alice,bob&:order=123&:type=custom",
+    "body": "Order placed",
+    "title": "Order",
+    "type": "info"
+  },
+  {
+    "name": "no-subscribers",
+    "url": "notifly://demo-key/order-created?optional=yes",
+    "body": "Order placed",
+    "sends_nothing": true
+  }
+]

@@ -102,10 +102,12 @@ KEEP_HEADERS = {
     "authorization",
     "content-range",
     "api-token",
+    "api-key",
+    "apikey",
 }
 
 BLUESKY_CREATED_AT = "2024-01-01T00:00:00Z"
-CACHE_VERSION = 29
+CACHE_VERSION = 32
 
 # How many requests still have to fail before the mocks answer normally. Set
 # from --fail-first, and the only way to reach a retry path: every mock here
@@ -460,6 +462,19 @@ def apply_fixed_time():
         ses.datetime = FixedDatetime
         import apprise.plugins.betterstack as betterstack
         betterstack.datetime = FixedDatetime
+        import apprise.plugins.textbee as textbee
+
+        textbee.datetime = FixedDatetime
+        import apprise.plugins.acs as acs
+
+        acs.formatdate = lambda **kwargs: fixed.strftime("%a, %d %b %Y %H:%M:%S GMT")
+        import apprise.plugins.vikunja as vikunja
+        vikunja.datetime = FixedDatetime
+        import apprise.plugins.awswhatsapp as awswhatsapp
+        from uuid import UUID
+
+        awswhatsapp.datetime = FixedDatetime
+        awswhatsapp.uuid4 = lambda: UUID("00000000-0000-4000-8000-000000000000")
     except Exception:
         pass
 
@@ -505,9 +520,15 @@ def apply_fixed_time():
         home_assistant.uuid4 = fixed_uuid
         pagertree.uuid4 = fixed_uuid
         import importlib
-        for module_name in ("ilert", "incidentio", "squadcast", "wpush", "mobilemessage"):
+        for module_name in (
+            "ilert", "incidentio", "squadcast", "wpush", "mobilemessage",
+            "trigv", "sparetext", "firehydrant",
+        ):
             importlib.import_module("apprise.plugins." + module_name).uuid4 = fixed_uuid
         matrix_base.uuid = types.SimpleNamespace(uuid4=fixed_uuid)
+        import apprise.attachment.memory as attachment_memory
+
+        attachment_memory.uuid = types.SimpleNamespace(uuid4=fixed_uuid)
         # matrix.e2ee uses the original uuid module: one-time key IDs must
         # remain unique, or its fill-to-count loop can never terminate.
     except Exception:
@@ -697,6 +718,11 @@ def capture_request(url, body, title, notify_type, body_format=None, attach=None
             except (TypeError, ValueError):
                 pass
 
+        if parsed.hostname == "api.vk.ru" and parsed.path == "/method/messages.send":
+            fields = parse_qs(body_text, keep_blank_values=True)
+            assert 0 < int(fields["random_id"][0]) < 2**31
+            body_text = body_text.replace("random_id=" + fields["random_id"][0], "random_id=1", 1)
+
         record = {
             "method": prepared.method,
             "url": prepared.url,
@@ -710,7 +736,67 @@ def capture_request(url, body, title, notify_type, body_format=None, attach=None
         response = requests.Response()
         response.status_code = 200
         hostname = parsed.hostname or ""
-        if hostname == "api.simplepu.sh" and parsed.path == "/v1/user":
+        if hostname.startswith("social-messaging.") and parsed.path == "/v1/whatsapp/media":
+            response._content = b'{"mediaId":"fixture-media-id"}'
+        elif hostname == "api.callmebot.com" and parsed.path == "/whatsapp.php":
+            response._content = b"Message queued"
+        elif hostname in ("sparetext.dev", "sparetext.example") and parsed.path == "/api/v1/media":
+            response.status_code = 201
+            response._content = b'{"media":{"id":"fixture-media"}}'
+        elif hostname in ("sparetext.dev", "sparetext.example") and parsed.path == "/api/v1/messages":
+            response.status_code = 202
+            response._content = b'{"batchId":"fixture-batch"}'
+        elif hostname == "teltonika.example" and parsed.path == "/api/login":
+            response._content = b'{"success":true,"data":{"token":"fixture-session","expires":300}}'
+        elif hostname == "teltonika.example" and parsed.path == "/api/modems/status":
+            response._content = b'{"success":true,"data":[{"id":"1-1"},{"id":"2-1","primary":true}]}'
+        elif hostname == "teltonika.example" and parsed.path == "/api/messages/actions/send":
+            response._content = b'{"success":true}'
+        elif hostname == "api.textbee.dev" and parsed.path == "/api/v1/gateway/send-sms":
+            response._content = b'{"data":{"success":true}}'
+        elif hostname == "kauth.kakao.com" and parsed.path == "/oauth/token":
+            response._content = b'{"access_token":"fixture-kakao-access","expires_in":3600}'
+        elif (provided_headers or {}).get("Content-Type") == "application/ipp":
+            response._content = bytes((1, 1, 0, 0, 0, 0, 0, 1, 3))
+        elif hostname == "callmemcp.com" and parsed.path == "/text":
+            response._content = b'{"delivered":true}'
+        elif hostname == "api.notifly.io" and parsed.path == "/v1/events/trigger":
+            response.status_code = 201
+            response._content = b'{"data":{"acknowledged":true,"status":"processed"}}'
+        elif hostname in ("app.vikunja.cloud", "vikunja.example.org") and parsed.path.startswith("/api/v1/"):
+            if parsed.path == "/api/v1/projects":
+                response._content = b'[{"id":21,"title":"Production [Alerts]","identifier":"alerts"}]'
+            elif parsed.path == "/api/v1/labels":
+                response._content = b'[]' if prepared.method == "GET" else b'{"id":9}'
+            elif parsed.path.endswith("/projectusers"):
+                response._content = b'[{"id":7,"username":"alex","name":"Alex Example"}]'
+            elif parsed.path.endswith("/tasks") and prepared.method == "PUT":
+                response._content = b'{"id":42}'
+            elif parsed.path.startswith("/api/v1/tasks/") and prepared.method == "GET":
+                response._content = b'{"id":123,"title":"Original title","description":"<p>Old description</p>","done":false,"priority":2}'
+            else:
+                response._content = b'{}'
+        elif hostname == "api.vk.ru":
+            response._content = {
+                "/method/photos.getMessagesUploadServer": b'{"response":{"upload_url":"https://upload.example.com/vk/photo"}}',
+                "/method/docs.getMessagesUploadServer": b'{"response":{"upload_url":"https://upload.example.com/vk/file"}}',
+                "/method/photos.saveMessagesPhoto": b'{"response":[{"owner_id":1,"id":42,"access_key":"demo"}]}',
+                "/method/docs.save": b'{"response":{"doc":{"owner_id":1,"id":43}}}',
+            }.get(parsed.path, b'{"response":111}')
+        elif hostname == "upload.example.com" and parsed.path == "/vk/photo":
+            response._content = b'{"photo":"[123]","server":7,"hash":"hash123"}'
+        elif hostname == "upload.example.com" and parsed.path == "/vk/file":
+            response._content = b'{"file":"file123"}'
+        elif hostname == "gate.whapi.cloud" and parsed.path.startswith("/messages/"):
+            response._content = b'{"sent":true}'
+        elif hostname.endswith(".max.ru") and parsed.path == "/uploads":
+            response._content = b'{"url":"https://upload.max.ru/upload/demo","token":"token123"}'
+        elif hostname == "wirepusher.com" and parsed.path == "/send":
+            targets = parse_qs(body_text)["id"][0].split(",")
+            response._content = json.dumps({"results": dict.fromkeys(targets, "success")}).encode("utf-8")
+        elif hostname == "www.taskade.com" and prepared.method == "POST" and parsed.path.endswith("/tasks/"):
+            response._content = b'{"ok":true,"item":[{"id":"task123"}]}'
+        elif hostname == "api.simplepu.sh" and parsed.path == "/v1/user":
             response._content = b'{"passwordSalt":"account-salt"}'
         elif hostname == "api.simplepu.sh" and parsed.path == "/v1/org/integration/keys":
             response._content = b'{"scopes":["send"],"enabled":true,"adminPubkeyB64":"AerU8GDWMVAxAcpQ88ahb7m9EYA4tcfGPXJC9BCq5FI=","wrappedKeys":[{"version":1,"blob":"AAECAwQFBgcICQoLDA0ODxAREhMUFRYXWxla8h7qzwxygjDwKeivC0WidcuECuOTsRO4F9p1yETzfCJfL2TJjk9J12Rabt9U"}]}'
@@ -727,7 +813,7 @@ def capture_request(url, body, title, notify_type, body_format=None, attach=None
             response._content = json.dumps({"status":"complete","results":[{"status":"success"} for _ in messages]}).encode("utf-8")
         elif hostname == "api.lfg.gm":
             response._content = b'{"fired":true,"devices":2}'
-        elif hostname == "api.wpush.cn":
+        elif hostname in ("api.wpush.cn", "sctapi.ftqq.com") or hostname.endswith((".push.ft07.com", ".max.ft07.com")):
             response._content = b'{"code":0}'
         elif hostname == "files.slack.com" and parsed.path.startswith("/upload/"):
             response._content = b"OK - 70"
@@ -918,7 +1004,7 @@ def capture_request(url, body, title, notify_type, body_format=None, attach=None
             and parsed.path == "/api/send/message"
         ):
             response._content = b'{"code":1000,"msg":"ok"}'
-        elif parsed.netloc == "www.pushplus.plus" and parsed.path == "/send":
+        elif parsed.netloc == "www.pushplus.plus" and parsed.path in ("/send", "/batchSend"):
             response._content = b'{"code":200,"msg":"ok"}'
         elif parsed.netloc == "api2.serwersms.pl" and "/messages/" in parsed.path:
             # SerwerSMS answers 200 and reports the outcome in the body

@@ -1,0 +1,16 @@
+[
+  {
+    "name": "text-without-preview",
+    "url": "whapi://demo-token/%2B12025550191?preview=no",
+    "body": "System restored",
+    "title": "Backup"
+  },
+  {
+    "name": "text-and-raw-image",
+    "url": "whapi://demo-token/123456789012345678",
+    "body": "Backup payload",
+    "attachments": [
+      "%7Brepo%7D/internal/parity/fixtures/pixel.png"
+    ]
+  }
+]

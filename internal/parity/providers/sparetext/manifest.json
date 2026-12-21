@@ -1,0 +1,7 @@
+{
+  "name": "sparetext",
+  "schemas": [
+    "sparetext",
+    "sparetexts"
+  ]
+}

@@ -1,0 +1,45 @@
+[
+  {
+    "name": "print-job",
+    "requests": [
+      {
+        "body": "\u0001\u0001\u0000\u0002\u0000\u0000\u0000\u0001\u0001G\u0000\u0012attributes-charset\u0000\u0005utf-8H\u0000\u001battributes-natural-language\u0000\u0002enE\u0000\u000bprinter-uri\u0000#ipp://printer.example:631/ipp/queueB\u0000\u0014requesting-user-name\u0000\u0007AppriseB\u0000\bjob-name\u0000\fFixture (\u00e9)I\u0000\u000fdocument-format\u0000\u000fapplication/pdf\u0003%PDF-1.4\n1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Type /Pages /Kids [6 0 R] /Count 1 >>\nendobj\n3 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>\nendobj\n4 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Courier-Bold /Encoding /WinAnsiEncoding >>\nendobj\n5 0 obj\n<< /Length 130 >>\nstream\nBT 12 TL 54 790 Td\n/F2 10 Tf (Fixture \\(\ufffd\\)) '\n/F1 10 Tf () '\n/F1 10 Tf (First line) '\n/F1 10 Tf () '\n/F1 10 Tf (Second line) '\nET\nendstream\nendobj\n6 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 5 0 R >>\nendobj\nxref\n0 7\n0000000000 65535 f \n0000000009 00000 n \n0000000058 00000 n \n0000000115 00000 n \n0000000210 00000 n \n0000000310 00000 n \n0000000491 00000 n \ntrailer\n<< /Size 7 /Root 1 0 R >>\nstartxref\n627\n%%EOF\n",
+        "body_b64": "AQEAAgAAAAEBRwASYXR0cmlidXRlcy1jaGFyc2V0AAV1dGYtOEgAG2F0dHJpYnV0ZXMtbmF0dXJhbC1sYW5ndWFnZQACZW5FAAtwcmludGVyLXVyaQAjaXBwOi8vcHJpbnRlci5leGFtcGxlOjYzMS9pcHAvcXVldWVCABRyZXF1ZXN0aW5nLXVzZXItbmFtZQAHQXBwcmlzZUIACGpvYi1uYW1lAAxGaXh0dXJlICjDqSlJAA9kb2N1bWVudC1mb3JtYXQAD2FwcGxpY2F0aW9uL3BkZgMlUERGLTEuNAoxIDAgb2JqCjw8IC9UeXBlIC9DYXRhbG9nIC9QYWdlcyAyIDAgUiA+PgplbmRvYmoKMiAwIG9iago8PCAvVHlwZSAvUGFnZXMgL0tpZHMgWzYgMCBSXSAvQ291bnQgMSA+PgplbmRvYmoKMyAwIG9iago8PCAvVHlwZSAvRm9udCAvU3VidHlwZSAvVHlwZTEgL0Jhc2VGb250IC9Db3VyaWVyIC9FbmNvZGluZyAvV2luQW5zaUVuY29kaW5nID4+CmVuZG9iago0IDAgb2JqCjw8IC9UeXBlIC9Gb250IC9TdWJ0eXBlIC9UeXBlMSAvQmFzZUZvbnQgL0NvdXJpZXItQm9sZCAvRW5jb2RpbmcgL1dpbkFuc2lFbmNvZGluZyA+PgplbmRvYmoKNSAwIG9iago8PCAvTGVuZ3RoIDEzMCA+PgpzdHJlYW0KQlQgMTIgVEwgNTQgNzkwIFRkCi9GMiAxMCBUZiAoRml4dHVyZSBcKOlcKSkgJwovRjEgMTAgVGYgKCkgJwovRjEgMTAgVGYgKEZpcnN0IGxpbmUpICcKL0YxIDEwIFRmICgpICcKL0YxIDEwIFRmIChTZWNvbmQgbGluZSkgJwpFVAplbmRzdHJlYW0KZW5kb2JqCjYgMCBvYmoKPDwgL1R5cGUgL1BhZ2UgL1BhcmVudCAyIDAgUiAvTWVkaWFCb3ggWzAgMCA1OTUgODQyXSAvUmVzb3VyY2VzIDw8IC9Gb250IDw8IC9GMSAzIDAgUiAvRjIgNCAwIFIgPj4gPj4gL0NvbnRlbnRzIDUgMCBSID4+CmVuZG9iagp4cmVmCjAgNwowMDAwMDAwMDAwIDY1NTM1IGYgCjAwMDAwMDAwMDkgMDAwMDAgbiAKMDAwMDAwMDA1OCAwMDAwMCBuIAowMDAwMDAwMTE1IDAwMDAwIG4gCjAwMDAwMDAyMTAgMDAwMDAgbiAKMDAwMDAwMDMxMCAwMDAwMCBuIAowMDAwMDAwNDkxIDAwMDAwIG4gCnRyYWlsZXIKPDwgL1NpemUgNyAvUm9vdCAxIDAgUiA+PgpzdGFydHhyZWYKNjI3CiUlRU9GCg==",
+        "headers": {
+          "accept": "*/*",
+          "content-type": "application/ipp",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "http://printer.example:631/ipp/queue"
+      }
+    ]
+  },
+  {
+    "name": "print-attachment",
+    "requests": [
+      {
+        "body": "\u0001\u0001\u0000\u0002\u0000\u0000\u0000\u0001\u0001G\u0000\u0012attributes-charset\u0000\u0005utf-8H\u0000\u001battributes-natural-language\u0000\u0002enE\u0000\u000bprinter-uri\u0000!ipps://printer.example:2631/printB\u0000\u0014requesting-user-name\u0000\u0007fixtureB\u0000\bjob-name\u0000\u0007AppriseI\u0000\u000fdocument-format\u0000\u000fapplication/pdf\u0003%PDF-1.4\n1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Type /Pages /Kids [6 0 R] /Count 1 >>\nendobj\n3 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>\nendobj\n4 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Courier-Bold /Encoding /WinAnsiEncoding >>\nendobj\n5 0 obj\n<< /Length 43 >>\nstream\nBT 12 TL 54 790 Td\n/F1 10 Tf (Fixture) '\nET\nendstream\nendobj\n6 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents 5 0 R >>\nendobj\nxref\n0 7\n0000000000 65535 f \n0000000009 00000 n \n0000000058 00000 n \n0000000115 00000 n \n0000000210 00000 n \n0000000310 00000 n \n0000000403 00000 n \ntrailer\n<< /Size 7 /Root 1 0 R >>\nstartxref\n539\n%%EOF\n",
+        "headers": {
+          "accept": "*/*",
+          "authorization": "Basic Zml4dHVyZTo=",
+          "content-type": "application/ipp",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://printer.example:2631/print"
+      },
+      {
+        "body": "\u0001\u0001\u0000\u0002\u0000\u0000\u0000\u0001\u0001G\u0000\u0012attributes-charset\u0000\u0005utf-8H\u0000\u001battributes-natural-language\u0000\u0002enE\u0000\u000bprinter-uri\u0000!ipps://printer.example:2631/printB\u0000\u0014requesting-user-name\u0000\u0007fixtureB\u0000\bjob-name\u0000\nreport.pdfI\u0000\u000fdocument-format\u0000\u000fapplication/pdf\u0003PDFDATA",
+        "headers": {
+          "accept": "*/*",
+          "authorization": "Basic Zml4dHVyZTo=",
+          "content-type": "application/ipp",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://printer.example:2631/print"
+      }
+    ]
+  }
+]

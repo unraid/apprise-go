@@ -1,0 +1,27 @@
+[
+  {
+    "name": "project-lookup-create-assign-and-attach",
+    "url": "vikunja://demo-token?to=%23Production%20%5BAlerts%5D&labels=incident&assign=alex&priority=do-now&due=1h&remind=10m,30m&store=no",
+    "body": "<p>Backup error</p>",
+    "body_format": "html",
+    "title": "Storage alert",
+    "attachments": ["%7Brepo%7D/internal/parity/fixtures/notes.txt"]
+  },
+  {
+    "name": "self-hosted-comment",
+    "url": "vikunjas://demo-token@vikunja.example.org:8443/123",
+    "body": "<p>Backup restored</p>",
+    "title": "Resolved"
+  },
+  {
+    "name": "timestamped-append",
+    "url": "vikunja://demo-token/123?update=t&tz=UTC",
+    "body": "Backup restored"
+  },
+  {
+    "name": "replace-preserves-fields",
+    "url": "vikunja://demo-token/123?update=r",
+    "body": "<p>Backup restored</p>",
+    "title": "Resolved"
+  }
+]

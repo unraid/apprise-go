@@ -59,7 +59,7 @@ func TestTargetFormatConversionCorpusAcrossWorkflowTargets(t *testing.T) {
 			rawURL: "json://example.com/notify?format=html",
 			assertBody: func(t *testing.T, converted string) {
 				t.Helper()
-				assertContainsAll(t, converted, "<h1>Deploy Summary</h1>", "<strong>Bold</strong>", "<em>Italics</em>", "<code>go\n")
+				assertContainsAll(t, converted, "<h1>Deploy Summary</h1>", "<strong>Bold</strong>", "<em>Italics</em>", `<pre><code class="language-go">`)
 			},
 		},
 		{
@@ -79,11 +79,11 @@ func TestTargetFormatConversionCorpusAcrossWorkflowTargets(t *testing.T) {
 			rawURL: "workflow://example.com/WORKFLOWID/SIGNATURE?format=html&image=no",
 			assertBody: func(t *testing.T, converted string) {
 				t.Helper()
-				assertContainsAll(t, converted, "<h1>Deploy Summary</h1>", "<strong>Bold</strong>", "<code>go\n")
+				assertContainsAll(t, converted, "<h1>Deploy Summary</h1>", "<strong>Bold</strong>", `<pre><code class="language-go">`)
 			},
 			assertSpec: func(t *testing.T, spec notify.RequestSpec) {
 				t.Helper()
-				assertContainsAll(t, workflowTextBlock(t, spec, "body"), "<h1>Deploy Summary</h1>", "<strong>Bold</strong>", "<code>go\n")
+				assertContainsAll(t, workflowTextBlock(t, spec, "body"), "<h1>Deploy Summary</h1>", "<strong>Bold</strong>", `<pre><code class="language-go">`)
 			},
 		},
 		{
@@ -136,7 +136,7 @@ func TestTargetFormatConversionCorpusAcrossWorkflowTargets(t *testing.T) {
 			rawURL: "tgram://123456:abcdef/7890/?format=html",
 			assertBody: func(t *testing.T, converted string) {
 				t.Helper()
-				assertContainsAll(t, converted, "<b>Deploy Summary</b>", "<b>Bold</b>", "<i>Italics</i>", `<a href="https://example.com/docs">Docs</a>`, `<code>go`+"\n"+`if x &gt; 0 { return `+"`tick`"+` }\path</code>`, "- first", "- second")
+				assertContainsAll(t, converted, "<b>Deploy Summary</b>", "<b>Bold</b>", "<i>Italics</i>", `<a href="https://example.com/docs">Docs</a>`, `<pre><code class="language-go">if x &gt; 0 { return `+"`tick`"+` }\path`+"\n</code></pre>", "- first", "- second")
 			},
 		},
 	}
@@ -273,4 +273,51 @@ func discordEmbedDescription(t *testing.T, spec notify.RequestSpec) string {
 		t.Fatalf("expected one discord embed, got %d", len(payload.Embeds))
 	}
 	return payload.Embeds[0].Description
+}
+
+func TestNotificationMarkdownFenceIndentation(t *testing.T) {
+	cases := []struct {
+		name, source, want string
+	}{
+		{"indent opener", "  ```\na\n```", "<p><code>a</code></p>"},
+		{"indent closer", "```\na\n  ```", "<p><code>a</code></p>"},
+		{"indent both", "  ```\n  a\n  ```", "<p><code>a</code></p>"},
+		{"quoted fence", "> ```go\n> a\n> ```", "<blockquote>\n<p><code>go\na</code></p>\n</blockquote>"},
+		{"indented code", "    ```\n    a\n    ```", "<pre><code>```\na\n```\n</code></pre>"},
+		{"mixed fenced and inline", "before\n```c++\n<a>\n```\nafter\n\n  ```\n  a\n  ```", "<p>before</p>\n<pre><code class=\"language-c++\">&lt;a&gt;\n</code></pre>\n<p>after</p>\n<p><code>a</code></p>"},
+		{"tilde attributes", "~~~{#example .go .sample}\nx\n~~~", "<pre id=\"example\" class=\"sample\"><code class=\"language-go\">x\n</code></pre>"},
+		{"indented tilde closer", "~~~\nx\n ~~~", "<p>~~~<br />\nx<br />\n ~~~</p>"},
+		{"nested markers remain code", "```\n~~~\na\n~~~\n```", "<pre><code>~~~\na\n~~~\n</code></pre>"},
+		{"consecutive fences", "```go\na\n```\n~~~text\nb\n~~~", "<pre><code class=\"language-go\">a\n</code></pre>\n<pre><code class=\"language-text\">b\n</code></pre>"},
+		{"list fence", "- item\n  ```\n a\n  ```", "<ul>\n<li>item<br />\n<code>a</code></li>\n</ul>"},
+		{"CRLF and space-only lines", "before\r\n\r\n```\r\n   \r\na  \r\n \r\n```\r\n\r\nafter", "<p>before</p>\n<pre><code>\na  \n\n</code></pre>\n<p>after</p>"},
+		{"significant nonbreaking space", "```\n\u00a0\n\t\n  \n```", "<pre><code>\u00a0\n\n\n</code></pre>"},
+		{"empty fence", "```\n```", "<pre><code></code></pre>"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			got, err := notify.ConvertMessageFormat(tc.source, "markdown", "html")
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got != tc.want {
+				t.Fatalf("got %q, want %q", got, tc.want)
+			}
+		})
+	}
+}
+
+func TestNotificationMarkdownPreservesRawPreMarkup(t *testing.T) {
+	raw := "before\n\n<pre data-apprise-fence=\"\">\nx\n</pre>\n\nafter"
+	wantRaw, err := notify.ConvertMessageFormat(raw, "markdown", "html")
+	if err != nil {
+		t.Fatal(err)
+	}
+	withFence, err := notify.ConvertMessageFormat(raw+"\n\n```\ny\n```", "markdown", "html")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if want := wantRaw + "\n<pre><code>y\n</code></pre>"; withFence != want {
+		t.Fatalf("got %q, want %q", withFence, want)
+	}
 }

@@ -1,0 +1,38 @@
+[
+  {
+    "name": "html-with-copy-recipients",
+    "requests": [
+      {
+        "body": "{\"senderAddress\": \"sender@example.com\", \"content\": {\"subject\": \"R\\u00e9sum\\u00e9\", \"html\": \"<b>Build finished</b>\"}, \"userEngagementTrackingDisabled\": true, \"recipients\": {\"to\": [{\"address\": \"receiver@example.net\"}], \"cc\": [{\"address\": \"cc@example.com\"}], \"bcc\": [{\"address\": \"bcc@example.com\"}]}, \"replyTo\": [{\"address\": \"reply@example.com\"}]}",
+        "headers": {
+          "accept": "*/*",
+          "authorization": "HMAC-SHA256 SignedHeaders=x-ms-date;host;x-ms-content-sha256&Signature=P9R2NfWl4VuQv3JolVX7C4LRmuALuYcS4jHLzrScVww=",
+          "content-type": "application/json",
+          "user-agent": "Apprise",
+          "x-ms-content-sha256": "P0dt2vu1FhozT9pFzJU/wby94Cyvqy5sujznRlclL2I=",
+          "x-ms-date": "Mon, 01 Jan 2024 00:00:00 GMT"
+        },
+        "method": "POST",
+        "url": "https://sample.communication.azure.com/emails:send?api-version=2023-03-31"
+      }
+    ]
+  },
+  {
+    "name": "plain-with-attachment",
+    "requests": [
+      {
+        "body": "{\"senderAddress\": \"sender@example.com\", \"content\": {\"subject\": \"<no subject>\", \"plainText\": \"Build finished\"}, \"userEngagementTrackingDisabled\": true, \"attachments\": [{\"name\": \"notes.txt\", \"contentType\": \"text/plain\", \"contentInBase64\": \"cGxhaW4gdGV4dCBhdHRhY2htZW50Cg==\"}], \"recipients\": {\"to\": [{\"address\": \"sender@example.com\"}]}}",
+        "headers": {
+          "accept": "*/*",
+          "authorization": "HMAC-SHA256 SignedHeaders=x-ms-date;host;x-ms-content-sha256&Signature=4m9SRpUvIIk1ask0atr5mvcjYD2d2G77REftxonMER8=",
+          "content-type": "application/json",
+          "user-agent": "Apprise",
+          "x-ms-content-sha256": "Lr2kVIZCeGTbFmdSN9SvBSY1G2tMJOMFAixlMHBKY/8=",
+          "x-ms-date": "Mon, 01 Jan 2024 00:00:00 GMT"
+        },
+        "method": "POST",
+        "url": "https://sample.communication.azure.com/emails:send?api-version=2023-03-31"
+      }
+    ]
+  }
+]

@@ -45,5 +45,21 @@
         "url": "http://localhost/"
       }
     ]
+  },
+  {
+    "name": "get-params",
+    "requests": [
+      {
+        "body": "<?xml version='1.0' encoding='utf-8'?>\n<soapenv:Envelope\n    xmlns:soapenv=\"http://schemas.xmlsoap.org/soap/envelope/\"\n    xmlns:xsd=\"http://www.w3.org/2001/XMLSchema\"\n    xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">\n    <soapenv:Body>\n        <Notification xmlns:xsi=\"https://raw.githubusercontent.com/caronc/apprise/master/apprise/assets/NotifyXML-1.1.xsd\">\n            <Version>1.1</Version><Subject>title</Subject><Message>body</Message><MessageType>info</MessageType>\n            \n       </Notification>\n    </soapenv:Body>\n</soapenv:Envelope>",
+        "headers": {
+          "accept": "*/*",
+          "authorization": "Basic dXNlcjpwYXNz",
+          "content-type": "application/xml",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://example.com/notify?key=value&mode=sample"
+      }
+    ]
   }
 ]

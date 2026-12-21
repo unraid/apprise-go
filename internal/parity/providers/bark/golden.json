@@ -44,5 +44,35 @@
         "url": "https://example.com/push"
       }
     ]
+  },
+  {
+    "name": "archive-and-zero-tone",
+    "requests": [
+      {
+        "body": "{\"device_key\": \"device1\", \"title\": \"title\", \"body\": \"body\", \"badge\": 0, \"volume\": 0, \"subtitle\": \"Extra\", \"copy\": \"sample\", \"action\": \"alert\", \"isArchive\": \"0\", \"ttl\": \"60\", \"id\": \"notice\"}",
+        "headers": {
+          "accept": "*/*",
+          "content-type": "application/json; charset=utf-8",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://example.com/push"
+      }
+    ]
+  },
+  {
+    "name": "delete-with-encryption",
+    "requests": [
+      {
+        "body": "{\"device_key\": \"device1\", \"ciphertext\": \"STj5mQxC1nBcUjpbyTj3Utp+3QuM9jTYPxGFYQBUVIeIzSVI1g6tI62l5mqOILmpf6Wm5JjDk7PMqm8jxA==\", \"iv\": \"paritybark12\", \"id\": \"notice\", \"delete\": \"1\"}",
+        "headers": {
+          "accept": "*/*",
+          "content-type": "application/json; charset=utf-8",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://example.com/push"
+      }
+    ]
   }
 ]

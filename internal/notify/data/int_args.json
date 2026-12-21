@@ -2,6 +2,7 @@
  "betterstack": {
   "team_wait": {
    "min": 0,
+   "rejects_below": true,
    "rejects_nonnumeric": true
   }
  },
@@ -10,39 +11,64 @@
    "rejects_nonnumeric": true
   }
  },
+ "callmebot": {
+  "repeat": {
+   "max": 3,
+   "min": 1,
+   "rejects_above": true,
+   "rejects_below": true,
+   "rejects_nonnumeric": true
+  },
+  "timeout": {
+   "min": 1,
+   "rejects_below": true,
+   "rejects_nonnumeric": true
+  }
+ },
  "discord": {
   "flags": {
    "min": 0,
+   "rejects_below": true,
    "rejects_nonnumeric": true
   }
  },
  "fluxer": {
   "flags": {
    "min": 0,
+   "rejects_below": true,
    "rejects_nonnumeric": true
   }
  },
  "fluxers": {
   "flags": {
    "min": 0,
+   "rejects_below": true,
    "rejects_nonnumeric": true
   }
  },
  "gorush": {
   "badge": {
    "min": 0,
+   "rejects_below": true,
    "rejects_nonnumeric": true
   }
  },
  "gorushs": {
   "badge": {
    "min": 0,
+   "rejects_below": true,
    "rejects_nonnumeric": true
   }
  },
  "guilded": {
   "flags": {
    "min": 0,
+   "rejects_below": true,
+   "rejects_nonnumeric": true
+  }
+ },
+ "kudosity": {
+  "validity": {
    "rejects_nonnumeric": true
   }
  },
@@ -50,6 +76,8 @@
   "max_parts": {
    "max": 99,
    "min": 1,
+   "rejects_above": true,
+   "rejects_below": true,
    "rejects_nonnumeric": true
   }
  },
@@ -57,18 +85,22 @@
   "max_parts": {
    "max": 99,
    "min": 1,
+   "rejects_above": true,
+   "rejects_below": true,
    "rejects_nonnumeric": true
   }
  },
  "ncloud": {
   "version": {
    "min": 1,
+   "rejects_below": true,
    "rejects_nonnumeric": true
   }
  },
  "nclouds": {
   "version": {
    "min": 1,
+   "rejects_below": true,
    "rejects_nonnumeric": true
   }
  },
@@ -76,6 +108,8 @@
   "ttl": {
    "max": 604800000,
    "min": 20000,
+   "rejects_above": true,
+   "rejects_below": true,
    "rejects_nonnumeric": false
   }
  },
@@ -84,8 +118,38 @@
    "rejects_nonnumeric": true
   }
  },
+ "pushward": {
+  "expire": {
+   "max": 10800,
+   "min": 60,
+   "rejects_above": true,
+   "rejects_below": true,
+   "rejects_nonnumeric": true
+  },
+  "repeat": {
+   "max": 3600,
+   "min": 30,
+   "rejects_above": true,
+   "rejects_below": true,
+   "rejects_nonnumeric": true
+  }
+ },
  "sendpulse": {
   "template": {
+   "rejects_nonnumeric": true
+  }
+ },
+ "telegram": {
+  "topic": {
+   "rejects_nonnumeric": true
+  }
+ },
+ "textbee": {
+  "sim": {
+   "max": 8,
+   "min": 1,
+   "rejects_above": true,
+   "rejects_below": true,
    "rejects_nonnumeric": true
   }
  },
@@ -98,6 +162,8 @@
   "ttl": {
    "max": 60,
    "min": 0,
+   "rejects_above": true,
+   "rejects_below": true,
    "rejects_nonnumeric": false
   }
  },
@@ -105,6 +171,8 @@
   "ttl": {
    "max": 604800000,
    "min": 20000,
+   "rejects_above": true,
+   "rejects_below": true,
    "rejects_nonnumeric": false
   }
  }

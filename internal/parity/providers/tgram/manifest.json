@@ -1,4 +1,4 @@
 {
   "name": "tgram",
-  "schemas": ["tgram"]
+  "schemas": ["tgram", "telegram"]
 }

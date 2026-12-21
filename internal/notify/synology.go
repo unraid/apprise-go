@@ -26,17 +26,21 @@ func NewSynologyTarget(target *ParsedURL) (*SynologyTarget, error) {
 	}
 
 	token := strings.TrimSpace(target.Query["token"])
-	fullpath := ""
+	fullpath := target.Path
 	if token == "" {
-		entries := splitPath(target.Path)
-		if len(entries) == 0 {
-			return nil, fmt.Errorf("missing token")
+		rawToken, remaining, hasPath := strings.Cut(strings.TrimPrefix(target.Path, "/"), "/")
+		var err error
+		token, err = url.PathUnescape(rawToken)
+		if err != nil {
+			return nil, fmt.Errorf("invalid Synology token")
 		}
-		token = entries[0]
-		entries = entries[1:]
-		if len(entries) > 0 {
-			fullpath = "/" + strings.Join(entries, "/")
+		if hasPath {
+			fullpath = "/" + remaining
+		} else {
+			fullpath = ""
 		}
+	} else if fullpath == "" {
+		fullpath = "/"
 	}
 	if token == "" {
 		return nil, fmt.Errorf("missing token")
@@ -94,12 +98,8 @@ func (s *SynologyTarget) BuildRequest(body, title string, notifyType NotifyType)
 	for key, value := range s.headers {
 		headers[key] = value
 	}
-	if s.user != "" {
-		pass := s.password
-		if pass == "" {
-			pass = "None"
-		}
-		headers["Authorization"] = basicAuthHeader(s.user, pass)
+	if s.user != "" || s.password != "" {
+		headers["Authorization"] = basicAuthHeader(s.user, s.password)
 	}
 
 	_ = notifyType
@@ -132,8 +132,7 @@ func (s *SynologyTarget) buildURL() string {
 		base += fmt.Sprintf(":%d", s.port)
 	}
 
-	path := strings.TrimRight(s.fullpath, "/")
-	return base + path + "/webapi/entry.cgi"
+	return base + s.fullpath + "/webapi/entry.cgi"
 }
 
 func init() {
@@ -266,8 +265,9 @@ func init() {
 					"type":     "string",
 				},
 			},
-			"templates": []any{"{schema}://{host}/{token}", "{schema}://{host}:{port}/{token}", "{schema}://{user}@{host}/{token}", "{schema}://{user}@{host}:{port}/{token}", "{schema}://{user}:{password}@{host}/{token}", "{schema}://{user}:{password}@{host}:{port}/{token}"},
+			"templates": []any{"{schema}://{host}/{token}", "{schema}://{host}:{port}/{token}", "{schema}://{user}@{host}/{token}", "{schema}://{user}@{host}:{port}/{token}", "{schema}://{user}:{password}@{host}/{token}", "{schema}://{user}:{password}@{host}:{port}/{token}", "{schema}://{user}:{password}@{host}:{port}/{token}{path}"},
 			"tokens": map[string]any{
+				"path": map[string]any{"default": "/", "map_to": "fullpath", "name": "Path", "private": false, "required": false, "type": "string"},
 				"host": map[string]any{
 					"map_to":   "host",
 					"name":     "Hostname",

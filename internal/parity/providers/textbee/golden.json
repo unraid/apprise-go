@@ -1,0 +1,65 @@
+[
+  {
+    "name": "batch-and-device",
+    "requests": [
+      {
+        "body": "{\"message\": \"Status\\r\\nBuild finished\", \"recipients\": [\"+15551231234\", \"123\"], \"deviceId\": \"6750f0c2a1b2c3d4e5f6071c\", \"simSlotIndex\": 1}",
+        "headers": {
+          "accept": "application/json",
+          "content-type": "application/json",
+          "idempotency-key": "<volatile>",
+          "user-agent": "Apprise",
+          "x-api-key": "sample-key"
+        },
+        "method": "POST",
+        "url": "https://api.textbee.dev/api/v1/gateway/send-sms"
+      }
+    ]
+  },
+  {
+    "name": "short-code-and-schedule",
+    "requests": [
+      {
+        "body": "{\"message\": \"Scheduled notice\", \"recipients\": [\"123\"], \"scheduledAt\": \"2030-12-24T09:00:00.000Z\"}",
+        "headers": {
+          "accept": "application/json",
+          "content-type": "application/json",
+          "idempotency-key": "<volatile>",
+          "user-agent": "Apprise",
+          "x-api-key": "sample-key"
+        },
+        "method": "POST",
+        "url": "https://api.textbee.dev/api/v1/gateway/send-sms"
+      },
+      {
+        "body": "{\"message\": \"Scheduled notice\", \"recipients\": [\"456\"], \"scheduledAt\": \"2030-12-24T09:00:00.000Z\"}",
+        "headers": {
+          "accept": "application/json",
+          "content-type": "application/json",
+          "idempotency-key": "<volatile>",
+          "user-agent": "Apprise",
+          "x-api-key": "sample-key"
+        },
+        "method": "POST",
+        "url": "https://api.textbee.dev/api/v1/gateway/send-sms"
+      }
+    ]
+  },
+  {
+    "name": "relative-delay",
+    "requests": [
+      {
+        "body": "{\"message\": \"Scheduled notice\", \"recipients\": [\"+15551231234\"], \"scheduledAt\": \"2024-01-01T01:30:00.000Z\"}",
+        "headers": {
+          "accept": "application/json",
+          "content-type": "application/json",
+          "idempotency-key": "<volatile>",
+          "user-agent": "Apprise",
+          "x-api-key": "sample-key"
+        },
+        "method": "POST",
+        "url": "https://api.textbee.dev/api/v1/gateway/send-sms"
+      }
+    ]
+  }
+]

@@ -1,11 +1,15 @@
 package notify
 
 import (
+	"encoding/hex"
 	"encoding/json"
 	"fmt"
+	"math"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
+	"unicode/utf8"
 )
 
 const pushwardURL = "https://api.pushward.app/notifications"
@@ -27,10 +31,19 @@ var pushwardDefaultLevels = map[NotifyType]string{
 }
 
 type PushWardTarget struct {
-	apikey   string
-	level    string
-	levelMap map[NotifyType]string
-	volume   *float64
+	apikey        string
+	level         string
+	levelMap      map[NotifyType]string
+	volume        *float64
+	ack           bool
+	repeat        int
+	expire        int
+	url           string
+	subtitle      string
+	thread        string
+	collapse      string
+	snooze        []int
+	encryptionKey []byte
 }
 
 // resolvePushWardLevel matches a full or abbreviated level name.
@@ -58,26 +71,91 @@ func NewPushWardTarget(target *ParsedURL) (*PushWardTarget, error) {
 
 	levelMap := map[NotifyType]string{}
 	for notifyType, level := range pushwardDefaultLevels {
-		levelMap[notifyType] = level
-		// Each type's level is overridable, as in ?failure=critical.
-		if override := resolvePushWardLevel(target.Query[string(notifyType)]); override != "" {
-			levelMap[notifyType] = override
+		if raw := target.Query[string(notifyType)]; raw != "" {
+			level = resolvePushWardLevel(raw)
+			if level == "" {
+				return nil, fmt.Errorf("invalid PushWard level")
+			}
 		}
+		levelMap[notifyType] = level
 	}
 
 	result := &PushWardTarget{
 		apikey:   apikey,
 		level:    resolvePushWardLevel(target.Query["level"]),
 		levelMap: levelMap,
+		ack:      parseBoolWithDefault(target.Query["ack"], false),
+		url:      target.Query["url"],
+		subtitle: target.Query["subtitle"],
+		thread:   target.Query["thread"],
+		collapse: target.Query["collapse"],
+	}
+	if target.Query["level"] != "" && result.level == "" {
+		return nil, fmt.Errorf("invalid PushWard level")
 	}
 
 	if raw := strings.TrimSpace(target.Query["volume"]); raw != "" {
-		if volume, err := strconv.ParseFloat(raw, 64); err == nil {
-			result.volume = &volume
+		volume, err := strconv.ParseFloat(raw, 64)
+		if err != nil || math.IsNaN(volume) || volume < 0 || volume > 1 {
+			return nil, fmt.Errorf("invalid PushWard volume")
+		}
+		result.volume = &volume
+	}
+
+	var err error
+	result.repeat, err = pushwardDuration(target.Query["repeat"], 60, 30, 3600)
+	if err != nil {
+		return nil, fmt.Errorf("invalid PushWard repeat interval")
+	}
+	result.expire, err = pushwardDuration(target.Query["expire"], 3600, 60, 10800)
+	if err != nil {
+		return nil, fmt.Errorf("invalid PushWard expiration")
+	}
+	if utf8.RuneCountInString(result.url) > 2048 || utf8.RuneCountInString(result.subtitle) > 256 ||
+		utf8.RuneCountInString(result.thread) > 128 || utf8.RuneCountInString(result.collapse) > 64 {
+		return nil, fmt.Errorf("PushWard notification option is too long")
+	}
+
+	if raw := target.Query["snooze"]; raw != "" {
+		values := parseDelimitedList(raw)
+		if len(values) < 1 || len(values) > 3 || result.ack {
+			return nil, fmt.Errorf("invalid PushWard snooze")
+		}
+		for _, value := range values {
+			minutes, err := strconv.Atoi(value)
+			if err != nil || minutes < 1 || minutes > 1440 || slices.Contains(result.snooze, minutes) {
+				return nil, fmt.Errorf("invalid PushWard snooze")
+			}
+			result.snooze = append(result.snooze, minutes)
 		}
 	}
 
+	var key []byte
+	if raw, present := target.Query["key"]; present {
+		key, err = hex.DecodeString(strings.Join(strings.Fields(raw), ""))
+		if err != nil || len(key) != 32 {
+			return nil, fmt.Errorf("invalid PushWard encryption key")
+		}
+	}
+	if raw := target.Query["e2ee"]; parseBoolWithDefault(raw, true) {
+		if raw != "" && len(key) == 0 {
+			return nil, fmt.Errorf("PushWard e2ee requires an encryption key")
+		}
+		result.encryptionKey = key
+	}
+
 	return result, nil
+}
+
+func pushwardDuration(raw string, fallback, minValue, maxValue int) (int, error) {
+	if raw == "" {
+		return fallback, nil
+	}
+	value, err := strconv.Atoi(strings.TrimSpace(raw))
+	if err != nil || value < minValue || value > maxValue {
+		return 0, fmt.Errorf("duration outside allowed range")
+	}
+	return value, nil
 }
 
 func (p *PushWardTarget) BuildRequest(body, title string, notifyType NotifyType) (RequestSpec, error) {
@@ -86,10 +164,42 @@ func (p *PushWardTarget) BuildRequest(body, title string, notifyType NotifyType)
 		level = p.levelMap[notifyType]
 	}
 
+	if title == "" {
+		title = appriseAppDesc
+	}
 	payload := map[string]any{
-		"title": title,
-		"body":  body,
-		"level": level,
+		"level":               level,
+		"source":              "apprise",
+		"source_display_name": "Apprise",
+	}
+	fields := pushwardText{Title: title, Subtitle: p.subtitle, Body: body, URL: p.url}
+	if len(p.encryptionKey) != 0 {
+		encrypted, err := encryptPushwardText(p.encryptionKey, fields)
+		if err != nil {
+			return RequestSpec{}, err
+		}
+		payload["encrypted"] = encrypted
+	} else {
+		payload["title"] = title
+		payload["body"] = body
+		if p.url != "" {
+			payload["url"] = p.url
+		}
+		if p.subtitle != "" {
+			payload["subtitle"] = p.subtitle
+		}
+	}
+	if p.ack && level != "passive" {
+		payload["acknowledge"] = map[string]int{"repeat_seconds": p.repeat, "expire_seconds": p.expire}
+	}
+	if p.thread != "" {
+		payload["thread_id"] = p.thread
+	}
+	if p.collapse != "" {
+		payload["collapse_id"] = p.collapse
+	}
+	if len(p.snooze) != 0 {
+		payload["snooze"] = p.snooze
 	}
 	// Upstream always attaches the themed icon; there is no image toggle.
 	if icon := appriseImageURL(notifyType, "128x128"); icon != "" {
@@ -133,6 +243,16 @@ func init() {
 		"category":           "native",
 		"details": map[string]any{
 			"args": map[string]any{
+				"ack":      map[string]any{"default": false, "map_to": "ack", "name": "Acknowledge", "private": false, "required": false, "type": "bool"},
+				"repeat":   map[string]any{"default": 60, "map_to": "repeat", "max": 3600, "min": 30, "name": "Repeat Interval", "private": false, "required": false, "type": "int"},
+				"expire":   map[string]any{"default": 3600, "map_to": "expire", "max": 10800, "min": 60, "name": "Expire", "private": false, "required": false, "type": "int"},
+				"url":      map[string]any{"map_to": "supplemental_url", "name": "URL", "private": false, "required": false, "type": "string"},
+				"subtitle": map[string]any{"map_to": "subtitle", "name": "Subtitle", "private": false, "required": false, "type": "string"},
+				"thread":   map[string]any{"map_to": "thread_id", "name": "Thread ID", "private": false, "required": false, "type": "string"},
+				"collapse": map[string]any{"map_to": "collapse_id", "name": "Collapse ID", "private": false, "required": false, "type": "string"},
+				"snooze":   map[string]any{"delim": []any{",", " "}, "group": []any{}, "map_to": "snooze", "name": "Snooze", "private": false, "required": false, "type": "list:int"},
+				"key":      map[string]any{"map_to": "encryption_key", "name": "Encryption Key", "private": true, "required": false, "type": "string"},
+				"e2ee":     map[string]any{"default": true, "map_to": "e2ee", "name": "E2EE", "private": false, "required": false, "type": "bool"},
 				"apikey": map[string]any{
 					"alias_of": "apikey",
 				},
@@ -318,7 +438,7 @@ func init() {
 		"enabled": true,
 		"requirements": map[string]any{
 			"details":              "",
-			"packages_recommended": []any{},
+			"packages_recommended": []any{"cryptography"},
 			"packages_required":    []any{},
 		},
 		"protocols":        nil,

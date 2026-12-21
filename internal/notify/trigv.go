@@ -11,7 +11,7 @@ import (
 
 const (
 	trigvDefaultChannel   = "general"
-	trigvDefaultNotifyURL = "https://api.trigv.com/api/v1/events"
+	trigvDefaultNotifyURL = "https://api.trigv.com/v1/events"
 	trigvTitleMax         = 255
 	trigvBodyMax          = 1000
 )
@@ -176,6 +176,13 @@ func (t *TrigvTarget) buildRequestFor(body, title string, notifyType NotifyType,
 	// Trigv's own API field is delivery_urgency; the shorter urgency= is
 	// only the Apprise-facing parameter name.
 	payload["delivery_urgency"] = t.resolveUrgency(notifyType)
+
+	idempotencyKey := t.recall(channel)
+	if idempotencyKey == "" {
+		idempotencyKey = newUUIDv4()
+		t.remember(channel, idempotencyKey)
+	}
+	payload["idempotency_key"] = idempotencyKey
 
 	data, err := json.Marshal(payload)
 	if err != nil {

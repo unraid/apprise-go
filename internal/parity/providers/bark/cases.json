@@ -19,5 +19,17 @@
     "body": "hello from python",
     "title": "apprise parity",
     "type": "info"
+  },
+  {
+    "name": "archive-and-zero-tone",
+    "url": "barks://example.com/device1?image=no&archive=no&volume=0&badge=0&ttl=60&id=notice&copy=sample&action=alert&subtitle=Extra",
+    "body": "body",
+    "title": "title"
+  },
+  {
+    "name": "delete-with-encryption",
+    "url": "barks://example.com/device1?key=0123456789abcdef&id=notice&delete=yes&image=no",
+    "body": "body",
+    "title": "title"
   }
 ]

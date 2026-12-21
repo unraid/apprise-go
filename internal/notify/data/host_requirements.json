@@ -4,6 +4,16 @@
   "rejects_empty": true,
   "rejects_invalid": false
  },
+ "acs": {
+  "rejects_bad_port": false,
+  "rejects_empty": true,
+  "rejects_invalid": false
+ },
+ "anypush": {
+  "rejects_bad_port": false,
+  "rejects_empty": true,
+  "rejects_invalid": false
+ },
  "apprise": {
   "rejects_bad_port": false,
   "rejects_empty": true,
@@ -19,7 +29,17 @@
   "rejects_empty": true,
   "rejects_invalid": false
  },
+ "awswhatsapp": {
+  "rejects_bad_port": false,
+  "rejects_empty": true,
+  "rejects_invalid": false
+ },
  "azure": {
+  "rejects_bad_port": false,
+  "rejects_empty": true,
+  "rejects_invalid": false
+ },
+ "bale": {
   "rejects_bad_port": false,
   "rejects_empty": true,
   "rejects_invalid": false
@@ -64,6 +84,11 @@
   "rejects_empty": true,
   "rejects_invalid": false
  },
+ "callmemcp": {
+  "rejects_bad_port": false,
+  "rejects_empty": true,
+  "rejects_invalid": false
+ },
  "chanify": {
   "rejects_bad_port": false,
   "rejects_empty": true,
@@ -80,6 +105,16 @@
   "rejects_invalid": false
  },
  "cliq": {
+  "rejects_bad_port": false,
+  "rejects_empty": true,
+  "rejects_invalid": false
+ },
+ "cm": {
+  "rejects_bad_port": false,
+  "rejects_empty": true,
+  "rejects_invalid": false
+ },
+ "cupss": {
   "rejects_bad_port": false,
   "rejects_empty": true,
   "rejects_invalid": false
@@ -164,6 +199,11 @@
   "rejects_empty": true,
   "rejects_invalid": false
  },
+ "firehydrant": {
+  "rejects_bad_port": false,
+  "rejects_empty": true,
+  "rejects_invalid": false
+ },
  "flock": {
   "rejects_bad_port": false,
   "rejects_empty": true,
@@ -244,12 +284,22 @@
   "rejects_empty": true,
   "rejects_invalid": true
  },
+ "groundmail": {
+  "rejects_bad_port": false,
+  "rejects_empty": true,
+  "rejects_invalid": false
+ },
  "groupme": {
   "rejects_bad_port": false,
   "rejects_empty": true,
   "rejects_invalid": false
  },
  "guilded": {
+  "rejects_bad_port": false,
+  "rejects_empty": true,
+  "rejects_invalid": false
+ },
+ "gupshup": {
   "rejects_bad_port": false,
   "rejects_empty": true,
   "rejects_invalid": false
@@ -294,6 +344,26 @@
   "rejects_empty": true,
   "rejects_invalid": false
  },
+ "infobip": {
+  "rejects_bad_port": false,
+  "rejects_empty": true,
+  "rejects_invalid": true
+ },
+ "instagram": {
+  "rejects_bad_port": false,
+  "rejects_empty": true,
+  "rejects_invalid": false
+ },
+ "ipp": {
+  "rejects_bad_port": false,
+  "rejects_empty": true,
+  "rejects_invalid": true
+ },
+ "ipps": {
+  "rejects_bad_port": false,
+  "rejects_empty": true,
+  "rejects_invalid": true
+ },
  "jellyfin": {
   "rejects_bad_port": false,
   "rejects_empty": true,
@@ -324,7 +394,27 @@
   "rejects_empty": true,
   "rejects_invalid": true
  },
+ "kakao": {
+  "rejects_bad_port": false,
+  "rejects_empty": true,
+  "rejects_invalid": false
+ },
+ "kakaotalk": {
+  "rejects_bad_port": false,
+  "rejects_empty": true,
+  "rejects_invalid": false
+ },
+ "kaleyra": {
+  "rejects_bad_port": false,
+  "rejects_empty": true,
+  "rejects_invalid": false
+ },
  "kavenegar": {
+  "rejects_bad_port": false,
+  "rejects_empty": true,
+  "rejects_invalid": false
+ },
+ "klr": {
   "rejects_bad_port": false,
   "rejects_empty": true,
   "rejects_invalid": false
@@ -340,6 +430,11 @@
   "rejects_invalid": true
  },
  "kook": {
+  "rejects_bad_port": false,
+  "rejects_empty": true,
+  "rejects_invalid": false
+ },
+ "kudosity": {
   "rejects_bad_port": false,
   "rejects_empty": true,
   "rejects_invalid": false
@@ -409,6 +504,11 @@
   "rejects_empty": true,
   "rejects_invalid": false
  },
+ "max": {
+  "rejects_bad_port": false,
+  "rejects_empty": true,
+  "rejects_invalid": false
+ },
  "misskey": {
   "rejects_bad_port": false,
   "rejects_empty": true,
@@ -474,6 +574,11 @@
   "rejects_empty": true,
   "rejects_invalid": false
  },
+ "nextmsg": {
+  "rejects_bad_port": false,
+  "rejects_empty": true,
+  "rejects_invalid": false
+ },
  "notica": {
   "rejects_bad_port": false,
   "rejects_empty": true,
@@ -495,6 +600,16 @@
   "rejects_invalid": false
  },
  "notificos": {
+  "rejects_bad_port": false,
+  "rejects_empty": true,
+  "rejects_invalid": false
+ },
+ "notifly": {
+  "rejects_bad_port": false,
+  "rejects_empty": true,
+  "rejects_invalid": false
+ },
+ "notifyapp": {
   "rejects_bad_port": false,
   "rejects_empty": true,
   "rejects_invalid": false
@@ -530,6 +645,21 @@
   "rejects_invalid": false
  },
  "opsgenie": {
+  "rejects_bad_port": false,
+  "rejects_empty": true,
+  "rejects_invalid": false
+ },
+ "opsimate": {
+  "rejects_bad_port": false,
+  "rejects_empty": true,
+  "rejects_invalid": true
+ },
+ "opsimates": {
+  "rejects_bad_port": false,
+  "rejects_empty": true,
+  "rejects_invalid": true
+ },
+ "opush": {
   "rejects_bad_port": false,
   "rejects_empty": true,
   "rejects_invalid": false
@@ -674,6 +804,11 @@
   "rejects_empty": true,
   "rejects_invalid": false
  },
+ "revolts": {
+  "rejects_bad_port": false,
+  "rejects_empty": true,
+  "rejects_invalid": false
+ },
  "ringc": {
   "rejects_bad_port": false,
   "rejects_empty": true,
@@ -799,6 +934,11 @@
   "rejects_empty": true,
   "rejects_invalid": false
  },
+ "smstunnel": {
+  "rejects_bad_port": false,
+  "rejects_empty": true,
+  "rejects_invalid": false
+ },
  "smtp2go": {
   "rejects_bad_port": false,
   "rejects_empty": true,
@@ -813,6 +953,16 @@
   "rejects_bad_port": false,
   "rejects_empty": true,
   "rejects_invalid": true
+ },
+ "sparetext": {
+  "rejects_bad_port": false,
+  "rejects_empty": true,
+  "rejects_invalid": false
+ },
+ "sparetexts": {
+  "rejects_bad_port": false,
+  "rejects_empty": true,
+  "rejects_invalid": false
  },
  "sparkpost": {
   "rejects_bad_port": false,
@@ -849,6 +999,16 @@
   "rejects_empty": true,
   "rejects_invalid": false
  },
+ "stoat": {
+  "rejects_bad_port": false,
+  "rejects_empty": true,
+  "rejects_invalid": false
+ },
+ "stoats": {
+  "rejects_bad_port": false,
+  "rejects_empty": true,
+  "rejects_invalid": false
+ },
  "strmlabs": {
   "rejects_bad_port": false,
   "rejects_empty": true,
@@ -864,7 +1024,37 @@
   "rejects_empty": true,
   "rejects_invalid": true
  },
+ "taskade": {
+  "rejects_bad_port": false,
+  "rejects_empty": true,
+  "rejects_invalid": false
+ },
+ "telegram": {
+  "rejects_bad_port": false,
+  "rejects_empty": true,
+  "rejects_invalid": false
+ },
+ "telesign": {
+  "rejects_bad_port": false,
+  "rejects_empty": true,
+  "rejects_invalid": false
+ },
  "telnyx": {
+  "rejects_bad_port": false,
+  "rejects_empty": true,
+  "rejects_invalid": false
+ },
+ "teltonika": {
+  "rejects_bad_port": false,
+  "rejects_empty": true,
+  "rejects_invalid": true
+ },
+ "teltonikas": {
+  "rejects_bad_port": false,
+  "rejects_empty": true,
+  "rejects_invalid": true
+ },
+ "textbee": {
   "rejects_bad_port": false,
   "rejects_empty": true,
   "rejects_invalid": false
@@ -934,6 +1124,21 @@
   "rejects_empty": true,
   "rejects_invalid": false
  },
+ "vikunja": {
+  "rejects_bad_port": false,
+  "rejects_empty": true,
+  "rejects_invalid": false
+ },
+ "vikunjas": {
+  "rejects_bad_port": false,
+  "rejects_empty": true,
+  "rejects_invalid": false
+ },
+ "vk": {
+  "rejects_bad_port": false,
+  "rejects_empty": true,
+  "rejects_invalid": false
+ },
  "voipms": {
   "rejects_bad_port": false,
   "rejects_empty": true,
@@ -943,6 +1148,16 @@
   "rejects_bad_port": false,
   "rejects_empty": true,
   "rejects_invalid": false
+ },
+ "waha": {
+  "rejects_bad_port": false,
+  "rejects_empty": true,
+  "rejects_invalid": true
+ },
+ "wahas": {
+  "rejects_bad_port": false,
+  "rejects_empty": true,
+  "rejects_invalid": true
  },
  "webex": {
   "rejects_bad_port": false,
@@ -960,6 +1175,11 @@
   "rejects_invalid": false
  },
  "wecombot": {
+  "rejects_bad_port": false,
+  "rejects_empty": true,
+  "rejects_invalid": false
+ },
+ "whapi": {
   "rejects_bad_port": false,
   "rejects_empty": true,
   "rejects_invalid": false
@@ -1005,6 +1225,11 @@
   "rejects_invalid": true
  },
  "xbmcs": {
+  "rejects_bad_port": false,
+  "rejects_empty": true,
+  "rejects_invalid": true
+ },
+ "xmatters": {
   "rejects_bad_port": false,
   "rejects_empty": true,
   "rejects_invalid": true

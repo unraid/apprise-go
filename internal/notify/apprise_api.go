@@ -1,7 +1,6 @@
 package notify
 
 import (
-	"encoding/base64"
 	"encoding/json"
 	"fmt"
 	"net/url"
@@ -133,13 +132,8 @@ func (a *AppriseTarget) buildRequest(body, title string, notifyType NotifyType, 
 	if format == "" {
 		format = normalizeNotifyFormat(a.target.Query["format"])
 	}
-	if a.target.HasUser {
-		password := a.target.Password
-		if !a.target.HasPassword {
-			password = "None"
-		}
-		credentials := a.target.User + ":" + password
-		headers["Authorization"] = "Basic " + base64.StdEncoding.EncodeToString([]byte(credentials))
+	if a.target.User != "" || a.target.Password != "" {
+		headers["Authorization"] = basicAuthHeader(a.target.User, a.target.Password)
 	}
 
 	if a.method == appriseMethodForm {

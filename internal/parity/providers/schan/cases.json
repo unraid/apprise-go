@@ -5,5 +5,17 @@
     "body": "hello from python",
     "title": "apprise parity",
     "type": "info"
+  },
+  {
+    "name": "max",
+    "url": "schan://?token=scx-12345-AbCdEf",
+    "body": "Max delivery",
+    "title": "title"
+  },
+  {
+    "name": "v3",
+    "url": "schan://sctp12345tAbCdEf",
+    "body": "ServerChan3 delivery",
+    "title": "title"
   }
 ]

@@ -1,0 +1,12 @@
+[
+  {
+    "name": "device-and-country",
+    "url": "smstunnel://sample-key/0875123123/00353875123456?country=353&device=demo-phone",
+    "body": "Server online"
+  },
+  {
+    "name": "key-query-and-international",
+    "url": "smstunnel://%2B15551231234?key=sample-key&to=%2B15557654321",
+    "body": "Server online"
+  }
+]

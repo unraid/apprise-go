@@ -289,7 +289,7 @@ func init() {
 				},
 			},
 			"kwargs":    map[string]any{},
-			"templates": []any{"{schema}://{app_key}/{app_secret}", "{schema}://{app_key}/{app_secret}@{targets}"},
+			"templates": []any{"{schema}://{app_key}/{app_secret}", "{schema}://{app_key}/{app_secret}/{targets}"},
 			"tokens": map[string]any{
 				"app_key": map[string]any{
 					"map_to":   "app_key",

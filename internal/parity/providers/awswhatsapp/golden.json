@@ -1,0 +1,87 @@
+[
+  {
+    "name": "session-token-text",
+    "requests": [
+      {
+        "body": "{\"originationPhoneNumberId\": \"phone-number-id-demosender\", \"metaApiVersion\": \"v23.0\", \"message\": \"eyJtZXNzYWdpbmdfcHJvZHVjdCI6ICJ3aGF0c2FwcCIsICJ0byI6ICIrMTU1NTEyMzEyMzQiLCAidHlwZSI6ICJ0ZXh0IiwgInRleHQiOiB7ImJvZHkiOiAiQnVpbGQgZmluaXNoZWQgXHVkODNkXHVkYzNjIn19\"}",
+        "headers": {
+          "accept": "*/*",
+          "authorization": "AWS4-HMAC-SHA256 Credential=fixture-access/20240101/us-east-1/social-messaging/aws4_request, SignedHeaders=content-type;host;x-amz-date;x-amz-security-token, Signature=0cd6a140b8282481f948a2ff9585e5960c41037abc93094d5ad399e3e498f492",
+          "content-type": "application/json",
+          "user-agent": "Apprise",
+          "x-amz-date": "20240101T000000Z",
+          "x-amz-security-token": "fixture-session"
+        },
+        "method": "POST",
+        "url": "https://social-messaging.us-east-1.amazonaws.com/v1/whatsapp/send"
+      }
+    ]
+  },
+  {
+    "name": "template-and-staged-attachment",
+    "requests": [
+      {
+        "body": "\ufffdPNG\r\n\u001a\n\u0000\u0000\u0000\rIHDR\u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0001\b\u0006\u0000\u0000\u0000\u001f\u0015\u0109\u0000\u0000\u0000\rIDATx\ufffdc\ufffd\ufffd\ufffdP\u000f\u0000\u0004\ufffd\u0001\ufffd\ufffd\ufffd\ufffd!\u0000\u0000\u0000\u0000IEND\ufffdB`\ufffd",
+        "body_b64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
+        "headers": {
+          "accept": "*/*",
+          "authorization": "AWS4-HMAC-SHA256 Credential=fixture-access/20240101/us-east-1/s3/aws4_request, SignedHeaders=content-type;host;x-amz-content-sha256;x-amz-date, Signature=5d617ca1ef7c0e1528c66ac49931a36c653701e46c2dcfeb2c83629983724ad2",
+          "content-type": "image/png",
+          "user-agent": "Apprise",
+          "x-amz-content-sha256": "UNSIGNED-PAYLOAD",
+          "x-amz-date": "20240101T000000Z"
+        },
+        "method": "PUT",
+        "url": "https://fixture-stage.s3.us-east-1.amazonaws.com/apprise/00000000000040008000000000000000"
+      },
+      {
+        "body": "{\"originationPhoneNumberId\": \"phone-number-id-demosender\", \"sourceS3File\": {\"bucketName\": \"fixture-stage\", \"key\": \"apprise/00000000000040008000000000000000\"}}",
+        "headers": {
+          "accept": "*/*",
+          "authorization": "AWS4-HMAC-SHA256 Credential=fixture-access/20240101/us-east-1/social-messaging/aws4_request, SignedHeaders=content-type;host;x-amz-date, Signature=ec1c5da84081e8db0711c69ff19164a6518aabf11e7261937a7c516934053254",
+          "content-type": "application/json",
+          "user-agent": "Apprise",
+          "x-amz-date": "20240101T000000Z"
+        },
+        "method": "POST",
+        "url": "https://social-messaging.us-east-1.amazonaws.com/v1/whatsapp/media"
+      },
+      {
+        "body": "",
+        "headers": {
+          "accept": "*/*",
+          "authorization": "AWS4-HMAC-SHA256 Credential=fixture-access/20240101/us-east-1/s3/aws4_request, SignedHeaders=host;x-amz-content-sha256;x-amz-date, Signature=9d9b614d95210567589c939ba2fda6b908d8db9aba390f78898617601d0dde7c",
+          "user-agent": "Apprise",
+          "x-amz-content-sha256": "UNSIGNED-PAYLOAD",
+          "x-amz-date": "20240101T000000Z"
+        },
+        "method": "DELETE",
+        "url": "https://fixture-stage.s3.us-east-1.amazonaws.com/apprise/00000000000040008000000000000000"
+      },
+      {
+        "body": "{\"originationPhoneNumberId\": \"phone-number-id-demosender\", \"metaApiVersion\": \"v23.0\", \"message\": \"eyJtZXNzYWdpbmdfcHJvZHVjdCI6ICJ3aGF0c2FwcCIsICJ0byI6ICIrMTU1NTEyMzEyMzQiLCAidHlwZSI6ICJ0ZW1wbGF0ZSIsICJ0ZW1wbGF0ZSI6IHsibmFtZSI6ICJkZW1vIiwgImxhbmd1YWdlIjogeyJjb2RlIjogImVuX1VTIn0sICJjb21wb25lbnRzIjogW3sidHlwZSI6ICJib2R5IiwgInBhcmFtZXRlcnMiOiBbeyJ0eXBlIjogInRleHQiLCAidGV4dCI6ICJEZXBsb3ltZW50In0sIHsidHlwZSI6ICJ0ZXh0IiwgInRleHQiOiAiQnVpbGQgZmluaXNoZWQifSwgeyJ0eXBlIjogInRleHQiLCAidGV4dCI6ICJzdWNjZXNzIn1dfV19fQ==\"}",
+        "headers": {
+          "accept": "*/*",
+          "authorization": "AWS4-HMAC-SHA256 Credential=fixture-access/20240101/us-east-1/social-messaging/aws4_request, SignedHeaders=content-type;host;x-amz-date, Signature=935fb758ae9e33af051b2ad280937547dd4143a4a1f5ed1e1fe4db3da60c302a",
+          "content-type": "application/json",
+          "user-agent": "Apprise",
+          "x-amz-date": "20240101T000000Z"
+        },
+        "method": "POST",
+        "url": "https://social-messaging.us-east-1.amazonaws.com/v1/whatsapp/send"
+      },
+      {
+        "body": "{\"originationPhoneNumberId\": \"phone-number-id-demosender\", \"metaApiVersion\": \"v23.0\", \"message\": \"eyJtZXNzYWdpbmdfcHJvZHVjdCI6ICJ3aGF0c2FwcCIsICJ0byI6ICIrMTU1NTEyMzEyMzQiLCAidHlwZSI6ICJpbWFnZSIsICJpbWFnZSI6IHsiaWQiOiAiZml4dHVyZS1tZWRpYS1pZCJ9fQ==\"}",
+        "headers": {
+          "accept": "*/*",
+          "authorization": "AWS4-HMAC-SHA256 Credential=fixture-access/20240101/us-east-1/social-messaging/aws4_request, SignedHeaders=content-type;host;x-amz-date, Signature=2bc24b2318433730900d1d61775c59def89f5a89127ecc70033f3ad5228060b1",
+          "content-type": "application/json",
+          "user-agent": "Apprise",
+          "x-amz-date": "20240101T000000Z"
+        },
+        "method": "POST",
+        "url": "https://social-messaging.us-east-1.amazonaws.com/v1/whatsapp/send"
+      }
+    ]
+  }
+]

@@ -2,14 +2,21 @@ package notify
 
 import (
 	"cmp"
-	"encoding/base64"
 	"encoding/json"
 	"fmt"
+	"net"
+	"net/http"
 	"net/url"
+	"regexp"
+	"slices"
+	"strconv"
 	"strings"
 )
 
 const ntfyCloudURL = "https://ntfy.sh/"
+const ntfyJSONSizeLimit = 8000
+
+var ntfyTopicPattern = regexp.MustCompile(`(?i)^[a-z0-9_-]{1,64}$`)
 
 type NtfyMode string
 
@@ -29,7 +36,6 @@ type NtfyTarget struct {
 	user         string
 	password     string
 	token        string
-	notifyFormat string
 	priority     string
 	delay        string
 	click        string
@@ -41,60 +47,53 @@ type NtfyTarget struct {
 }
 
 func NewNtfyTarget(target *ParsedURL) (*NtfyTarget, error) {
-	mode := NtfyModePrivate
-	if rawMode, ok := target.Query["mode"]; ok && rawMode != "" {
-		switch strings.ToLower(rawMode) {
-		case string(NtfyModeCloud):
-			mode = NtfyModeCloud
-		case string(NtfyModePrivate):
+	pathTopics := splitPath(target.Path)
+	validHost := isValidHostname(strings.TrimSpace(target.Host))
+	user := strings.TrimSpace(target.User)
+	password := target.Password
+	token := strings.TrimSpace(target.Query["token"])
+
+	mode := NtfyMode(strings.ToLower(strings.TrimSpace(target.Query["mode"])))
+	if mode == "" {
+		mode = NtfyModeCloud
+		// A path with a query token can identify a private destination. An
+		// invalid server hostname must not reroute its credentials to ntfy.sh.
+		if user != "" || password != "" || (len(pathTopics) != 0 && (validHost || token != "")) {
 			mode = NtfyModePrivate
 		}
 	}
 
-	topics := splitPath(target.Path)
-	if len(topics) == 0 {
-		mode = NtfyModeCloud
-		if target.Host != "" {
-			topics = []string{target.Host}
+	topics := append(pathTopics, parseDelimitedList(target.Query["to"])...)
+	switch mode {
+	case NtfyModePrivate:
+		if !validHost {
+			return nil, fmt.Errorf("invalid hostname for a private ntfy server")
 		}
+	case NtfyModeCloud:
+		if target.Host != "" && !strings.Contains(strings.ToLower(target.Host), "ntfy.sh") {
+			topics = append(topics, target.Host)
+		}
+	default:
+		return nil, fmt.Errorf("invalid ntfy mode")
 	}
+	topics = slices.DeleteFunc(sortedUniqueTargets(topics), func(topic string) bool {
+		return !ntfyTopicPattern.MatchString(topic)
+	})
 
-	// Private mode addresses a server the caller runs, so the host has to be a
-	// hostname. Cloud mode does not care -- there the authority is a topic, so
-	// the check would be wrong applied to the schema as a whole. It also has to
-	// come after the mode is settled: a URL with no topics falls back to cloud,
-	// and judging it while it still looked private rejected ntfy:// itself.
-	if mode == NtfyModePrivate && !isValidHostname(strings.TrimSpace(target.Host)) {
-		return nil, fmt.Errorf("invalid hostname %q for a private ntfy server", target.Host)
-	}
-
-	includeImage := true
-	if rawImage, ok := target.Query["image"]; ok {
-		includeImage = parseBool(rawImage, true)
-	}
-
-	user := strings.TrimSpace(target.User)
-	password := strings.TrimSpace(target.Password)
-	token := strings.TrimSpace(target.Query["token"])
+	includeImage := parseBool(target.Query["image"], true)
 	authType := strings.ToLower(strings.TrimSpace(target.Query["auth"]))
 	if authType == "" {
-		if token != "" {
+		authType = "basic"
+		if token != "" || (password == "" && strings.HasPrefix(strings.ToLower(user), "tk_") && len(user) > len("tk_")) {
 			authType = "token"
-		} else if user != "" {
-			authType = "basic"
 		}
 	}
-	if authType == "token" && token == "" {
-		if password != "" {
-			token = password
-		} else if user != "" {
-			token = user
-		}
-	}
-
-	notifyFormat := normalizeNotifyFormat(targetNotifyFormat(target))
-	if notifyFormat == "" {
-		notifyFormat = "text"
+	switch authType {
+	case "token":
+		token = cmp.Or(token, password, user)
+	case "basic":
+	default:
+		return nil, fmt.Errorf("invalid ntfy authentication type")
 	}
 
 	return &NtfyTarget{
@@ -107,13 +106,12 @@ func NewNtfyTarget(target *ParsedURL) (*NtfyTarget, error) {
 		user:         user,
 		password:     password,
 		token:        token,
-		notifyFormat: notifyFormat,
-		priority:     strings.TrimSpace(target.Query["priority"]),
+		priority:     ntfyPriority(target.Query["priority"]),
 		delay:        strings.TrimSpace(target.Query["delay"]),
 		click:        strings.TrimSpace(target.Query["click"]),
 		email:        strings.TrimSpace(target.Query["email"]),
 		// Upstream renamed this to xtags and keeps tags as a legacy alias.
-		tags:     parseDelimitedList(cmp.Or(target.Query["xtags"], target.Query["tags"])),
+		tags:     sortedUniqueTargets(parseDelimitedList(cmp.Or(target.Query["xtags"], target.Query["tags"]))),
 		actions:  strings.TrimSpace(target.Query["actions"]),
 		attach:   strings.TrimSpace(target.Query["attach"]),
 		filename: strings.TrimSpace(target.Query["filename"]),
@@ -121,17 +119,16 @@ func NewNtfyTarget(target *ParsedURL) (*NtfyTarget, error) {
 }
 
 func (n *NtfyTarget) BuildRequest(body, title string, notifyType NotifyType) (RequestSpec, error) {
-	return n.buildRequest(body, title, notifyType, nil)
+	if len(n.topics) == 0 {
+		return RequestSpec{}, fmt.Errorf("no ntfy topics")
+	}
+	return n.buildRequest(n.topics[len(n.topics)-1], body, title, notifyType, nil)
 }
 
 // buildRequest builds one request. With an attachment the file's bytes are the
 // body, the topic moves into the path and the message metadata into the query
 // string — ntfy has no envelope to put a file inside.
-func (n *NtfyTarget) buildRequest(body, title string, notifyType NotifyType, attachment *Attachment) (RequestSpec, error) {
-	if len(n.topics) == 0 {
-		return RequestSpec{}, fmt.Errorf("no topics")
-	}
-
+func (n *NtfyTarget) buildRequest(topic, body, title string, notifyType NotifyType, attachment *Attachment) (RequestSpec, error) {
 	urlStr, err := n.notifyURL()
 	if err != nil {
 		return RequestSpec{}, err
@@ -150,14 +147,16 @@ func (n *NtfyTarget) buildRequest(body, title string, notifyType NotifyType, att
 			query.Set("message", body)
 		}
 
-		urlStr = strings.TrimRight(urlStr, "/") + "/" + n.topics[0] + "?" + query.Encode()
+		urlStr = strings.TrimRight(urlStr, "/") + "/" + topic + "?" + query.Encode()
 		requestBody = string(attachment.Data)
 		contentType = ""
 	} else {
-		payload := map[string]any{
-			"topic":   n.topics[0],
-			"title":   title,
-			"message": body,
+		payload := map[string]string{"topic": topic}
+		if title != "" {
+			payload["title"] = title
+		}
+		if body != "" {
+			payload["message"] = body
 		}
 		if n.attach != "" {
 			payload["attach"] = n.attach
@@ -166,6 +165,16 @@ func (n *NtfyTarget) buildRequest(body, title string, notifyType NotifyType, att
 			}
 		}
 
+		if ntfyJSONSize(payload) > ntfyJSONSizeLimit {
+			text := body
+			if title != "" {
+				text = title + "\n" + text
+			}
+			return n.buildRequest(topic, "", "", notifyType, &Attachment{
+				Name: newUUIDv4() + ".txt",
+				Data: []byte(text),
+			})
+		}
 		data, err := json.Marshal(payload)
 		if err != nil {
 			return RequestSpec{}, err
@@ -181,38 +190,35 @@ func (n *NtfyTarget) buildRequest(body, title string, notifyType NotifyType, att
 		headers["Content-Type"] = contentType
 	}
 
-	if n.mode == NtfyModePrivate {
-		if n.authType == "basic" && n.user != "" {
-			pass := n.password
-			if pass == "" {
-				pass = "None"
-			}
-			encoded := base64.StdEncoding.EncodeToString([]byte(n.user + ":" + pass))
-			headers["Authorization"] = "Basic " + encoded
-		} else if n.authType == "token" && n.token != "" {
-			headers["Authorization"] = "Bearer " + n.token
+	if n.authType == "token" {
+		if n.token == "" {
+			return RequestSpec{}, fmt.Errorf("missing ntfy token")
 		}
+		headers["Authorization"] = "Bearer " + n.token
+	} else if n.user != "" || n.password != "" {
+		headers["Authorization"] = basicAuthHeader(n.user, n.password)
 	}
 
-	_ = notifyType
 	if n.includeImage {
 		icon := n.avatarURL
 		if icon == "" {
 			icon = appriseImageURL(notifyType, "256x256")
 		}
-		headers["X-Icon"] = icon
+		if icon != "" {
+			headers["X-Icon"] = icon
+		}
 	}
-	if n.notifyFormat == "markdown" {
+	if targetNotifyFormat(n.target) == "markdown" {
 		headers["X-Markdown"] = "yes"
 	}
-	if n.priority != "" && strings.ToLower(n.priority) != "default" {
+	if n.priority != "" {
 		headers["X-Priority"] = n.priority
 	}
 	if n.delay != "" {
 		headers["X-Delay"] = n.delay
 	}
 	if n.click != "" {
-		headers["X-Click"] = n.click
+		headers["X-Click"] = awsQuote(n.click, ":/?@&=#")
 	}
 	if n.email != "" {
 		headers["X-Email"] = n.email
@@ -236,34 +242,101 @@ func (n *NtfyTarget) Send(body, title string, notifyType NotifyType) error {
 	return n.SendWithAttachments(body, title, notifyType, nil)
 }
 
-// SendWithAttachments posts one request per file. Only the first carries the
-// message text; repeating it under every attachment would notify twice.
+// SendWithAttachments delivers every file to each topic. A failure leaves that
+// topic's remaining files for a retry and does not interrupt other topics.
 func (n *NtfyTarget) SendWithAttachments(body, title string, notifyType NotifyType, attachments []Attachment) error {
-	// Upstream keeps going after a failed target; see sendOutcome.
-	var outcome sendOutcome
-	if len(attachments) == 0 {
-		spec, err := n.buildRequest(body, title, notifyType, nil)
-		if err != nil {
-			return err
-		}
-
-		return SendRequest(spec)
+	if len(n.topics) == 0 {
+		return fmt.Errorf("no ntfy topics")
 	}
+	var outcome sendOutcome
+	for _, topic := range slices.Backward(n.topics) {
+		if n.isDelivered(topic) {
+			continue
+		}
+		err := n.sendTopic(topic, body, title, notifyType, attachments)
+		outcome.record(err)
+		if err == nil {
+			n.markDelivered(topic)
+		}
+	}
+	return outcome.err()
+}
 
+func (n *NtfyTarget) sendTopic(topic, body, title string, notifyType NotifyType, attachments []Attachment) error {
+	if len(attachments) == 0 {
+		return n.sendRequest(topic, body, title, notifyType, nil)
+	}
 	for index := range attachments {
+		key := "attachment:" + topic + ":" + strconv.Itoa(index)
+		if n.isDelivered(key) {
+			continue
+		}
 		messageBody, messageTitle := "", ""
 		if index == 0 {
 			messageBody, messageTitle = body, title
 		}
-
-		spec, err := n.buildRequest(messageBody, messageTitle, notifyType, &attachments[index])
-		if err != nil {
+		if err := n.sendRequest(topic, messageBody, messageTitle, notifyType, &attachments[index]); err != nil {
 			return err
 		}
-		outcome.record(n.sendTrackedRequestFor(spec, "SendWithAttachments:0", body, title, notifyType, attachments, index))
+		n.markDelivered(key)
 	}
+	return nil
+}
 
-	return outcome.err()
+func (n *NtfyTarget) sendRequest(topic, body, title string, kind NotifyType, attachment *Attachment) error {
+	spec, err := n.buildRequest(topic, body, title, kind, attachment)
+	if err != nil {
+		return err
+	}
+	request, err := spec.HTTPRequest()
+	if err != nil {
+		return err
+	}
+	response, err := httpClient().Do(request)
+	if err != nil {
+		return err
+	}
+	defer response.Body.Close()
+	if response.StatusCode != http.StatusOK {
+		return &HTTPStatusError{StatusCode: response.StatusCode}
+	}
+	return nil
+}
+
+// ntfyJSONSize counts Python's ASCII JSON body, including spaces between
+// fields. Unicode escape expansion can trigger the attachment fallback even
+// when the UTF-8 message itself fits.
+func ntfyJSONSize(payload map[string]string) int {
+	size := 2 + 2*(len(payload)-1)
+	for key, value := range payload {
+		size += len(key) + 6
+		for _, char := range value {
+			switch {
+			case char == '"' || char == '\\' || strings.ContainsRune("\b\f\n\r\t", char):
+				size += 2
+			case char < 0x20 || char >= 0x7f && char <= 0xffff:
+				size += 6
+			case char > 0xffff:
+				size += 12
+			default:
+				size++
+			}
+		}
+	}
+	return size
+}
+
+func ntfyPriority(raw string) string {
+	value := strings.ToLower(raw)
+	for _, choice := range []struct{ prefix, priority string }{
+		{"mi", "min"}, {"ma", "max"}, {"l", "low"}, {"mo", "low"}, {"h", "high"}, {"e", "max"},
+		{"1", "min"}, {"2", "low"}, {"4", "high"}, {"5", "max"},
+	} {
+		if strings.HasPrefix(value, choice.prefix) {
+			return choice.priority
+		}
+	}
+	return ""
 }
 
 func (n *NtfyTarget) notifyURL() (string, error) {
@@ -282,7 +355,9 @@ func (n *NtfyTarget) notifyURL() (string, error) {
 	}
 
 	if n.target.Port != 0 {
-		host = fmt.Sprintf("%s:%d", host, n.target.Port)
+		host = net.JoinHostPort(host, strconv.Itoa(n.target.Port))
+	} else if strings.Contains(host, ":") {
+		host = "[" + host + "]"
 	}
 
 	u := url.URL{Scheme: scheme, Host: host, Path: "/"}

@@ -1,0 +1,14 @@
+[
+  {
+    "name": "remote-queues",
+    "url": "cupss://cups.example/Mono?to=Color,Mono",
+    "title": "Fixture title",
+    "body": "Fixture body"
+  },
+  {
+    "name": "remote-cleartext-queue",
+    "url": "cups://cups.example/Mono?mode=remote",
+    "title": "Fixture title",
+    "body": "Fixture body"
+  }
+]

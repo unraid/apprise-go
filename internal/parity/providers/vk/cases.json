@@ -1,0 +1,17 @@
+[
+  {
+    "name": "chat-and-community",
+    "url": "vk://demo-token/2000000001?to=-123&preview=no",
+    "body": "Backup completed",
+    "title": "Backup"
+  },
+  {
+    "name": "per-chat-upload",
+    "url": "vk://demo-token/123",
+    "body": "Backup completed",
+    "attachments": [
+      "%7Brepo%7D/internal/parity/fixtures/pixel.png",
+      "%7Brepo%7D/internal/parity/fixtures/notes.txt"
+    ]
+  }
+]

@@ -113,7 +113,7 @@ func (x *XBMCTarget) BuildRequest(body, title string, notifyType NotifyType) (Re
 		"User-Agent":   "Apprise",
 		"Content-Type": "application/json",
 	}
-	if x.user != "" {
+	if x.user != "" || x.password != "" {
 		headers["Authorization"] = basicAuthHeader(x.user, x.password)
 	}
 

@@ -1,0 +1,14 @@
+[
+  {
+    "name": "default-channel",
+    "url": "nextmsg://nextmsg_live_0123456789abcdef0123456789abcdef0123456789abcdef",
+    "body": "Build finished"
+  },
+  {
+    "name": "multiple-channels-and-title",
+    "url": "nextmsg://nextmsg_live_0123456789abcdef0123456789abcdef0123456789abcdef/CI?channel=builds&to=deploys",
+    "body": "Build #7 (main)",
+    "title": "Release *ready*",
+    "body_format": "text"
+  }
+]

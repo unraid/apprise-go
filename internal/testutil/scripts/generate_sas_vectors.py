@@ -1,7 +1,9 @@
-"""Generate independent SAS protocol vectors from pinned Apprise 2.1.0."""
+"""Generate independent SAS protocol vectors from pinned Apprise."""
 import argparse
 import json
 from pathlib import Path
+
+from upstream_version import require_pinned_apprise
 import apprise
 from cryptography.hazmat.primitives.asymmetric.x25519 import X25519PrivateKey
 from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
@@ -10,7 +12,7 @@ from apprise.plugins.matrix.e2ee import MatrixSASVerification, _b64enc
 parser = argparse.ArgumentParser()
 parser.add_argument('--check', action='store_true')
 args = parser.parse_args()
-assert apprise.__version__ == '2.1.0'
+require_pinned_apprise(apprise.__version__)
 rows = []
 for index in range(12):
     own_private = bytes((value + index) % 256 for value in range(32))

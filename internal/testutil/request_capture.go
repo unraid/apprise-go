@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"net/url"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -55,8 +56,102 @@ func (c *captureTransport) RoundTrip(req *http.Request) (*http.Response, error) 
 	}
 
 	responseBody := "ok"
+	statusCode := http.StatusOK
 	contentType := "text/plain"
-	if req.URL.Host == "api.simplepu.sh" && req.URL.Path == "/v1/user" {
+	if strings.HasPrefix(req.URL.Host, "social-messaging.") && req.URL.Path == "/v1/whatsapp/media" {
+		responseBody = `{"mediaId":"fixture-media-id"}`
+		contentType = "application/json"
+	} else if req.URL.Host == "api.callmebot.com" && req.URL.Path == "/whatsapp.php" {
+		responseBody = "Message queued"
+	} else if req.URL.Hostname() == "sparetext.dev" || req.URL.Hostname() == "sparetext.example" {
+		switch req.URL.Path {
+		case "/api/v1/media":
+			responseBody = `{"media":{"id":"fixture-media"}}`
+			statusCode = http.StatusCreated
+		case "/api/v1/messages":
+			responseBody = `{"batchId":"fixture-batch"}`
+			statusCode = http.StatusAccepted
+		}
+		contentType = "application/json"
+	} else if (req.URL.Hostname() == "app.vikunja.cloud" || req.URL.Hostname() == "vikunja.example.org") && strings.HasPrefix(req.URL.Path, "/api/v1/") {
+		switch {
+		case req.URL.Path == "/api/v1/projects":
+			responseBody = `[{"id":21,"title":"Production [Alerts]","identifier":"alerts"}]`
+		case req.URL.Path == "/api/v1/labels" && req.Method == http.MethodGet:
+			responseBody = `[]`
+		case req.URL.Path == "/api/v1/labels" && req.Method == http.MethodPut:
+			responseBody = `{"id":9}`
+		case strings.HasSuffix(req.URL.Path, "/projectusers"):
+			responseBody = `[{"id":7,"username":"alex","name":"Alex Example"}]`
+		case strings.HasSuffix(req.URL.Path, "/tasks") && req.Method == http.MethodPut:
+			responseBody = `{"id":42}`
+		case strings.HasPrefix(req.URL.Path, "/api/v1/tasks/") && req.Method == http.MethodGet:
+			responseBody = `{"id":123,"title":"Original title","description":"<p>Old description</p>","done":false,"priority":2}`
+		default:
+			responseBody = `{}`
+		}
+		contentType = "application/json"
+	} else if req.URL.Hostname() == "teltonika.example" {
+		switch req.URL.Path {
+		case "/api/login":
+			responseBody = `{"success":true,"data":{"token":"fixture-session","expires":300}}`
+		case "/api/modems/status":
+			responseBody = `{"success":true,"data":[{"id":"1-1"},{"id":"2-1","primary":true}]}`
+		case "/api/messages/actions/send":
+			responseBody = `{"success":true}`
+		}
+		contentType = "application/json"
+	} else if req.URL.Host == "api.textbee.dev" && req.URL.Path == "/api/v1/gateway/send-sms" {
+		responseBody = `{"data":{"success":true}}`
+		contentType = "application/json"
+	} else if req.URL.Host == "api.vk.ru" {
+		switch req.URL.Path {
+		case "/method/photos.getMessagesUploadServer":
+			responseBody = `{"response":{"upload_url":"https://upload.example.com/vk/photo"}}`
+		case "/method/docs.getMessagesUploadServer":
+			responseBody = `{"response":{"upload_url":"https://upload.example.com/vk/file"}}`
+		case "/method/photos.saveMessagesPhoto":
+			responseBody = `{"response":[{"owner_id":1,"id":42,"access_key":"demo"}]}`
+		case "/method/docs.save":
+			responseBody = `{"response":{"doc":{"owner_id":1,"id":43}}}`
+		default:
+			responseBody = `{"response":111}`
+		}
+		contentType = "application/json"
+	} else if req.URL.Host == "upload.example.com" && req.URL.Path == "/vk/photo" {
+		responseBody = `{"photo":"[123]","server":7,"hash":"hash123"}`
+		contentType = "application/json"
+	} else if req.URL.Host == "upload.example.com" && req.URL.Path == "/vk/file" {
+		responseBody = `{"file":"file123"}`
+		contentType = "application/json"
+	} else if req.URL.Host == "gate.whapi.cloud" && strings.HasPrefix(req.URL.Path, "/messages/") {
+		responseBody = `{"sent":true}`
+		contentType = "application/json"
+	} else if strings.HasSuffix(req.URL.Host, ".max.ru") && req.URL.Path == "/uploads" {
+		responseBody = `{"url":"https://upload.max.ru/upload/demo","token":"token123"}`
+		contentType = "application/json"
+	} else if req.URL.Host == "wirepusher.com" && req.URL.Path == "/send" {
+		values, _ := url.ParseQuery(body)
+		results := map[string]string{}
+		for _, id := range strings.Split(values.Get("id"), ",") {
+			results[id] = "success"
+		}
+		data, _ := json.Marshal(map[string]any{"results": results})
+		responseBody = string(data)
+		contentType = "application/json"
+	} else if req.URL.Host == "kauth.kakao.com" && req.URL.Path == "/oauth/token" {
+		responseBody = `{"access_token":"fixture-kakao-access","expires_in":3600}`
+		contentType = "application/json"
+	} else if req.Header.Get("Content-Type") == "application/ipp" {
+		responseBody = string([]byte{1, 1, 0, 0, 0, 0, 0, 1, 3})
+		contentType = "application/ipp"
+	} else if req.URL.Host == "callmemcp.com" && req.URL.Path == "/text" {
+		responseBody = `{"delivered":true}`
+		contentType = "application/json"
+	} else if req.URL.Host == "www.taskade.com" && req.Method == http.MethodPost && strings.HasSuffix(req.URL.Path, "/tasks/") {
+		responseBody = `{"ok":true,"item":[{"id":"task123"}]}`
+		contentType = "application/json"
+	} else if req.URL.Host == "api.simplepu.sh" && req.URL.Path == "/v1/user" {
 		responseBody = `{"passwordSalt":"account-salt"}`
 		contentType = "application/json"
 	} else if req.URL.Host == "api.simplepu.sh" && req.URL.Path == "/v1/org/integration/keys" {
@@ -96,7 +191,11 @@ func (c *captureTransport) RoundTrip(req *http.Request) (*http.Response, error) 
 	} else if req.URL.Host == "api.lfg.gm" {
 		responseBody = `{"fired":true,"devices":2}`
 		contentType = "application/json"
-	} else if req.URL.Host == "api.wpush.cn" {
+	} else if req.URL.Host == "www.pushplus.plus" {
+		responseBody = `{"code":200,"msg":"ok"}`
+		contentType = "application/json"
+	} else if req.URL.Host == "api.wpush.cn" || req.URL.Host == "sctapi.ftqq.com" ||
+		strings.HasSuffix(req.URL.Host, ".push.ft07.com") || strings.HasSuffix(req.URL.Host, ".max.ft07.com") {
 		responseBody = `{"code":0}`
 		contentType = "application/json"
 	} else if req.URL.Host == "files.slack.com" && strings.HasPrefix(req.URL.Path, "/upload/") {
@@ -359,7 +458,7 @@ func (c *captureTransport) RoundTrip(req *http.Request) (*http.Response, error) 
 		contentType = "application/xml"
 	}
 
-	status := http.StatusOK
+	status := statusCode
 	if req.URL.Hostname() == "www.hampager.de" && req.URL.Path == "/calls" {
 		status = http.StatusCreated
 	}

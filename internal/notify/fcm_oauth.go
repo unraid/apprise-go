@@ -310,20 +310,19 @@ func (f *FCMTarget) oauthPriorityPayload() map[string]any {
 		return nil
 	}
 
+	apnsHeaders := map[string]any{"apns-priority": "5"}
+	if entry.value == "HIGH" {
+		apnsHeaders["apns-priority"] = "10"
+		apnsHeaders["apns-push-type"] = "alert"
+	}
+
 	return map[string]any{
 		"message": map[string]any{
 			"android": map[string]any{
 				"priority": entry.value,
 			},
 			"apns": map[string]any{
-				"headers": map[string]any{
-					"apns-priority": func() string {
-						if entry.value == "HIGH" {
-							return "10"
-						}
-						return "5"
-					}(),
-				},
+				"headers": apnsHeaders,
 			},
 			"webpush": map[string]any{
 				"headers": map[string]any{

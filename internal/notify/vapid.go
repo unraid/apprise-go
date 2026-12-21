@@ -561,6 +561,18 @@ func init() {
 		"category":           "native",
 		"details": map[string]any{
 			"args": map[string]any{
+				"wait":     map[string]any{"default": 0.0, "map_to": "wait", "max": 20.0, "min": 0.0, "name": "Inter-Retry Wait", "private": false, "required": false, "type": "float"},
+				"verify":   map[string]any{"default": true, "map_to": "verify", "name": "Verify SSL", "private": false, "required": false, "type": "bool"},
+				"tz":       map[string]any{"default": nil, "map_to": "tz", "name": "Timezone", "private": false, "required": false, "type": "string"},
+				"store":    map[string]any{"default": true, "map_to": "store", "name": "Persistent Storage", "private": false, "required": false, "type": "bool"},
+				"rto":      map[string]any{"default": 4.0, "map_to": "rto", "name": "Socket Read Timeout", "private": false, "required": false, "type": "float"},
+				"retry":    map[string]any{"default": 0, "map_to": "retry", "max": 10, "min": 0, "name": "Service Retry", "private": false, "required": false, "type": "int"},
+				"redirect": map[string]any{"default": true, "map_to": "redirect", "name": "Follow Redirects", "private": false, "required": false, "type": "bool"},
+				"overflow": map[string]any{"default": "upstream", "map_to": "overflow", "name": "Overflow Mode", "private": false, "required": false, "type": "choice:string", "values": []any{"split", "truncate", "upstream"}},
+				"optional": map[string]any{"default": false, "map_to": "optional", "name": "Optional Service", "private": false, "required": false, "type": "bool"},
+				"format":   map[string]any{"default": "text", "map_to": "format", "name": "Notify Format", "private": false, "required": false, "supported": []any{"text"}, "type": "choice:string", "values": []any{"html", "markdown", "text"}},
+				"emojis":   map[string]any{"default": false, "map_to": "emojis", "name": "Interpret Emojis", "private": false, "required": false, "type": "bool"},
+				"cto":      map[string]any{"default": 4.0, "map_to": "cto", "name": "Socket Connect Timeout", "private": false, "required": false, "type": "float"},
 				"from": map[string]any{
 					"alias_of": "subscriber",
 				},
@@ -627,7 +639,7 @@ func init() {
 					"name":     "API Key",
 					"private":  true,
 					"required": true,
-					"type":     "string",
+					"type":     "email",
 				},
 				"targets": map[string]any{
 					"delim":    []any{"/"},

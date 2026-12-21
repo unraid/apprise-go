@@ -1,0 +1,45 @@
+[
+  {
+    "name": "base-url-and-recipients",
+    "requests": [
+      {
+        "body": "{\"messages\": [{\"destinations\": [{\"to\": \"15551231234\"}], \"content\": {\"text\": \"Status\\r\\nServer online\"}, \"sender\": \"Ops\"}]}",
+        "headers": {
+          "accept": "application/json",
+          "authorization": "App sample-key",
+          "content-type": "application/json",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://sandbox.api.infobip.com/sms/3/messages"
+      },
+      {
+        "body": "{\"messages\": [{\"destinations\": [{\"to\": \"15557654321\"}], \"content\": {\"text\": \"Status\\r\\nServer online\"}, \"sender\": \"Ops\"}]}",
+        "headers": {
+          "accept": "application/json",
+          "authorization": "App sample-key",
+          "content-type": "application/json",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://sandbox.api.infobip.com/sms/3/messages"
+      }
+    ]
+  },
+  {
+    "name": "full-base-url",
+    "requests": [
+      {
+        "body": "{\"messages\": [{\"destinations\": [{\"to\": \"15551231234\"}], \"content\": {\"text\": \"Status restored\"}}]}",
+        "headers": {
+          "accept": "application/json",
+          "authorization": "App sample-key",
+          "content-type": "application/json",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://sandbox.api.infobip.com/sms/3/messages"
+      }
+    ]
+  }
+]

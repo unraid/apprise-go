@@ -1,0 +1,13 @@
+[
+  {
+    "name": "token-owner",
+    "url": "kakao://fakesecret@fakeclient/fake_refresh?store=no",
+    "title": "Alert",
+    "body": "Fixture message"
+  },
+  {
+    "name": "friends",
+    "url": "kakaotalk://fakeclient/fake_refresh/Zfriend?to=Afriend&link=https%3A%2F%2Fexample.test&store=no",
+    "body": "Fixture message"
+  }
+]

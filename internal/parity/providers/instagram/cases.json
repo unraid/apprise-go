@@ -1,0 +1,16 @@
+[
+  {
+    "name": "instagram-text",
+    "url": "instagram://IGA_test/123456?to=234567,123456",
+    "title": "Fixture title",
+    "body": "Fixture body"
+  },
+  {
+    "name": "page-attachment",
+    "url": "instagram://123456?token=EAA_test",
+    "body": "Fixture body",
+    "attachments": [
+      "%7Brepo%7D/internal/parity/fixtures/pixel.png"
+    ]
+  }
+]

@@ -73,5 +73,45 @@
         "url": "https://www.pushplus.plus/send"
       }
     ]
+  },
+  {
+    "name": "batch-channels-friends-topics",
+    "requests": [
+      {
+        "body": "{\"token\": \"token12345678901234567890123456789012\", \"title\": \"title\", \"content\": \"body\", \"template\": \"cloudMonitor\", \"channel\": \"mail,cp\", \"option\": \"sample\", \"callbackUrl\": \"https://example.com/hook\", \"topic\": \"topic\"}",
+        "headers": {
+          "accept": "*/*",
+          "content-type": "application/json",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://www.pushplus.plus/batchSend"
+      },
+      {
+        "body": "{\"token\": \"token12345678901234567890123456789012\", \"title\": \"title\", \"content\": \"body\", \"template\": \"cloudMonitor\", \"channel\": \"mail,cp\", \"option\": \"sample\", \"callbackUrl\": \"https://example.com/hook\", \"to\": \"friend1,friend2\"}",
+        "headers": {
+          "accept": "*/*",
+          "content-type": "application/json",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://www.pushplus.plus/batchSend"
+      }
+    ]
+  },
+  {
+    "name": "webhook-option",
+    "requests": [
+      {
+        "body": "{\"token\": \"token12345678901234567890123456789012\", \"title\": \"title\", \"content\": \"body\", \"template\": \"html\", \"channel\": \"webhook\", \"option\": \"sample-webhook\", \"webhook\": \"sample-webhook\"}",
+        "headers": {
+          "accept": "*/*",
+          "content-type": "application/json",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://www.pushplus.plus/send"
+      }
+    ]
   }
 ]

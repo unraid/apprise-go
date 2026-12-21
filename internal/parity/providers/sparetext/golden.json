@@ -1,0 +1,50 @@
+[
+  {
+    "name": "cloud-batch",
+    "requests": [
+      {
+        "body": "{\"to\": [\"+15551231234\", \"+15557654321\"], \"text\": \"Build finished\"}",
+        "headers": {
+          "accept": "application/json",
+          "content-type": "application/json",
+          "idempotency-key": "00000000-0000-4000-8000-000000000000",
+          "user-agent": "Apprise",
+          "x-api-key": "spt_test_demokey"
+        },
+        "method": "POST",
+        "url": "https://sparetext.dev/api/v1/messages"
+      }
+    ]
+  },
+  {
+    "name": "private-image",
+    "requests": [
+      {
+        "body": "\ufffdPNG\r\n\u001a\n\u0000\u0000\u0000\rIHDR\u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0001\b\u0006\u0000\u0000\u0000\u001f\u0015\u0109\u0000\u0000\u0000\rIDATx\ufffdc\ufffd\ufffd\ufffdP\u000f\u0000\u0004\ufffd\u0001\ufffd\ufffd\ufffd\ufffd!\u0000\u0000\u0000\u0000IEND\ufffdB`\ufffd",
+        "body_b64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==",
+        "headers": {
+          "accept": "application/json",
+          "authorization": "Basic c2FtcGxlLXVzZXI6c2FtcGxlLXBhc3M=",
+          "content-type": "image/png",
+          "user-agent": "Apprise",
+          "x-api-key": "spt_test_demokey"
+        },
+        "method": "POST",
+        "url": "https://sparetext.example:8443/api/v1/media"
+      },
+      {
+        "body": "{\"to\": [\"+15551231234\"], \"text\": \"Build finished\", \"media\": [\"fixture-media\"], \"deviceId\": \"phone1\"}",
+        "headers": {
+          "accept": "application/json",
+          "authorization": "Basic c2FtcGxlLXVzZXI6c2FtcGxlLXBhc3M=",
+          "content-type": "application/json",
+          "idempotency-key": "00000000-0000-4000-8000-000000000000",
+          "user-agent": "Apprise",
+          "x-api-key": "spt_test_demokey"
+        },
+        "method": "POST",
+        "url": "https://sparetext.example:8443/api/v1/messages"
+      }
+    ]
+  }
+]

@@ -1,0 +1,13 @@
+[
+  {
+    "name": "with-icon",
+    "url": "notifyapp://demo-group/demo-token",
+    "body": "Service restored"
+  },
+  {
+    "name": "urgent-thread",
+    "url": "notifyapp://demo-device?token=demo-token&image=no&thread=backups&urgent=yes",
+    "body": "New alert",
+    "title": "Maintenance"
+  }
+]

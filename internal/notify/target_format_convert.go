@@ -37,7 +37,8 @@ func resolveTargetFormat(parsed *ParsedURL, inputFormat string) string {
 			}
 		}
 	}
-	if parsed.Scheme == "revolt" {
+	switch parsed.Scheme {
+	case "revolt", "revolts", "stoat", "stoats":
 		if _, explicit := parsed.Query["format"]; !explicit {
 			return "markdown"
 		}

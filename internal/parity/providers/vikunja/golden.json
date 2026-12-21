@@ -1,0 +1,165 @@
+[
+  {
+    "name": "project-lookup-create-assign-and-attach",
+    "requests": [
+      {
+        "body": "",
+        "headers": {
+          "accept": "application/json",
+          "authorization": "Bearer demo-token",
+          "content-type": "application/json",
+          "user-agent": "Apprise"
+        },
+        "method": "GET",
+        "url": "https://app.vikunja.cloud/api/v1/projects?s=Production+%5BAlerts%5D"
+      },
+      {
+        "body": "",
+        "headers": {
+          "accept": "application/json",
+          "authorization": "Bearer demo-token",
+          "content-type": "application/json",
+          "user-agent": "Apprise"
+        },
+        "method": "GET",
+        "url": "https://app.vikunja.cloud/api/v1/labels?s=incident"
+      },
+      {
+        "body": "{\"title\": \"incident\"}",
+        "headers": {
+          "accept": "application/json",
+          "authorization": "Bearer demo-token",
+          "content-type": "application/json",
+          "user-agent": "Apprise"
+        },
+        "method": "PUT",
+        "url": "https://app.vikunja.cloud/api/v1/labels"
+      },
+      {
+        "body": "",
+        "headers": {
+          "accept": "application/json",
+          "authorization": "Bearer demo-token",
+          "content-type": "application/json",
+          "user-agent": "Apprise"
+        },
+        "method": "GET",
+        "url": "https://app.vikunja.cloud/api/v1/projects/21/projectusers"
+      },
+      {
+        "body": "{\"title\": \"Storage alert\", \"description\": \"<p>Backup error</p>\", \"priority\": 5, \"hex_color\": \"3AA3E3\", \"due_date\": \"2024-01-01T01:00:00Z\", \"reminders\": [{\"reminder\": \"2024-01-01T00:10:00Z\"}, {\"reminder\": \"2024-01-01T00:30:00Z\"}]}",
+        "headers": {
+          "accept": "application/json",
+          "authorization": "Bearer demo-token",
+          "content-type": "application/json",
+          "user-agent": "Apprise"
+        },
+        "method": "PUT",
+        "url": "https://app.vikunja.cloud/api/v1/projects/21/tasks"
+      },
+      {
+        "body": "{\"labels\": [{\"id\": 9}]}",
+        "headers": {
+          "accept": "application/json",
+          "authorization": "Bearer demo-token",
+          "content-type": "application/json",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://app.vikunja.cloud/api/v1/tasks/42/labels/bulk"
+      },
+      {
+        "body": "{\"assignees\": [{\"id\": 7}]}",
+        "headers": {
+          "accept": "application/json",
+          "authorization": "Bearer demo-token",
+          "content-type": "application/json",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://app.vikunja.cloud/api/v1/tasks/42/assignees/bulk"
+      },
+      {
+        "body": "--APPRISE-PARITY-BOUNDARY\r\nContent-Disposition: form-data; name=\"files\"; filename=\"notes.txt\"\r\nContent-Type: text/plain\r\n\r\nplain text attachment\n\r\n--APPRISE-PARITY-BOUNDARY--\r\n",
+        "headers": {
+          "accept": "application/json",
+          "authorization": "Bearer demo-token",
+          "content-type": "multipart/form-data; boundary=APPRISE-PARITY-BOUNDARY",
+          "user-agent": "Apprise"
+        },
+        "method": "PUT",
+        "url": "https://app.vikunja.cloud/api/v1/tasks/42/attachments"
+      }
+    ]
+  },
+  {
+    "name": "self-hosted-comment",
+    "requests": [
+      {
+        "body": "{\"comment\": \"<p><strong>Resolved</strong></p><p>Backup restored</p>\"}",
+        "headers": {
+          "accept": "application/json",
+          "authorization": "Bearer demo-token",
+          "content-type": "application/json",
+          "user-agent": "Apprise"
+        },
+        "method": "PUT",
+        "url": "https://vikunja.example.org:8443/api/v1/tasks/123/comments"
+      }
+    ]
+  },
+  {
+    "name": "timestamped-append",
+    "requests": [
+      {
+        "body": "",
+        "headers": {
+          "accept": "application/json",
+          "authorization": "Bearer demo-token",
+          "content-type": "application/json",
+          "user-agent": "Apprise"
+        },
+        "method": "GET",
+        "url": "https://app.vikunja.cloud/api/v1/tasks/123"
+      },
+      {
+        "body": "{\"id\": 123, \"title\": \"Original title\", \"description\": \"<p>Old description</p><p><strong>2024-01-01 00:00:00:</strong></p><p>Backup restored</p>\", \"done\": false, \"priority\": 2}",
+        "headers": {
+          "accept": "application/json",
+          "authorization": "Bearer demo-token",
+          "content-type": "application/json",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://app.vikunja.cloud/api/v1/tasks/123"
+      }
+    ]
+  },
+  {
+    "name": "replace-preserves-fields",
+    "requests": [
+      {
+        "body": "",
+        "headers": {
+          "accept": "application/json",
+          "authorization": "Bearer demo-token",
+          "content-type": "application/json",
+          "user-agent": "Apprise"
+        },
+        "method": "GET",
+        "url": "https://app.vikunja.cloud/api/v1/tasks/123"
+      },
+      {
+        "body": "{\"id\": 123, \"title\": \"Resolved\", \"description\": \"<p>Backup restored</p>\", \"done\": false, \"priority\": 2}",
+        "headers": {
+          "accept": "application/json",
+          "authorization": "Bearer demo-token",
+          "content-type": "application/json",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://app.vikunja.cloud/api/v1/tasks/123"
+      }
+    ]
+  }
+]

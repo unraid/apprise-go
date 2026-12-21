@@ -8,6 +8,7 @@ import (
 	"reflect"
 	"regexp"
 	"sort"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -102,6 +103,12 @@ func assertRequestSpecMatchesExcept(t *testing.T, pythonSpec, goSpec notify.Requ
 		return
 	}
 	if shouldCompareForm(pythonHeaders, pythonBody) {
+		if pythonURL.Host == "api.vk.ru" && pythonURL.Path == "/method/messages.send" {
+			// The request contains a random idempotency ID. Verify its
+			// range and presence on both sides before comparing fields.
+			pythonBody = normalizeVKRandomID(t, pythonBody)
+			goBody = normalizeVKRandomID(t, goBody)
+		}
 		assertQueryEqual(t, pythonBody, goBody)
 		return
 	}
@@ -544,4 +551,18 @@ func splitMultipartParts(body string) []multipartPart {
 	}
 
 	return parts
+}
+
+func normalizeVKRandomID(t *testing.T, body string) string {
+	t.Helper()
+	fields, err := url.ParseQuery(body)
+	if err != nil {
+		t.Fatal(err)
+	}
+	id, err := strconv.ParseInt(fields.Get("random_id"), 10, 32)
+	if err != nil || id <= 0 || len(fields["random_id"]) != 1 {
+		t.Fatal("VK message must have one positive 32-bit random_id")
+	}
+	fields.Set("random_id", "1")
+	return fields.Encode()
 }

@@ -1,0 +1,12 @@
+[
+  {
+    "name": "default-sender",
+    "url": "cm://abcdef12-abcd-abcd-abcd-123456789abc/15551231234",
+    "body": "Server online"
+  },
+  {
+    "name": "channel-batch",
+    "url": "cm://Ops@abcdef12-abcd-abcd-abcd-123456789abc/15551231234?to=15557654321&batch=yes&channels=sms,whatsapp,rcs",
+    "body": "Server online"
+  }
+]

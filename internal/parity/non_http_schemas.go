@@ -1,6 +1,8 @@
 package parity
 
 var nonHTTPSchemas = map[string]struct{}{
+	// Nostr has a signed WebSocket protocol exercised by nostr_parity_test.go.
+	"nostr": {},
 	// AMQP is compared through a real local broker by amqp_parity_test.go.
 	"amqp": {}, "amqps": {},
 	// Delta Chat uses SMTP and is covered by deltachat_parity_test.go.

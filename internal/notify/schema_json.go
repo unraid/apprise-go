@@ -156,8 +156,16 @@ func init() {
 					"type":     "string",
 				},
 			},
-			"templates": []any{"{schema}://{host}", "{schema}://{host}:{port}", "{schema}://{user}@{host}", "{schema}://{user}@{host}:{port}", "{schema}://{user}:{password}@{host}", "{schema}://{user}:{password}@{host}:{port}"},
+			"templates": []any{"{schema}://{host}", "{schema}://{host}:{port}", "{schema}://{user}@{host}", "{schema}://{user}@{host}:{port}", "{schema}://{user}:{password}@{host}", "{schema}://{user}:{password}@{host}:{port}", "{schema}://{user}:{password}@{host}:{port}{path}"},
 			"tokens": map[string]any{
+				"path": map[string]any{
+					"default":  "/",
+					"map_to":   "fullpath",
+					"name":     "Path",
+					"private":  false,
+					"required": false,
+					"type":     "string",
+				},
 				"host": map[string]any{
 					"map_to":   "host",
 					"name":     "Hostname",

@@ -1,0 +1,14 @@
+[
+  {
+    "name": "task-and-note",
+    "url": "taskade://demo-token/operations?to=operations,infra",
+    "body": "Service restored\nPlease verify",
+    "title": "Incident resolved"
+  },
+  {
+    "name": "markdown-task",
+    "url": "taskade://operations?token=demo-token",
+    "body": "# Service restored",
+    "body_format": "markdown"
+  }
+]

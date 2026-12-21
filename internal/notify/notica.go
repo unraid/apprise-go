@@ -73,12 +73,8 @@ func (n *NoticaTarget) BuildRequest(body, title string, notifyType NotifyType) (
 		for key, value := range n.headers {
 			headers[key] = value
 		}
-		if n.user != "" {
-			pass := n.pass
-			if pass == "" {
-				pass = "None"
-			}
-			headers["Authorization"] = basicAuthHeader(n.user, pass)
+		if n.user != "" || n.pass != "" {
+			headers["Authorization"] = basicAuthHeader(n.user, n.pass)
 		}
 	}
 

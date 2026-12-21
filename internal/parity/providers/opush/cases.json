@@ -1,0 +1,14 @@
+[
+  {
+    "name": "targets",
+    "url": "opush://ABCDEFGHIJKLMNOPQRSTUV/%231234567890123456789012?level=time&group=job&sound=ding&click=https%3A%2F%2Fexample.com",
+    "body": "Service restored",
+    "title": "Maintenance"
+  },
+  {
+    "name": "markdown",
+    "url": "opush://ABCDEFGHIJKLMNOPQRSTUV?format=markdown&image=no",
+    "body": "**Service restored**",
+    "body_format": "markdown"
+  }
+]

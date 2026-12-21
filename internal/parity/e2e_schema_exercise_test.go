@@ -132,6 +132,12 @@ func TestE2ERequestParitySchemaExercise(t *testing.T) {
 				t.Fatalf("send request failed: %v", err)
 			}
 
+			if schema == "wirepusher" && parsedURL.Query["password"] != "" {
+				password := parsedURL.Query["password"]
+				decodeWirePusherFixtureRequests(t, pythonSpecs, password)
+				decodeWirePusherFixtureRequests(t, goSpecs, password)
+			}
+
 			assertRequestSpecSequenceMatchesExcept(t, pythonSpecs, goSpecs, nextcloudBotVolatileHeaders(t, parsedURL, pythonSpecs, goSpecs, defs[provider].VolatileHeaders))
 		})
 	}

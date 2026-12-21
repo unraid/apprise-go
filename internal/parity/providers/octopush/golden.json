@@ -6,6 +6,7 @@
         "body": "{\"recipients\": [{\"phone_number\": \"+15551234567\"}], \"text\": \"apprise parity\\r\\nhello from python\", \"type\": \"sms_premium\", \"purpose\": \"alert\", \"sender\": \"Apprise\", \"with_replies\": false}",
         "headers": {
           "accept": "application/json",
+          "api-key": "apikey123",
           "content-type": "application/json; charset=utf-8",
           "user-agent": "Apprise"
         },
@@ -21,6 +22,7 @@
         "body": "{\"recipients\": [{\"phone_number\": \"+15551234567\"}, {\"phone_number\": \"+15559876543\"}], \"text\": \"body\", \"type\": \"sms_low_cost\", \"purpose\": \"alert\", \"sender\": \"Sender\", \"with_replies\": false}",
         "headers": {
           "accept": "application/json",
+          "api-key": "apikey123",
           "content-type": "application/json; charset=utf-8",
           "user-agent": "Apprise"
         },

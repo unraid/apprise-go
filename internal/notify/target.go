@@ -221,7 +221,7 @@ func DispatchSendWithInput(
 			}
 			carried := attachments
 			attachIndex := 0
-			if parsed != nil && parsed.Scheme == "tgram" && strings.EqualFold(parsed.Query["content"], "before") {
+			if parsed != nil && isTelegramScheme(parsed.Scheme) && telegramContentPlacement(parsed.Query["content"]) == "before" {
 				attachIndex = len(parts) - 1
 			}
 			if index != attachIndex {
@@ -360,6 +360,40 @@ func TargetSchemaName(schema string) string {
 }
 
 var targetBuilders = map[string]buildTargetFunc{
+	"nostr":         NewNostrTarget,
+	"vikunjas":      NewVikunjaTarget,
+	"vikunja":       NewVikunjaTarget,
+	"vk":            NewVKTarget,
+	"stoats":        NewRevoltSender,
+	"stoat":         NewRevoltSender,
+	"revolts":       NewRevoltSender,
+	"whapi":         NewWhapiTarget,
+	"wahas":         NewWAHATarget,
+	"waha":          NewWAHATarget,
+	"max":           NewMAXTarget,
+	"wirepusher":    NewWirePusherTarget,
+	"taskade":       NewTaskadeTarget,
+	"bale":          NewBaleTarget,
+	"opush":         NewOpushTarget,
+	"notifyapp":     NewNotifyAppTarget,
+	"anypush":       NewAnypushTarget,
+	"awswhatsapp":   func(p *ParsedURL) (Sender, error) { return NewAWSWhatsAppTarget(p) },
+	"sparetexts":    func(p *ParsedURL) (Sender, error) { return NewSparetextTarget(p) },
+	"sparetext":     func(p *ParsedURL) (Sender, error) { return NewSparetextTarget(p) },
+	"callmebot":     func(p *ParsedURL) (Sender, error) { return NewCallMeBotTarget(p) },
+	"acs":           func(p *ParsedURL) (Sender, error) { return NewACSTarget(p) },
+	"teltonikas":    func(p *ParsedURL) (Sender, error) { return NewTeltonikaTarget(p) },
+	"teltonika":     func(p *ParsedURL) (Sender, error) { return NewTeltonikaTarget(p) },
+	"gupshup":       func(p *ParsedURL) (Sender, error) { return NewGupshupTarget(p) },
+	"telesign":      func(p *ParsedURL) (Sender, error) { return NewTelesignTarget(p) },
+	"smstunnel":     func(p *ParsedURL) (Sender, error) { return NewSMSTunnelTarget(p) },
+	"cm":            func(p *ParsedURL) (Sender, error) { return NewCMTarget(p) },
+	"textbee":       func(p *ParsedURL) (Sender, error) { return NewTextbeeTarget(p) },
+	"klr":           func(p *ParsedURL) (Sender, error) { return NewKaleyraTarget(p) },
+	"kaleyra":       func(p *ParsedURL) (Sender, error) { return NewKaleyraTarget(p) },
+	"kudosity":      func(p *ParsedURL) (Sender, error) { return NewBurstSMSTarget(p) },
+	"nextmsg":       func(p *ParsedURL) (Sender, error) { return NewNextMsgTarget(p) },
+	"infobip":       func(p *ParsedURL) (Sender, error) { return NewInfobipTarget(p) },
 	"amqp":          func(p *ParsedURL) (Sender, error) { return NewAMQPTarget(p) },
 	"amqps":         func(p *ParsedURL) (Sender, error) { return NewAMQPTarget(p) },
 	"cliq":          func(p *ParsedURL) (Sender, error) { return NewCliqTarget(p) },
@@ -647,6 +681,9 @@ var targetBuilders = map[string]buildTargetFunc{
 	},
 	"notifico": func(parsed *ParsedURL) (Sender, error) {
 		return NewNotificoTarget(parsed)
+	},
+	"notifly": func(parsed *ParsedURL) (Sender, error) {
+		return NewNotiflyTarget(parsed)
 	},
 	"ntfy": func(parsed *ParsedURL) (Sender, error) {
 		return NewNtfyTarget(parsed)
@@ -942,6 +979,22 @@ var targetBuilders = map[string]buildTargetFunc{
 	},
 	"syslog": func(parsed *ParsedURL) (Sender, error) {
 		return NewSyslogTarget(parsed)
+	},
+	"callmemcp":   func(parsed *ParsedURL) (Sender, error) { return NewCallMeMCPTarget(parsed) },
+	"firehydrant": func(parsed *ParsedURL) (Sender, error) { return NewFireHydrantTarget(parsed) },
+	"xmatters":    func(parsed *ParsedURL) (Sender, error) { return NewXMattersTarget(parsed) },
+	"instagram":   func(parsed *ParsedURL) (Sender, error) { return NewInstagramTarget(parsed) },
+	"opsimate":    func(parsed *ParsedURL) (Sender, error) { return NewOpsiMateTarget(parsed) },
+	"opsimates":   func(parsed *ParsedURL) (Sender, error) { return NewOpsiMateTarget(parsed) },
+	"ipp":         func(parsed *ParsedURL) (Sender, error) { return NewIPPTarget(parsed) },
+	"ipps":        func(parsed *ParsedURL) (Sender, error) { return NewIPPTarget(parsed) },
+	"cups":        func(parsed *ParsedURL) (Sender, error) { return NewIPPTarget(parsed) },
+	"cupss":       func(parsed *ParsedURL) (Sender, error) { return NewIPPTarget(parsed) },
+	"groundmail":  func(parsed *ParsedURL) (Sender, error) { return NewGroundmailTarget(parsed) },
+	"kakaotalk":   func(parsed *ParsedURL) (Sender, error) { return NewKakaoTalkTarget(parsed) },
+	"kakao":       func(parsed *ParsedURL) (Sender, error) { return NewKakaoTalkTarget(parsed) },
+	"telegram": func(parsed *ParsedURL) (Sender, error) {
+		return NewTelegramTarget(parsed)
 	},
 	"tgram": func(parsed *ParsedURL) (Sender, error) {
 		return NewTelegramTarget(parsed)

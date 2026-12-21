@@ -23,7 +23,7 @@ including the macOS notifier's capability flag.
 The CI parity script also runs the expanded schema exercise group:
 
 ```sh
-go test ./internal/parity -tags=e2e -run '^TestE2E' -count=1 -timeout=30m
+go test ./internal/parity -tags=e2e -run '^TestE2E' -count=1 -timeout=45m
 ```
 
 Each Python request capture has a 30-second deadline. Aggregate golden checks

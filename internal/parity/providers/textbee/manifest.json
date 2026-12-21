@@ -1,0 +1,9 @@
+{
+  "name": "textbee",
+  "schemas": [
+    "textbee"
+  ],
+  "volatile_headers": [
+    "idempotency-key"
+  ]
+}

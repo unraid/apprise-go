@@ -1,0 +1,99 @@
+[
+  {
+    "name": "markdown-to-chat-and-user",
+    "requests": [
+      {
+        "body": "{\"text\": \"**Backup completed**\", \"format\": \"markdown\", \"notify\": false}",
+        "headers": {
+          "accept": "application/json",
+          "authorization": "demo-token",
+          "content-type": "application/json",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://platform-api2.max.ru/messages?chat_id=-123&disable_link_preview=true"
+      },
+      {
+        "body": "{\"text\": \"**Backup completed**\", \"format\": \"markdown\", \"notify\": false}",
+        "headers": {
+          "accept": "application/json",
+          "authorization": "demo-token",
+          "content-type": "application/json",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://platform-api2.max.ru/messages?user_id=456&disable_link_preview=true"
+      }
+    ]
+  },
+  {
+    "name": "send-image-to-both-recipients",
+    "requests": [
+      {
+        "body": "{\"text\": \"Backup completed\"}",
+        "headers": {
+          "accept": "application/json",
+          "authorization": "demo-token",
+          "content-type": "application/json",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://platform-api.max.ru/messages?chat_id=-123"
+      },
+      {
+        "body": "{\"text\": \"Backup completed\"}",
+        "headers": {
+          "accept": "application/json",
+          "authorization": "demo-token",
+          "content-type": "application/json",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://platform-api.max.ru/messages?chat_id=-456"
+      },
+      {
+        "body": "",
+        "headers": {
+          "accept": "application/json",
+          "authorization": "demo-token",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://platform-api.max.ru/uploads?type=image"
+      },
+      {
+        "body": "--APPRISE-PARITY-BOUNDARY\r\nContent-Disposition: form-data; name=\"data\"; filename=\"pixel.png\"\r\nContent-Type: image/png\r\n\r\n\ufffdPNG\r\n\u001a\n\u0000\u0000\u0000\rIHDR\u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0001\b\u0006\u0000\u0000\u0000\u001f\u0015\u0109\u0000\u0000\u0000\rIDATx\ufffdc\ufffd\ufffd\ufffdP\u000f\u0000\u0004\ufffd\u0001\ufffd\ufffd\ufffd\ufffd!\u0000\u0000\u0000\u0000IEND\ufffdB`\ufffd\r\n--APPRISE-PARITY-BOUNDARY--\r\n",
+        "body_b64": "LS1BUFBSSVNFLVBBUklUWS1CT1VOREFSWQ0KQ29udGVudC1EaXNwb3NpdGlvbjogZm9ybS1kYXRhOyBuYW1lPSJkYXRhIjsgZmlsZW5hbWU9InBpeGVsLnBuZyINCkNvbnRlbnQtVHlwZTogaW1hZ2UvcG5nDQoNColQTkcNChoKAAAADUlIRFIAAAABAAAAAQgGAAAAHxXEiQAAAA1JREFUeNpj/M/AUA8ABIUBgISpjCEAAAAASUVORK5CYIINCi0tQVBQUklTRS1QQVJJVFktQk9VTkRBUlktLQ0K",
+        "headers": {
+          "accept": "*/*",
+          "content-type": "multipart/form-data; boundary=APPRISE-PARITY-BOUNDARY",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://upload.max.ru/upload/demo"
+      },
+      {
+        "body": "{\"attachments\": [{\"type\": \"image\", \"payload\": {\"token\": \"token123\"}}]}",
+        "headers": {
+          "accept": "application/json",
+          "authorization": "demo-token",
+          "content-type": "application/json",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://platform-api.max.ru/messages?chat_id=-123"
+      },
+      {
+        "body": "{\"attachments\": [{\"type\": \"image\", \"payload\": {\"token\": \"token123\"}}]}",
+        "headers": {
+          "accept": "application/json",
+          "authorization": "demo-token",
+          "content-type": "application/json",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://platform-api.max.ru/messages?chat_id=-456"
+      }
+    ]
+  }
+]

@@ -1,0 +1,18 @@
+[
+  {
+    "name": "batch-and-device",
+    "url": "textbee://sample-key/+15551231234/123?device=6750f0c2a1b2c3d4e5f6071c&sim=2",
+    "body": "Build finished",
+    "title": "Status"
+  },
+  {
+    "name": "short-code-and-schedule",
+    "url": "textbee://api.textbee.dev/sample-key/123/456?batch=no&schedule=2030-12-24T09:00:00Z",
+    "body": "Scheduled notice"
+  },
+  {
+    "name": "relative-delay",
+    "url": "textbee://sample-key/+15551231234?delay=1h30m",
+    "body": "Scheduled notice"
+  }
+]

@@ -1,0 +1,4 @@
+{
+  "name": "vikunja",
+  "schemas": ["vikunja", "vikunjas"]
+}

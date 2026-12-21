@@ -45,6 +45,19 @@ var (
 	tokenFormatsRe    map[string]map[string]*regexp.Regexp
 )
 
+func (rule tokenFormatRule) Compile() (*regexp.Regexp, error) {
+	pattern := rule.Pattern
+	// Go limits a single repeat count to 1000. Split the upstream
+	// Taskade and Vikunja bound without changing the accepted lengths.
+	if pattern == `^[a-z0-9_.-]{8,1024}$` {
+		pattern = `^[a-z0-9_.-]{8,1000}[a-z0-9_.-]{0,24}$`
+	}
+	if rule.IgnoreCase {
+		pattern = "(?i)" + pattern
+	}
+	return regexp.Compile(pattern)
+}
+
 func tokenFormats() (map[string]map[string]tokenFormatRule, map[string]map[string]*regexp.Regexp) {
 	tokenFormatsOnce.Do(func() {
 		if err := json.Unmarshal(tokenFormatsJSON, &tokenFormatsTable); err != nil {
@@ -53,19 +66,9 @@ func tokenFormats() (map[string]map[string]tokenFormatRule, map[string]map[strin
 		tokenFormatsRe = map[string]map[string]*regexp.Regexp{}
 		for schema, fields := range tokenFormatsTable {
 			for field, rule := range fields {
-				pattern := rule.Pattern
-				if rule.IgnoreCase {
-					pattern = "(?i)" + pattern
-				}
-				// Python's named groups spell differently to Go's.
-				pattern = strings.ReplaceAll(pattern, "(?P<", "(?P<")
-				compiled, err := regexp.Compile(pattern)
+				compiled, err := rule.Compile()
 				if err != nil {
-					// Patterns Go cannot compile are filtered out when the
-					// table is generated, so reaching here means the table was
-					// hand-edited. Skipping silently would leave a rule that
-					// enforces nothing; TestTokenFormatTableCurrent fails on
-					// exactly this.
+					// TestTokenFormatTableCurrent rejects an invalid table entry.
 					continue
 				}
 				if tokenFormatsRe[schema] == nil {

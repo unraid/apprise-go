@@ -1,0 +1,4 @@
+[
+  {"name":"cloud-batch","url":"sparetext://spt_test_demokey/+15551231234?to=%2B15557654321","body":"Build finished"},
+  {"name":"private-image","url":"sparetexts://sample-user:sample-pass@sparetext.example:8443/spt_test_demokey/+15551231234?device=phone1","body":"Build finished","attachments":["%7Brepo%7D/internal/parity/fixtures/pixel.png"]}
+]

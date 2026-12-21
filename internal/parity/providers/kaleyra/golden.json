@@ -1,0 +1,34 @@
+[
+  {
+    "name": "region-and-flash-batch",
+    "requests": [
+      {
+        "body": "{\"to\": \"15551231234,15557654321\", \"sender\": \"ACME\", \"body\": \"Status\\r\\nBuild finished\", \"unicode\": \"AUTO\", \"type\": \"TXND\", \"template_id\": \"sample-template\", \"flash\": \"1\"}",
+        "headers": {
+          "accept": "application/json",
+          "api-key": "sample-key",
+          "content-type": "application/json",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://api.in.kaleyra.io/v1/sample-sid/messages"
+      }
+    ]
+  },
+  {
+    "name": "default-region",
+    "requests": [
+      {
+        "body": "{\"to\": \"15551231234\", \"sender\": \"ACME\", \"body\": \"Build finished\", \"unicode\": \"AUTO\"}",
+        "headers": {
+          "accept": "application/json",
+          "api-key": "sample-key",
+          "content-type": "application/json",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://api.kaleyra.io/v1/sample-sid/messages"
+      }
+    ]
+  }
+]

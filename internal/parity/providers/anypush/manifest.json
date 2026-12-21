@@ -1,0 +1,9 @@
+{
+  "name": "anypush",
+  "schemas": [
+    "anypush"
+  ],
+  "volatile_headers": [
+    "idempotency-key"
+  ]
+}

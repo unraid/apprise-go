@@ -1,4 +1,28 @@
 {
+ "anypush": {
+  "priority": {
+   "aliases": [
+    "+",
+    "0",
+    "1",
+    "2",
+    "default",
+    "emergency",
+    "high",
+    "low",
+    "max",
+    "min",
+    "moderate",
+    "normal",
+    "urgent"
+   ],
+   "values": [
+    "low",
+    "normal",
+    "high"
+   ]
+  }
+ },
  "apprise": {
   "method": {
    "aliases": [],
@@ -62,6 +86,33 @@
    ]
   }
  },
+ "callmebot": {
+  "cc": {
+   "aliases": [],
+   "values": [
+    "yes",
+    "no",
+    "missed",
+    "only"
+   ]
+  },
+  "mode": {
+   "aliases": [
+    "facebook/send.php",
+    "signal/send.php",
+    "start.php",
+    "text.php",
+    "whatsapp.php"
+   ],
+   "values": [
+    "whatsapp",
+    "signal",
+    "messenger",
+    "telegram",
+    "call"
+   ]
+  }
+ },
  "cliq": {
   "region": {
    "aliases": [],
@@ -75,6 +126,24 @@
     "sa",
     "uk",
     "ca"
+   ]
+  }
+ },
+ "cups": {
+  "mode": {
+   "aliases": [],
+   "values": [
+    "local",
+    "remote"
+   ]
+  }
+ },
+ "cupss": {
+  "mode": {
+   "aliases": [],
+   "values": [
+    "local",
+    "remote"
    ]
   }
  },
@@ -112,8 +181,15 @@
     "0",
     "1",
     "2",
+    "default",
+    "emergency",
     "high",
-    "normal"
+    "low",
+    "max",
+    "min",
+    "moderate",
+    "normal",
+    "urgent"
    ],
    "values": [
     "min",
@@ -121,6 +197,33 @@
     "normal",
     "high",
     "max"
+   ]
+  }
+ },
+ "firehydrant": {
+  "action": {
+   "aliases": [],
+   "values": [
+    "map",
+    "trigger",
+    "resolve"
+   ]
+  },
+  "level": {
+   "aliases": [],
+   "values": [
+    "info",
+    "warn",
+    "error",
+    "fatal"
+   ]
+  },
+  "priority": {
+   "aliases": [],
+   "values": [
+    "low",
+    "medium",
+    "high"
    ]
   }
  },
@@ -332,12 +435,63 @@
    ]
   }
  },
+ "kaleyra": {
+  "region": {
+   "aliases": [],
+   "values": [
+    "in",
+    "sg",
+    "eu"
+   ]
+  },
+  "type": {
+   "aliases": [],
+   "values": [
+    "DEFAULT",
+    "TXN",
+    "TXND",
+    "MKT",
+    "OTP"
+   ]
+  }
+ },
+ "klr": {
+  "region": {
+   "aliases": [],
+   "values": [
+    "in",
+    "sg",
+    "eu"
+   ]
+  },
+  "type": {
+   "aliases": [],
+   "values": [
+    "DEFAULT",
+    "TXN",
+    "TXND",
+    "MKT",
+    "OTP"
+   ]
+  }
+ },
  "kook": {
   "mode": {
    "aliases": [],
    "values": [
     "bot",
     "webhook"
+   ]
+  }
+ },
+ "kudosity": {
+  "country": {
+   "aliases": [],
+   "values": [
+    "au",
+    "nz",
+    "gb",
+    "us"
    ]
   }
  },
@@ -441,6 +595,15 @@
    "values": [
     "2",
     "3"
+   ]
+  }
+ },
+ "max": {
+  "version": {
+   "aliases": [],
+   "values": [
+    "1",
+    "2"
    ]
   }
  },
@@ -567,6 +730,53 @@
    "values": [
     "us",
     "eu"
+   ]
+  }
+ },
+ "opsimate": {
+  "action": {
+   "aliases": [],
+   "values": [
+    "map",
+    "trigger",
+    "resolve"
+   ]
+  },
+  "severity": {
+   "aliases": [],
+   "values": [
+    "info",
+    "warning",
+    "critical"
+   ]
+  }
+ },
+ "opsimates": {
+  "action": {
+   "aliases": [],
+   "values": [
+    "map",
+    "trigger",
+    "resolve"
+   ]
+  },
+  "severity": {
+   "aliases": [],
+   "values": [
+    "info",
+    "warning",
+    "critical"
+   ]
+  }
+ },
+ "opush": {
+  "level": {
+   "aliases": [],
+   "values": [
+    "active",
+    "timeSensitive",
+    "passive",
+    "critical"
    ]
   }
  },
@@ -876,16 +1086,14 @@
   }
  },
  "pushplus": {
-  "channel": {
-   "aliases": [
-    "wecom"
-   ],
+  "template": {
+   "aliases": [],
    "values": [
-    "wechat",
-    "webhook",
-    "cp",
-    "mail",
-    "sms"
+    "json",
+    "cloudMonitor",
+    "jenkins",
+    "route",
+    "pay"
    ]
   }
  },
@@ -943,6 +1151,24 @@
     "auto",
     "self",
     "link"
+   ]
+  }
+ },
+ "revolt": {
+  "mode": {
+   "aliases": [],
+   "values": [
+    "cloud",
+    "private"
+   ]
+  }
+ },
+ "revolts": {
+  "mode": {
+   "aliases": [],
+   "values": [
+    "cloud",
+    "private"
    ]
   }
  },
@@ -1015,18 +1241,23 @@
     "d",
     "e",
     "h",
+    "high",
     "huawei",
     "ios",
     "l",
+    "low",
     "m",
     "ma",
+    "medium",
     "mi",
     "n",
+    "now",
     "p1",
     "p2",
     "p3",
     "p4",
-    "p5"
+    "p5",
+    "urgent"
    ],
    "values": [
     "1",
@@ -1114,6 +1345,24 @@
    ]
   }
  },
+ "sparetext": {
+  "mode": {
+   "aliases": [],
+   "values": [
+    "cloud",
+    "private"
+   ]
+  }
+ },
+ "sparetexts": {
+  "mode": {
+   "aliases": [],
+   "values": [
+    "cloud",
+    "private"
+   ]
+  }
+ },
  "sparkpost": {
   "region": {
    "aliases": [],
@@ -1150,18 +1399,23 @@
     "d",
     "e",
     "h",
+    "high",
     "huawei",
     "ios",
     "l",
+    "low",
     "m",
     "ma",
+    "medium",
     "mi",
     "n",
+    "now",
     "p1",
     "p2",
     "p3",
     "p4",
-    "p5"
+    "p5",
+    "urgent"
    ],
    "values": [
     "1",
@@ -1199,6 +1453,24 @@
    ]
   }
  },
+ "stoat": {
+  "mode": {
+   "aliases": [],
+   "values": [
+    "cloud",
+    "private"
+   ]
+  }
+ },
+ "stoats": {
+  "mode": {
+   "aliases": [],
+   "values": [
+    "cloud",
+    "private"
+   ]
+  }
+ },
  "strmlabs": {
   "alert_type": {
    "aliases": [],
@@ -1214,6 +1486,25 @@
    "values": [
     "ALERTS",
     "DONATIONS"
+   ]
+  }
+ },
+ "telegram": {
+  "content": {
+   "aliases": [],
+   "values": [
+    "before",
+    "after"
+   ]
+  }
+ },
+ "telesign": {
+  "type": {
+   "aliases": [],
+   "values": [
+    "ARN",
+    "OTP",
+    "MKT"
    ]
   }
  },
@@ -1321,6 +1612,62 @@
    ]
   }
  },
+ "vikunja": {
+  "mode": {
+   "aliases": [],
+   "values": [
+    "cloud",
+    "private"
+   ]
+  },
+  "priority": {
+   "aliases": [],
+   "values": [
+    "low",
+    "medium",
+    "high",
+    "urgent",
+    "now"
+   ]
+  },
+  "update": {
+   "aliases": [],
+   "values": [
+    "comment",
+    "append",
+    "timestamp",
+    "replace"
+   ]
+  }
+ },
+ "vikunjas": {
+  "mode": {
+   "aliases": [],
+   "values": [
+    "cloud",
+    "private"
+   ]
+  },
+  "priority": {
+   "aliases": [],
+   "values": [
+    "low",
+    "medium",
+    "high",
+    "urgent",
+    "now"
+   ]
+  },
+  "update": {
+   "aliases": [],
+   "values": [
+    "comment",
+    "append",
+    "timestamp",
+    "replace"
+   ]
+  }
+ },
  "webex": {
   "mode": {
    "aliases": [],
@@ -1331,16 +1678,26 @@
   }
  },
  "wecom": {
-  "channel": {
+  "template": {
+   "aliases": [],
+   "values": [
+    "json",
+    "cloudMonitor",
+    "jenkins",
+    "route",
+    "pay"
+   ]
+  }
+ },
+ "wirepusher": {
+  "priority": {
    "aliases": [
-    "wecom"
+    "0",
+    "1"
    ],
    "values": [
-    "wechat",
-    "webhook",
-    "cp",
-    "mail",
-    "sms"
+    "normal",
+    "emergency"
    ]
   }
  },
@@ -1399,8 +1756,15 @@
     "0",
     "1",
     "2",
+    "default",
+    "emergency",
     "high",
-    "normal"
+    "low",
+    "max",
+    "min",
+    "moderate",
+    "normal",
+    "urgent"
    ],
    "values": [
     "low",
@@ -1415,8 +1779,15 @@
     "0",
     "1",
     "2",
+    "default",
+    "emergency",
     "high",
-    "normal"
+    "low",
+    "max",
+    "min",
+    "moderate",
+    "normal",
+    "urgent"
    ],
    "values": [
     "low",
@@ -1431,8 +1802,15 @@
     "0",
     "1",
     "2",
+    "default",
+    "emergency",
     "high",
-    "normal"
+    "low",
+    "max",
+    "min",
+    "moderate",
+    "normal",
+    "urgent"
    ],
    "values": [
     "low",
@@ -1447,8 +1825,15 @@
     "0",
     "1",
     "2",
+    "default",
+    "emergency",
     "high",
-    "normal"
+    "low",
+    "max",
+    "min",
+    "moderate",
+    "normal",
+    "urgent"
    ],
    "values": [
     "low",
@@ -1463,8 +1848,15 @@
     "0",
     "1",
     "2",
+    "default",
+    "emergency",
     "high",
-    "normal"
+    "low",
+    "max",
+    "min",
+    "moderate",
+    "normal",
+    "urgent"
    ],
    "values": [
     "low",

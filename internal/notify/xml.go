@@ -164,6 +164,13 @@ func (x *XMLTarget) buildRequest(body, title string, notifyType NotifyType, atta
 	}
 	// Upstream leaves RFC 3986 path characters literal; see pythonQuotePath.
 	u.RawPath = pythonQuotePath(u.Path)
+	if len(x.target.QueryDel) > 0 {
+		params := url.Values{}
+		for key, value := range x.target.QueryDel {
+			params.Set(key, value)
+		}
+		u.RawQuery = params.Encode()
+	}
 
 	headers := map[string]string{
 		"User-Agent":   "Apprise",
@@ -173,12 +180,8 @@ func (x *XMLTarget) buildRequest(body, title string, notifyType NotifyType, atta
 	for key, value := range x.headers {
 		headers[key] = value
 	}
-	if x.target.User != "" {
-		password := x.target.Password
-		if !x.target.HasPassword {
-			password = "None"
-		}
-		headers["Authorization"] = basicAuthHeader(x.target.User, password)
+	if x.target.User != "" || x.target.Password != "" {
+		headers["Authorization"] = basicAuthHeader(x.target.User, x.target.Password)
 	}
 
 	return RequestSpec{

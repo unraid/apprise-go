@@ -64,16 +64,22 @@ func markdownToHTML(content string) string {
 		return ""
 	}
 
-	// Match Python-Markdown notification defaults: tables and hard breaks.
-	// Fenced blocks and typographic punctuation are not enabled upstream.
+	// Match Python-Markdown notification defaults.
 	extensions := parser.NoIntraEmphasis | parser.Tables | parser.HardLineBreak
 	mdParser := parser.NewWithExtensions(extensions)
 	mdParser.RegisterInline('`', notificationCodeSpan)
+	markdownInput, fenceMarker := preprocessNotificationFences(expandMarkdownTabs(content))
 	renderer := html.NewRenderer(html.RendererOptions{
-		Flags:          html.UseXHTML,
-		RenderNodeHook: notificationHTMLBlockSpacing,
+		Flags: html.UseXHTML,
+		RenderNodeHook: func(w io.Writer, node ast.Node, entering bool) (ast.WalkStatus, bool) {
+			return notificationHTMLBlockSpacing(w, node, entering, fenceMarker)
+		},
 	})
-	return strings.TrimSuffix(string(markdown.ToHTML([]byte(expandMarkdownTabs(content)), mdParser, renderer)), "\n")
+	rendered := string(markdown.ToHTML([]byte(markdownInput), mdParser, renderer))
+	if fenceMarker != "" {
+		rendered = strings.ReplaceAll(rendered, "<pre"+fenceMarker, "<pre")
+	}
+	return strings.TrimSuffix(rendered, "\n")
 }
 
 func ConvertMessageFormat(content, inputFormat, outputFormat string) (string, error) {
@@ -122,7 +128,7 @@ func ConvertMessageFormat(content, inputFormat, outputFormat string) (string, er
 	return content, nil
 }
 
-var commonmarkTextEscapes = regexp.MustCompile("[\\\\_*\\[\\]()~`>#+=|{}.!-]|&(?:#?[0-9A-Za-z]{1,32};)")
+var commonmarkTextEscapes = regexp.MustCompile("[\\\\_*\\[\\]()~`<>#+=|{}.!-]|&(?:#?[0-9A-Za-z]{1,32};)")
 
 func isSupportedNotifyFormat(format string) bool {
 	switch format {
@@ -284,8 +290,7 @@ func expandMarkdownTabs(content string) string {
 	return out.String()
 }
 
-// The Markdown library treats three backticks as a fenced block even when
-// that extension is disabled. Python-Markdown handles them as an inline span.
+// Match Python-Markdown code span whitespace after fenced blocks are parsed.
 func notificationCodeSpan(_ *parser.Parser, data []byte, offset int) (int, ast.Node) {
 	data = data[offset:]
 	width := 0
@@ -311,16 +316,24 @@ func notificationCodeSpan(_ *parser.Parser, data []byte, offset int) (int, ast.N
 
 // Python-Markdown separates generated root blocks with one source newline.
 // Keep literal whitespace inside code and user-provided HTML untouched.
-func notificationHTMLBlockSpacing(w io.Writer, node ast.Node, entering bool) (ast.WalkStatus, bool) {
-	if entering {
-		if _, root := node.GetParent().(*ast.Document); root {
-			switch node.(type) {
-			case *ast.Paragraph, *ast.Heading, *ast.List, *ast.BlockQuote, *ast.CodeBlock, *ast.HorizontalRule:
-				if buffer, ok := w.(*bytes.Buffer); ok {
-					buffer.Truncate(len(bytes.TrimRight(buffer.Bytes(), "\n")))
-				}
-			}
+func notificationHTMLBlockSpacing(w io.Writer, node ast.Node, entering bool, fenceMarker string) (ast.WalkStatus, bool) {
+	if !entering {
+		return ast.GoToNext, false
+	}
+	if _, root := node.GetParent().(*ast.Document); !root {
+		return ast.GoToNext, false
+	}
+	switch block := node.(type) {
+	case *ast.Paragraph, *ast.Heading, *ast.List, *ast.BlockQuote, *ast.CodeBlock, *ast.HorizontalRule:
+	case *ast.HTMLBlock:
+		if fenceMarker == "" || !bytes.HasPrefix(block.Literal, []byte("<pre"+fenceMarker)) {
+			return ast.GoToNext, false
 		}
+	default:
+		return ast.GoToNext, false
+	}
+	if buffer, ok := w.(*bytes.Buffer); ok {
+		buffer.Truncate(len(bytes.TrimRight(buffer.Bytes(), "\n")))
 	}
 	return ast.GoToNext, false
 }

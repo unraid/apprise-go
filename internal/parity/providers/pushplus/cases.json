@@ -34,5 +34,17 @@
     "title": "over",
     "type": "info",
     "body_format": "markdown"
+  },
+  {
+    "name": "batch-channels-friends-topics",
+    "url": "pushplus://token12345678901234567890123456789012/topic?to=%40friend1,%40friend2&channel=mail,wecom&option=sample&callback=https%3A%2F%2Fexample.com%2Fhook&template=cloudmonitor",
+    "body": "body",
+    "title": "title"
+  },
+  {
+    "name": "webhook-option",
+    "url": "pushplus://sample-webhook@token12345678901234567890123456789012",
+    "body": "body",
+    "title": "title"
   }
 ]

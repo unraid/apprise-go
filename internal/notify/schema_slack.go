@@ -186,7 +186,7 @@ func init() {
 					"type":     "string",
 				},
 			},
-			"templates": []any{"{schema}://{token_a}/{token_b}/{token_c}", "{schema}://{botname}@{token_a}/{token_b}/{token_c}", "{schema}://{token_a}/{token_b}/{token_c}/{targets}", "{schema}://{botname}@{token_a}/{token_b}/{token_c}/{targets}", "{schema}://{access_token}/", "{schema}://{access_token}/{targets}"},
+			"templates": []any{"{schema}://{token_a}/{token_b}/{token_c}", "{schema}://{botname}@{token_a}/{token_b}/{token_c}", "{schema}://{token_a}/{token_b}/{token_c}/{targets}", "{schema}://{botname}@{token_a}/{token_b}/{token_c}/{targets}", "{schema}://{access_token}/", "{schema}://{access_token}/{targets}", "{schema}://{botname}@{access_token}/", "{schema}://{botname}@{access_token}/{targets}", "{schema}://{workflow_path}/"},
 			"tokens": map[string]any{
 				"access_token": map[string]any{
 					"map_to":   "access_token",

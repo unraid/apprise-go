@@ -1,6 +1,6 @@
 # Development runbook
 
-The Go port targets Apprise 2.1.0. `internal/version/version.go` records the
+The Go port targets Apprise 2.4.0. `internal/version/version.go` records the
 upstream compatibility version separately from the Go package release version.
 
 ## Current implementation
@@ -24,7 +24,8 @@ normalizing away their encrypted content.
 
 - Go: use the version in `go.mod` and set `GOCACHE=$PWD/.gocache`.
 - Python reference: clone `caronc/apprise` at the version in
-  `internal/version/version.go` into `../apprise`.
+  `internal/version/version.go` into `../apprise`, or set `APPRISE_SOURCE_ROOT`
+  to an existing checkout of that version.
 - Run `bash scripts/ci/setup_parity_env.sh` to create `.venv` with the pinned
   reference and capture dependencies, including AMQP 1.0 support.
 - AMQP integration tests need a RabbitMQ broker supporting both wire protocols.

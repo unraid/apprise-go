@@ -1,0 +1,57 @@
+[
+  {
+    "name": "instagram-text",
+    "requests": [
+      {
+        "body": "{\"recipient\": {\"id\": \"123456\"}, \"message\": {\"text\": \"Fixture title\\r\\nFixture body\"}}",
+        "headers": {
+          "accept": "application/json",
+          "authorization": "Bearer IGA_test",
+          "content-type": "application/json",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://graph.instagram.com/v26.0/me/messages"
+      },
+      {
+        "body": "{\"recipient\": {\"id\": \"234567\"}, \"message\": {\"text\": \"Fixture title\\r\\nFixture body\"}}",
+        "headers": {
+          "accept": "application/json",
+          "authorization": "Bearer IGA_test",
+          "content-type": "application/json",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://graph.instagram.com/v26.0/me/messages"
+      }
+    ]
+  },
+  {
+    "name": "page-attachment",
+    "requests": [
+      {
+        "body": "{\"recipient\": {\"id\": \"123456\"}, \"message\": {\"text\": \"Fixture body\"}}",
+        "headers": {
+          "accept": "application/json",
+          "authorization": "Bearer EAA_test",
+          "content-type": "application/json",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://graph.facebook.com/v26.0/me/messages"
+      },
+      {
+        "body": "--APPRISE-PARITY-BOUNDARY\r\nContent-Disposition: form-data; name=\"recipient\"\r\n\r\n{\"id\": \"123456\"}\r\n--APPRISE-PARITY-BOUNDARY\r\nContent-Disposition: form-data; name=\"message\"\r\n\r\n{\"attachment\": {\"type\": \"image\", \"payload\": {}}}\r\n--APPRISE-PARITY-BOUNDARY\r\nContent-Disposition: form-data; name=\"filedata\"; filename=\"pixel.png\"\r\nContent-Type: image/png\r\n\r\n\ufffdPNG\r\n\u001a\n\u0000\u0000\u0000\rIHDR\u0000\u0000\u0000\u0001\u0000\u0000\u0000\u0001\b\u0006\u0000\u0000\u0000\u001f\u0015\u0109\u0000\u0000\u0000\rIDATx\ufffdc\ufffd\ufffd\ufffdP\u000f\u0000\u0004\ufffd\u0001\ufffd\ufffd\ufffd\ufffd!\u0000\u0000\u0000\u0000IEND\ufffdB`\ufffd\r\n--APPRISE-PARITY-BOUNDARY--\r\n",
+        "body_b64": "LS1BUFBSSVNFLVBBUklUWS1CT1VOREFSWQ0KQ29udGVudC1EaXNwb3NpdGlvbjogZm9ybS1kYXRhOyBuYW1lPSJyZWNpcGllbnQiDQoNCnsiaWQiOiAiMTIzNDU2In0NCi0tQVBQUklTRS1QQVJJVFktQk9VTkRBUlkNCkNvbnRlbnQtRGlzcG9zaXRpb246IGZvcm0tZGF0YTsgbmFtZT0ibWVzc2FnZSINCg0KeyJhdHRhY2htZW50IjogeyJ0eXBlIjogImltYWdlIiwgInBheWxvYWQiOiB7fX19DQotLUFQUFJJU0UtUEFSSVRZLUJPVU5EQVJZDQpDb250ZW50LURpc3Bvc2l0aW9uOiBmb3JtLWRhdGE7IG5hbWU9ImZpbGVkYXRhIjsgZmlsZW5hbWU9InBpeGVsLnBuZyINCkNvbnRlbnQtVHlwZTogaW1hZ2UvcG5nDQoNColQTkcNChoKAAAADUlIRFIAAAABAAAAAQgGAAAAHxXEiQAAAA1JREFUeNpj/M/AUA8ABIUBgISpjCEAAAAASUVORK5CYIINCi0tQVBQUklTRS1QQVJJVFktQk9VTkRBUlktLQ0K",
+        "headers": {
+          "accept": "application/json",
+          "authorization": "Bearer EAA_test",
+          "content-type": "multipart/form-data; boundary=APPRISE-PARITY-BOUNDARY",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://graph.facebook.com/v26.0/me/messages"
+      }
+    ]
+  }
+]

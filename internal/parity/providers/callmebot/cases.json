@@ -1,0 +1,7 @@
+[
+  {"name":"whatsapp","url":"callmebot://demo-key/15551231234","body":"Build finished"},
+  {"name":"signal","url":"callmebot://demo-key/abcdef12-abcd-4bcd-abcd-123456789abc","body":"Build finished"},
+  {"name":"messenger","url":"callmebot://demo-key","body":"Build finished"},
+  {"name":"telegram","url":"callmebot://@demouser?to=@otheruser&preview=yes","body":"Build finished"},
+  {"name":"call","url":"callmebot://@demouser?mode=call&lang=en&repeat=2&cc=missed&timeout=20","body":"Build finished"}
+]

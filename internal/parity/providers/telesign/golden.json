@@ -1,0 +1,45 @@
+[
+  {
+    "name": "default-message-type",
+    "requests": [
+      {
+        "body": "phone_number=15551231234&message=Server+online&message_type=ARN",
+        "headers": {
+          "accept": "application/json",
+          "authorization": "Basic c2FtcGxlLWN1c3RvbWVyOnNhbXBsZS1rZXk=",
+          "content-type": "application/x-www-form-urlencoded",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://rest-ww.telesign.com/v1/messaging"
+      }
+    ]
+  },
+  {
+    "name": "sender-and-recipients",
+    "requests": [
+      {
+        "body": "phone_number=15551231234&message=Server+online&message_type=OTP&sender_id=Ops",
+        "headers": {
+          "accept": "application/json",
+          "authorization": "Basic c2FtcGxlLWN1c3RvbWVyOnNhbXBsZS1rZXk=",
+          "content-type": "application/x-www-form-urlencoded",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://rest-ww.telesign.com/v1/messaging"
+      },
+      {
+        "body": "phone_number=15557654321&message=Server+online&message_type=OTP&sender_id=Ops",
+        "headers": {
+          "accept": "application/json",
+          "authorization": "Basic c2FtcGxlLWN1c3RvbWVyOnNhbXBsZS1rZXk=",
+          "content-type": "application/x-www-form-urlencoded",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://rest-ww.telesign.com/v1/messaging"
+      }
+    ]
+  }
+]

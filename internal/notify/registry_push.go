@@ -1,6 +1,15 @@
 package notify
 
 var pushSchemas = map[string]struct{}{
+	"opsimate":      {},
+	"opsimates":     {},
+	"xmatters":      {},
+	"firehydrant":   {},
+	"wirepusher":    {},
+	"opush":         {},
+	"notifyapp":     {},
+	"anypush":       {},
+	"notifly":       {},
 	"cliq":          {},
 	"zcliq":         {},
 	"zohocliq":      {},

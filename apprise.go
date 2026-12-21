@@ -46,11 +46,15 @@ type Apprise struct {
 
 // TargetError wraps a failure from one configured target URL.
 type TargetError struct {
+	// URL is the configured URL and may contain credentials.
 	URL string
 	Err error
 }
 
 func (e *TargetError) Error() string {
+	if scheme, _, ok := strings.Cut(e.URL, "://"); ok && strings.EqualFold(scheme, "notifly") {
+		return fmt.Sprintf("notifly: %v", e.Err)
+	}
 	return fmt.Sprintf("%s: %v", e.URL, e.Err)
 }
 

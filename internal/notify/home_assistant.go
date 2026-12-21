@@ -232,11 +232,7 @@ func (h *HomeAssistantTarget) buildRequests(body, title string, notifyType Notif
 		"Authorization": "Bearer " + h.accessToken,
 	}
 	if h.user != "" {
-		password := h.password
-		if password == "" {
-			password = "None"
-		}
-		headers["Authorization"] = basicAuthHeader(h.user, password)
+		headers["Authorization"] = basicAuthHeader(h.user, h.password)
 	}
 
 	build := func(url string, payload map[string]any) (RequestSpec, error) {

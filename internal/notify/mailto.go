@@ -74,13 +74,7 @@ func init() {
 					"type":     "choice:string",
 					"values":   []any{"starttls", "ssl", "insecure"},
 				},
-				"name": map[string]any{
-					"map_to":   "from_addr",
-					"name":     "From Name",
-					"private":  false,
-					"required": false,
-					"type":     "string",
-				},
+
 				"optional": map[string]any{
 					"default":  false,
 					"map_to":   "optional",

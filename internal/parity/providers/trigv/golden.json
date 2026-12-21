@@ -3,7 +3,7 @@
     "name": "default-channel",
     "requests": [
       {
-        "body": "{\"channel\": \"general\", \"title\": \"apprise parity\", \"level\": \"info\", \"description\": \"hello from python\", \"delivery_urgency\": \"standard\"}",
+        "body": "{\"channel\": \"general\", \"title\": \"apprise parity\", \"level\": \"info\", \"description\": \"hello from python\", \"delivery_urgency\": \"standard\", \"idempotency_key\": \"00000000-0000-4000-8000-000000000000\"}",
         "headers": {
           "accept": "application/json",
           "authorization": "Bearer trgv_abcd1234_abcdefabcdefabcdefabcdefabcdefab",
@@ -11,7 +11,7 @@
           "user-agent": "Apprise"
         },
         "method": "POST",
-        "url": "https://api.trigv.com/api/v1/events"
+        "url": "https://api.trigv.com/v1/events"
       }
     ]
   },
@@ -19,7 +19,7 @@
     "name": "channels-urgency",
     "requests": [
       {
-        "body": "{\"channel\": \"alerts\", \"title\": \"apprise parity\", \"level\": \"success\", \"description\": \"hello from python\", \"url\": \"https://example.com\", \"event_type\": \"deploy\", \"delivery_urgency\": \"time_sensitive\"}",
+        "body": "{\"channel\": \"alerts\", \"title\": \"apprise parity\", \"level\": \"success\", \"description\": \"hello from python\", \"url\": \"https://example.com\", \"event_type\": \"deploy\", \"delivery_urgency\": \"time_sensitive\", \"idempotency_key\": \"00000000-0000-4000-8000-000000000000\"}",
         "headers": {
           "accept": "application/json",
           "authorization": "Bearer trgv_abcd1234_abcdefabcdefabcdefabcdefabcdefab",
@@ -27,10 +27,10 @@
           "user-agent": "Apprise"
         },
         "method": "POST",
-        "url": "https://api.trigv.com/api/v1/events"
+        "url": "https://api.trigv.com/v1/events"
       },
       {
-        "body": "{\"channel\": \"deploys\", \"title\": \"apprise parity\", \"level\": \"success\", \"description\": \"hello from python\", \"url\": \"https://example.com\", \"event_type\": \"deploy\", \"delivery_urgency\": \"time_sensitive\"}",
+        "body": "{\"channel\": \"deploys\", \"title\": \"apprise parity\", \"level\": \"success\", \"description\": \"hello from python\", \"url\": \"https://example.com\", \"event_type\": \"deploy\", \"delivery_urgency\": \"time_sensitive\", \"idempotency_key\": \"00000000-0000-4000-8000-000000000000\"}",
         "headers": {
           "accept": "application/json",
           "authorization": "Bearer trgv_abcd1234_abcdefabcdefabcdefabcdefabcdefab",
@@ -38,7 +38,7 @@
           "user-agent": "Apprise"
         },
         "method": "POST",
-        "url": "https://api.trigv.com/api/v1/events"
+        "url": "https://api.trigv.com/v1/events"
       }
     ]
   },
@@ -46,7 +46,7 @@
     "name": "failure-default-urgency",
     "requests": [
       {
-        "body": "{\"channel\": \"ops\", \"title\": \"Apprise Notifications\", \"level\": \"error\", \"description\": \"hello from python\", \"image_url\": \"https://example.com/img.png\", \"delivery_urgency\": \"time_sensitive\"}",
+        "body": "{\"channel\": \"ops\", \"title\": \"Apprise Notifications\", \"level\": \"error\", \"description\": \"hello from python\", \"image_url\": \"https://example.com/img.png\", \"delivery_urgency\": \"time_sensitive\", \"idempotency_key\": \"00000000-0000-4000-8000-000000000000\"}",
         "headers": {
           "accept": "application/json",
           "authorization": "Bearer trgv_abcd1234_abcdefabcdefabcdefabcdefabcdefab",
@@ -54,7 +54,7 @@
           "user-agent": "Apprise"
         },
         "method": "POST",
-        "url": "https://api.trigv.com/api/v1/events"
+        "url": "https://api.trigv.com/v1/events"
       }
     ]
   },
@@ -62,7 +62,7 @@
     "name": "custom-host",
     "requests": [
       {
-        "body": "{\"channel\": \"ops\", \"title\": \"apprise parity\", \"level\": \"warning\", \"description\": \"hello from python\", \"delivery_urgency\": \"standard\"}",
+        "body": "{\"channel\": \"ops\", \"title\": \"apprise parity\", \"level\": \"warning\", \"description\": \"hello from python\", \"delivery_urgency\": \"standard\", \"idempotency_key\": \"00000000-0000-4000-8000-000000000000\"}",
         "headers": {
           "accept": "application/json",
           "authorization": "Bearer trgv_abcd1234_abcdefabcdefabcdefabcdefabcdefab",

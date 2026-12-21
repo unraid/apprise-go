@@ -1,0 +1,42 @@
+[
+  {
+    "name": "targets",
+    "requests": [
+      {
+        "body": "{\"title\": \"Maintenance\", \"body\": \"Service restored\", \"icon\": \"https://raw.githubusercontent.com/unraid/apprise-go/main/assets/themes/default/apprise-info-128x128.png\", \"level\": \"timeSensitive\", \"group\": \"job\", \"sound\": \"ding\", \"url\": \"https://example.com\"}",
+        "headers": {
+          "accept": "application/json",
+          "content-type": "application/json",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://opu.sh/ABCDEFGHIJKLMNOPQRSTUV"
+      },
+      {
+        "body": "{\"title\": \"Maintenance\", \"body\": \"Service restored\", \"icon\": \"https://raw.githubusercontent.com/unraid/apprise-go/main/assets/themes/default/apprise-info-128x128.png\", \"level\": \"timeSensitive\", \"group\": \"job\", \"sound\": \"ding\", \"url\": \"https://example.com\"}",
+        "headers": {
+          "accept": "application/json",
+          "content-type": "application/json",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://opu.sh/c/1234567890123456789012"
+      }
+    ]
+  },
+  {
+    "name": "markdown",
+    "requests": [
+      {
+        "body": "{\"markdown\": \"**Service restored**\"}",
+        "headers": {
+          "accept": "application/json",
+          "content-type": "application/json",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://opu.sh/ABCDEFGHIJKLMNOPQRSTUV"
+      }
+    ]
+  }
+]

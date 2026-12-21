@@ -1,4 +1,18 @@
 {
+ "acs": {
+  "key": {
+   "ignorecase": true,
+   "kind": "regex",
+   "pattern": "^[A-Z0-9+/=]+$"
+  }
+ },
+ "anypush": {
+  "token": {
+   "ignorecase": true,
+   "kind": "regex",
+   "pattern": "^[a-z2-7]{24,52}$"
+  }
+ },
  "apprise": {
   "to": {
    "ignorecase": true,
@@ -20,11 +34,30 @@
    "pattern": "^[A-Z0-9_-]+$"
   }
  },
+ "awswhatsapp": {
+  "bucket": {
+   "ignorecase": true,
+   "kind": "regex",
+   "pattern": "^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$"
+  },
+  "region": {
+   "ignorecase": true,
+   "kind": "regex",
+   "pattern": "^[a-z]{2}-[a-z-]+?-[0-9]+$"
+  }
+ },
  "azure": {
   "oauth_id": {
    "ignorecase": true,
    "kind": "regex",
    "pattern": "^[a-z0-9-]+$"
+  }
+ },
+ "bale": {
+  "token": {
+   "ignorecase": true,
+   "kind": "regex",
+   "pattern": "^[0-9]+:[A-Z0-9_-]+$"
   }
  },
  "bulksms": {
@@ -74,6 +107,13 @@
    "pattern": "^[A-Z0-9]+(\\.[A-Z0-9]+)+$"
   }
  },
+ "cm": {
+  "token": {
+   "ignorecase": true,
+   "kind": "regex",
+   "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$"
+  }
+ },
  "dingtalk": {
   "secret": {
    "ignorecase": true,
@@ -93,11 +133,30 @@
    "pattern": "^[A-Z0-9_-]+$"
   }
  },
+ "firehydrant": {
+  "token": {
+   "ignorecase": true,
+   "kind": "regex",
+   "pattern": "^[A-Z0-9_.=-]+$"
+  }
+ },
  "github": {
   "token": {
    "ignorecase": true,
    "kind": "regex",
    "pattern": "^[a-z0-9_-]+$"
+  }
+ },
+ "gupshup": {
+  "from": {
+   "ignorecase": true,
+   "kind": "regex",
+   "pattern": "^[0-9\\s)(+-]+$"
+  },
+  "source": {
+   "ignorecase": true,
+   "kind": "regex",
+   "pattern": "^[0-9\\s)(+-]+$"
   }
  },
  "hassio": {
@@ -135,11 +194,44 @@
    "pattern": "^[A-Z0-9]+$"
   }
  },
+ "instagram": {
+  "token": {
+   "ignorecase": true,
+   "kind": "regex",
+   "pattern": "^[a-z0-9_-]+$"
+  }
+ },
+ "kakao": {
+  "secret": {
+   "ignorecase": true,
+   "kind": "regex",
+   "pattern": "^[a-z0-9]+$"
+  }
+ },
+ "kakaotalk": {
+  "secret": {
+   "ignorecase": true,
+   "kind": "regex",
+   "pattern": "^[a-z0-9]+$"
+  }
+ },
  "kavenegar": {
   "from": {
    "ignorecase": true,
    "kind": "regex",
    "pattern": "^[0-9\\s)(+-]+$"
+  }
+ },
+ "kudosity": {
+  "key": {
+   "ignorecase": true,
+   "kind": "regex",
+   "pattern": "^[a-z0-9]+$"
+  },
+  "secret": {
+   "ignorecase": true,
+   "kind": "regex",
+   "pattern": "^[a-z0-9]+$"
   }
  },
  "lametric": {
@@ -206,6 +298,13 @@
    "ignorecase": true,
    "kind": "regex",
    "pattern": "^[a-z0-9]+$"
+  }
+ },
+ "nextmsg": {
+  "key": {
+   "ignorecase": true,
+   "kind": "regex",
+   "pattern": "^nextmsg_live_[0-9a-f]{48}$"
   }
  },
  "notifico": {
@@ -294,6 +393,13 @@
    "pattern": "^[a-z0-9_-]+$"
   }
  },
+ "schan": {
+  "token": {
+   "ignorecase": true,
+   "kind": "regex",
+   "pattern": "^[a-z0-9-]+$"
+  }
+ },
  "sendpulse": {
   "id": {
    "ignorecase": true,
@@ -368,11 +474,52 @@
    "pattern": "^[a-f0-9]+$"
   }
  },
+ "smstunnel": {
+  "country": {
+   "ignorecase": true,
+   "kind": "regex",
+   "pattern": "^(\\+|00)?[1-9][0-9]{0,2}$"
+  },
+  "device": {
+   "ignorecase": true,
+   "kind": "regex",
+   "pattern": "^[a-z0-9_-]+$"
+  },
+  "key": {
+   "ignorecase": true,
+   "kind": "regex",
+   "pattern": "^[a-z0-9_-]+$"
+  }
+ },
  "sns": {
   "region": {
    "ignorecase": true,
    "kind": "regex",
    "pattern": "^[a-z]{2}-[a-z-]+?-[0-9]+$"
+  }
+ },
+ "sparetext": {
+  "device": {
+   "ignorecase": true,
+   "kind": "regex",
+   "pattern": "^[a-z0-9_-]+$"
+  },
+  "key": {
+   "ignorecase": true,
+   "kind": "regex",
+   "pattern": "^[a-z0-9_-]+$"
+  }
+ },
+ "sparetexts": {
+  "device": {
+   "ignorecase": true,
+   "kind": "regex",
+   "pattern": "^[a-z0-9_-]+$"
+  },
+  "key": {
+   "ignorecase": true,
+   "kind": "regex",
+   "pattern": "^[a-z0-9_-]+$"
   }
  },
  "splunk": {
@@ -425,11 +572,44 @@
    "pattern": "^[^\\s].{1,24}$"
   }
  },
+ "taskade": {
+  "token": {
+   "ignorecase": true,
+   "kind": "regex",
+   "pattern": "^[a-z0-9_.-]{8,1024}$"
+  }
+ },
  "telnyx": {
   "from": {
    "ignorecase": true,
    "kind": "regex",
    "pattern": "^\\+?[0-9\\s)(+-]+$"
+  }
+ },
+ "teltonika": {
+  "modem": {
+   "ignorecase": true,
+   "kind": "regex",
+   "pattern": "^[0-9][0-9.-]{0,31}$"
+  }
+ },
+ "teltonikas": {
+  "modem": {
+   "ignorecase": true,
+   "kind": "regex",
+   "pattern": "^[0-9][0-9.-]{0,31}$"
+  }
+ },
+ "textbee": {
+  "device": {
+   "ignorecase": true,
+   "kind": "regex",
+   "pattern": "^[0-9a-f]{24}$"
+  },
+  "key": {
+   "ignorecase": true,
+   "kind": "regex",
+   "pattern": "^[a-z0-9_-]{1,128}$"
   }
  },
  "twilio": {
@@ -466,6 +646,20 @@
    "pattern": "^[A-Z0-9_-]+$"
   }
  },
+ "vikunja": {
+  "token": {
+   "ignorecase": true,
+   "kind": "regex",
+   "pattern": "^[a-z0-9_.-]{8,1024}$"
+  }
+ },
+ "vikunjas": {
+  "token": {
+   "ignorecase": true,
+   "kind": "regex",
+   "pattern": "^[a-z0-9_.-]{8,1024}$"
+  }
+ },
  "voipms": {
   "from": {
    "ignorecase": true,
@@ -499,6 +693,13 @@
  },
  "wecombot": {
   "key": {
+   "ignorecase": true,
+   "kind": "regex",
+   "pattern": "^[a-z0-9_-]+$"
+  }
+ },
+ "whapi": {
+  "token": {
    "ignorecase": true,
    "kind": "regex",
    "pattern": "^[a-z0-9_-]+$"

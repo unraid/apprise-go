@@ -3,7 +3,6 @@ package parity
 import (
 	"encoding/json"
 	"path/filepath"
-	"regexp"
 	"sort"
 	"strings"
 	"testing"
@@ -94,11 +93,7 @@ func TestTokenFormatTableCurrent(t *testing.T) {
 	// nothing for that schema.
 	for schema, fields := range table {
 		for field, rule := range fields {
-			pattern := rule.Pattern
-			if rule.IgnoreCase {
-				pattern = "(?i)" + pattern
-			}
-			if _, err := regexp.Compile(pattern); err != nil {
+			if _, err := rule.Compile(); err != nil {
 				t.Errorf("%s.%s pattern does not compile in Go, so it enforces nothing: %v",
 					schema, field, err)
 			}

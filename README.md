@@ -34,7 +34,7 @@ apprise-go is a Go port of [Apprise](https://github.com/caronc/apprise) by Chris
 
 ## Upstream compatibility
 
-This port targets Apprise **2.1.0**. The Go package has its own release version.
+This port targets Apprise **2.4.0**. The Go package has its own release version.
 The parity workflow compares schemas, URL validation, complete request sequences,
 formatting and retry behavior against that pinned Python reference.
 

@@ -1,0 +1,72 @@
+[
+  {
+    "name": "whatsapp",
+    "requests": [
+      {
+        "body": "",
+        "headers": {
+          "accept": "*/*",
+          "user-agent": "Apprise"
+        },
+        "method": "GET",
+        "url": "https://api.callmebot.com/whatsapp.php?phone=%2B15551231234&apikey=demo-key&text=Build+finished"
+      }
+    ]
+  },
+  {
+    "name": "signal",
+    "requests": [
+      {
+        "body": "",
+        "headers": {
+          "accept": "*/*",
+          "user-agent": "Apprise"
+        },
+        "method": "GET",
+        "url": "https://signal.callmebot.com/signal/send.php?phone=abcdef12-abcd-4bcd-abcd-123456789abc&apikey=demo-key&text=Build+finished"
+      }
+    ]
+  },
+  {
+    "name": "messenger",
+    "requests": [
+      {
+        "body": "",
+        "headers": {
+          "accept": "*/*",
+          "user-agent": "Apprise"
+        },
+        "method": "GET",
+        "url": "https://api.callmebot.com/facebook/send.php?apikey=demo-key&text=Build+finished"
+      }
+    ]
+  },
+  {
+    "name": "telegram",
+    "requests": [
+      {
+        "body": "",
+        "headers": {
+          "accept": "*/*",
+          "user-agent": "Apprise"
+        },
+        "method": "GET",
+        "url": "https://api.callmebot.com/text.php?user=%40demouser%7C%40otheruser&text=Build+finished&links=yes"
+      }
+    ]
+  },
+  {
+    "name": "call",
+    "requests": [
+      {
+        "body": "",
+        "headers": {
+          "accept": "*/*",
+          "user-agent": "Apprise"
+        },
+        "method": "GET",
+        "url": "https://api.callmebot.com/start.php?user=%40demouser&text=Build+finished&lang=en&rpt=2&cc=missed&timeout=20"
+      }
+    ]
+  }
+]

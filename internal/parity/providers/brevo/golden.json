@@ -6,6 +6,7 @@
         "body": "{\"sender\": {\"email\": \"sender@domain.com\"}, \"to\": [{\"email\": \"recipient@domain.com\"}], \"subject\": \"title\", \"htmlContent\": \"body\", \"textContent\": \"body\"}",
         "headers": {
           "accept": "application/json",
+          "api-key": "apikey",
           "content-type": "application/json",
           "user-agent": "Apprise"
         },
@@ -21,6 +22,7 @@
         "body": "{\"sender\": {\"email\": \"sender@domain.com\"}, \"to\": [{\"email\": \"sender@domain.com\"}], \"subject\": \"<no subject>\", \"htmlContent\": \"hello\", \"textContent\": \"hello\"}",
         "headers": {
           "accept": "application/json",
+          "api-key": "apikey",
           "content-type": "application/json",
           "user-agent": "Apprise"
         },
@@ -36,6 +38,7 @@
         "body": "{\"sender\": {\"email\": \"sender@example.com\"}, \"to\": [{\"email\": \"user@example.com\"}], \"subject\": \"title\", \"htmlContent\": \"body\", \"textContent\": \"body\", \"attachment\": [{\"content\": \"UERGREFUQQ==\", \"name\": \"report.pdf\"}]}",
         "headers": {
           "accept": "application/json",
+          "api-key": "key",
           "content-type": "application/json",
           "user-agent": "Apprise"
         },
@@ -51,6 +54,7 @@
         "body": "{\"sender\": {\"email\": \"sender@domain.com\"}, \"to\": [{\"email\": \"recipient@domain.com\"}], \"subject\": \"over\", \"htmlContent\": \"<p><strong>bold</strong> and <a href=\\\"https://example.com\\\">link</a> plus <code>code</code>.</p>\", \"textContent\": \"bold and link plus\\ncode\\n.\"}",
         "headers": {
           "accept": "application/json",
+          "api-key": "apikey",
           "content-type": "application/json",
           "user-agent": "Apprise"
         },

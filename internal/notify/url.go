@@ -59,7 +59,10 @@ func ParseURL(raw string) (*ParsedURL, error) {
 		// Zalo encodes its bot ID and secret across the authority and path.
 		sanitized = zaloAuthorityPrefix.ReplaceAllString(sanitized, "${1}${2}/")
 	}
-	if strings.EqualFold(schemeCandidate, "tgram") {
+	if strings.EqualFold(schemeCandidate, "bale") {
+		sanitized = baleTokenAuthority.ReplaceAllString(sanitized, "$1/")
+	}
+	if isTelegramScheme(schemeCandidate) {
 		sanitized = sanitizeTelegramAuthority(sanitized)
 	}
 	if strings.EqualFold(schemeCandidate, "rocket") || strings.EqualFold(schemeCandidate, "rockets") {
@@ -128,7 +131,7 @@ func ParseURL(raw string) (*ParsedURL, error) {
 		} else {
 			port = value
 		}
-	} else if strings.EqualFold(u.Scheme, "tgram") && strings.Contains(u.Host, ":") {
+	} else if isTelegramScheme(u.Scheme) && strings.Contains(u.Host, ":") {
 		host = u.Host
 	}
 
@@ -144,7 +147,7 @@ func ParseURL(raw string) (*ParsedURL, error) {
 			hasPassword = true
 		}
 	}
-	if strings.EqualFold(u.Scheme, "tgram") && strings.EqualFold(u.Hostname(), telegramAuthorityHost) && user != "" {
+	if isTelegramScheme(u.Scheme) && strings.EqualFold(u.Hostname(), telegramAuthorityHost) && user != "" {
 		host = user
 		if password != "" {
 			host += ":" + password
@@ -303,7 +306,7 @@ func parseLenientURL(raw string, scheme string, splitFirstAt bool) (*ParsedURL, 
 	// sanitizeTelegramAuthority; the manual split has to do the same or the
 	// token arrives as a user and a password and no longer matches its own
 	// format.
-	if loweredScheme == "tgram" && strings.EqualFold(host, telegramAuthorityHost) && user != "" {
+	if isTelegramScheme(loweredScheme) && strings.EqualFold(host, telegramAuthorityHost) && user != "" {
 		host = user
 		if password != "" {
 			host += ":" + password
