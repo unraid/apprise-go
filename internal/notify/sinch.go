@@ -72,19 +72,14 @@ func NewSinchTarget(target *ParsedURL) (*SinchTarget, error) {
 		}
 	}
 
-	for _, entry := range splitPath(target.Path) {
+	entries := append(splitPath(target.Path), parseDelimitedList(target.Query["to"])...)
+	for _, entry := range entries {
 		appendTarget(entry)
 	}
-	if toValue, ok := target.Query["to"]; ok && toValue != "" {
-		for _, entry := range parseDelimitedList(toValue) {
-			appendTarget(entry)
-		}
-	}
 
-	if len(targets) == 0 {
-		if len(sourceDigits) >= 11 && len(sourceDigits) <= 14 {
-			targets = append(targets, source)
-		}
+	// A supplied but invalid recipient must not redirect delivery to the sender.
+	if len(entries) == 0 && len(sourceDigits) >= 11 && len(sourceDigits) <= 14 {
+		targets = append(targets, source)
 	}
 
 	return &SinchTarget{
