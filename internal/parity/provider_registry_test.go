@@ -9,6 +9,9 @@ type requestSender interface {
 type buildTargetFunc func(parsed *notify.ParsedURL) (requestSender, error)
 
 var providerBuilders = map[string]buildTargetFunc{
+	"xmatters":      func(p *notify.ParsedURL) (requestSender, error) { return notify.NewXMattersTarget(p) },
+	"firehydrant":   func(p *notify.ParsedURL) (requestSender, error) { return notify.NewFireHydrantTarget(p) },
+	"callmemcp":     func(p *notify.ParsedURL) (requestSender, error) { return notify.NewCallMeMCPTarget(p) },
 	"notifly":       func(p *notify.ParsedURL) (requestSender, error) { return notify.NewNotiflyTarget(p) },
 	"cliq":          func(p *notify.ParsedURL) (requestSender, error) { return notify.NewCliqTarget(p) },
 	"github":        func(p *notify.ParsedURL) (requestSender, error) { return notify.NewGitHubTarget(p) },

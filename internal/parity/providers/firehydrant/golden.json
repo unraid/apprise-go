@@ -1,0 +1,32 @@
+[
+  {
+    "name": "alert",
+    "requests": [
+      {
+        "body": "{\"summary\": \"Fixture title\", \"body\": \"Fixture body\", \"level\": \"WARN\", \"status\": \"OPEN\", \"idempotency_key\": \"2567c20ebcb7577aae7cc83921587cc4258f0ad65e982632e0a6bb7916b363e8\", \"annotations\": {\"signals.firehydrant.com/notification-priority\": \"HIGH\", \"example\": \"fixture\"}, \"tags\": [\"service:api\", \"team:ops\"], \"links\": [{\"href\": \"https://example.com\", \"text\": \"https://example.com\"}]}",
+        "headers": {
+          "accept": "*/*",
+          "content-type": "application/json",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://signals.firehydrant.com/v1/process/demo-token"
+      }
+    ]
+  },
+  {
+    "name": "resolve",
+    "requests": [
+      {
+        "body": "{\"summary\": \"Fixture title\", \"body\": \"Fixture body\", \"level\": \"INFO\", \"status\": \"CLOSED\", \"idempotency_key\": \"2567c20ebcb7577aae7cc83921587cc4258f0ad65e982632e0a6bb7916b363e8\"}",
+        "headers": {
+          "accept": "*/*",
+          "content-type": "application/json",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://signals.firehydrant.com/v1/process/demo-token"
+      }
+    ]
+  }
+]

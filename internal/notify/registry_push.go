@@ -1,6 +1,8 @@
 package notify
 
 var pushSchemas = map[string]struct{}{
+	"xmatters":      {},
+	"firehydrant":   {},
 	"notifly":       {},
 	"cliq":          {},
 	"zcliq":         {},

@@ -1,0 +1,13 @@
+[
+  {
+    "name": "key-auth",
+    "url": "xmatters://fixture-key@example/one-two?to=Team%20A,Team%20B",
+    "body": "Fixture body",
+    "title": "Fixture title"
+  },
+  {
+    "name": "basic-auth",
+    "url": "xmatters://fixture:secret@example.test:4443/one-two",
+    "body": "Fixture body"
+  }
+]

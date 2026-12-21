@@ -56,7 +56,10 @@ func (c *captureTransport) RoundTrip(req *http.Request) (*http.Response, error) 
 
 	responseBody := "ok"
 	contentType := "text/plain"
-	if req.URL.Host == "api.simplepu.sh" && req.URL.Path == "/v1/user" {
+	if req.URL.Host == "callmemcp.com" && req.URL.Path == "/text" {
+		responseBody = `{"delivered":true}`
+		contentType = "application/json"
+	} else if req.URL.Host == "api.simplepu.sh" && req.URL.Path == "/v1/user" {
 		responseBody = `{"passwordSalt":"account-salt"}`
 		contentType = "application/json"
 	} else if req.URL.Host == "api.simplepu.sh" && req.URL.Path == "/v1/org/integration/keys" {

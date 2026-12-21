@@ -1,0 +1,33 @@
+[
+  {
+    "name": "key-auth",
+    "requests": [
+      {
+        "body": "{\"summary\": \"Fixture title\", \"message\": \"Fixture body\", \"recipients\": \"Team A,Team B\"}",
+        "headers": {
+          "accept": "*/*",
+          "content-type": "application/json",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://example.xmatters.com/api/integration/1/functions/one-two/triggers?apiKey=fixture-key"
+      }
+    ]
+  },
+  {
+    "name": "basic-auth",
+    "requests": [
+      {
+        "body": "{\"summary\": \"Fixture body\", \"message\": \"Fixture body\"}",
+        "headers": {
+          "accept": "*/*",
+          "authorization": "Basic Zml4dHVyZTpzZWNyZXQ=",
+          "content-type": "application/json",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://example.test:4443/api/integration/1/functions/one-two/triggers"
+      }
+    ]
+  }
+]

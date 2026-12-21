@@ -946,6 +946,9 @@ var targetBuilders = map[string]buildTargetFunc{
 	"syslog": func(parsed *ParsedURL) (Sender, error) {
 		return NewSyslogTarget(parsed)
 	},
+	"callmemcp":   func(parsed *ParsedURL) (Sender, error) { return NewCallMeMCPTarget(parsed) },
+	"firehydrant": func(parsed *ParsedURL) (Sender, error) { return NewFireHydrantTarget(parsed) },
+	"xmatters":    func(parsed *ParsedURL) (Sender, error) { return NewXMattersTarget(parsed) },
 	"telegram": func(parsed *ParsedURL) (Sender, error) {
 		return NewTelegramTarget(parsed)
 	},

@@ -710,7 +710,9 @@ def capture_request(url, body, title, notify_type, body_format=None, attach=None
         response = requests.Response()
         response.status_code = 200
         hostname = parsed.hostname or ""
-        if hostname == "api.notifly.io" and parsed.path == "/v1/events/trigger":
+        if hostname == "callmemcp.com" and parsed.path == "/text":
+            response._content = b'{"delivered":true}'
+        elif hostname == "api.notifly.io" and parsed.path == "/v1/events/trigger":
             response.status_code = 201
             response._content = b'{"data":{"acknowledged":true,"status":"processed"}}'
         elif hostname == "api.simplepu.sh" and parsed.path == "/v1/user":

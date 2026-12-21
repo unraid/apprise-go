@@ -1,6 +1,7 @@
 package notify
 
 var smsSchemas = map[string]struct{}{
+	"callmemcp":  {},
 	"notifyre":   {},
 	"smsc":       {},
 	"exotel":     {},

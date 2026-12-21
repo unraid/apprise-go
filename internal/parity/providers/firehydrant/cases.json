@@ -1,0 +1,16 @@
+[
+  {
+    "name": "alert",
+    "url": "firehydrant://demo-token?priority=h&tags=service:api,team:ops&+example=fixture&click=https%3A%2F%2Fexample.com&image=no",
+    "body": "Fixture body",
+    "title": "Fixture title",
+    "type": "warning"
+  },
+  {
+    "name": "resolve",
+    "url": "firehydrant://demo-token?image=no",
+    "body": "Fixture body",
+    "title": "Fixture title",
+    "type": "success"
+  }
+]
