@@ -74,6 +74,7 @@ func NewRedditTarget(target *ParsedURL) (*RedditTarget, error) {
 	// request and both report failure, so matching upstream keeps the rest
 	// of a configuration file behaving identically either way. The guard
 	// lives on the send path instead.
+	replies, configured := target.Query["replies"]
 	return &RedditTarget{
 		user:       user,
 		password:   password,
@@ -81,14 +82,24 @@ func NewRedditTarget(target *ParsedURL) (*RedditTarget, error) {
 		appSecret:  appSecret,
 		subreddits: subreddits,
 		kind:       kind,
-		nsfw:       parseBoolValue(target.Query["nsfw"], false),
-		resubmit:   parseBoolValue(target.Query["resubmit"], false),
-		advert:     false,
-		sendreply:  true,
-		spoiler:    parseBoolValue(target.Query["spoiler"], false),
+		nsfw:       redditBool(target.Query["nsfw"]),
+		resubmit:   redditBool(target.Query["resubmit"]),
+		advert:     redditBool(target.Query["ad"]),
+		sendreply:  !configured || redditBool(replies),
+		spoiler:    redditBool(target.Query["spoiler"]),
 		flairID:    strings.TrimSpace(target.Query["flair_id"]),
 		flairText:  strings.TrimSpace(target.Query["flair_text"]),
 	}, nil
+}
+
+func redditBool(value string) bool {
+	prefix := strings.ToLower(value[:min(len(value), 2)])
+	switch prefix {
+	case "en", "al", "t", "y", "ye", "on", "1", "tr":
+		return true
+	default:
+		return false
+	}
 }
 
 func (r *RedditTarget) BuildRequest(body, title string, notifyType NotifyType) (RequestSpec, error) {
