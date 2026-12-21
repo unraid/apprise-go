@@ -9,6 +9,8 @@ import (
 
 const pushSaferDefaultIcon = 25
 
+var pushSaferPriorities = []string{"low", "medium", "normal", "high", "emergency"}
+
 var pushSaferSoundMap = map[string]int{
 	"ahem":             1,
 	"alarmarmed":       51,
@@ -175,6 +177,7 @@ type PushSaferTarget struct {
 	deliveryTracker
 	privateKey string
 	targets    []string
+	priority   *int
 	sound      *int
 	vibration  *int
 	secure     bool
@@ -194,12 +197,28 @@ func NewPushSaferTarget(target *ParsedURL) (*PushSaferTarget, error) {
 		targets = []string{"a"}
 	}
 
+	var priority *int
+	if raw := strings.TrimSpace(target.Query["priority"]); raw != "" {
+		value, err := strconv.Atoi(raw)
+		if err != nil {
+			index := matchPushChoice(raw, pushSaferPriorities)
+			if index == -1 {
+				return nil, fmt.Errorf("invalid PushSafer priority %q", raw)
+			}
+			value = index - 2
+		}
+		if value < -2 || value > 2 {
+			return nil, fmt.Errorf("invalid PushSafer priority %q", raw)
+		}
+		priority = &value
+	}
 	sound := parsePushSaferSound(target.Query["sound"])
 	vibration := parseOptionalInt(target.Query["vibration"])
 
 	return &PushSaferTarget{
 		privateKey: privateKey,
 		targets:    targets,
+		priority:   priority,
 		sound:      sound,
 		vibration:  vibration,
 		secure:     strings.EqualFold(target.Scheme, "psafers"),
@@ -286,6 +305,9 @@ func (p *PushSaferTarget) buildSpecWithImages(
 	values.Set("d", recipient)
 	values.Set("k", p.privateKey)
 
+	if p.priority != nil {
+		values.Set("pr", strconv.Itoa(*p.priority))
+	}
 	if p.sound != nil {
 		values.Set("s", strconv.Itoa(*p.sound))
 	}
@@ -342,12 +364,12 @@ func parsePushSaferSound(raw string) *int {
 	normalized = strings.ReplaceAll(normalized, "-", "")
 	normalized = strings.ReplaceAll(normalized, "_", "")
 	normalized = strings.ReplaceAll(normalized, " ", "")
-	for _, key := range pushSaferSoundOrder {
-		if strings.HasPrefix(key, normalized) {
-			if value, ok := pushSaferSoundMap[key]; ok {
-				return &value
-			}
-		}
+	if value, ok := pushSaferSoundMap[normalized]; ok {
+		return &value
+	}
+	if index := matchPushChoice(normalized, pushSaferSoundOrder); index != -1 {
+		value := pushSaferSoundMap[pushSaferSoundOrder[index]]
+		return &value
 	}
 	return nil
 }
