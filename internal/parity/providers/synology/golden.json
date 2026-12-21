@@ -62,5 +62,35 @@
         "url": "https://example.org/notify%20here/webapi/entry.cgi?api=SYNO.Chat.External&method=incoming&version=2&token=abc%3F123"
       }
     ]
+  },
+  {
+    "name": "token-with-trailing-slash",
+    "requests": [
+      {
+        "body": "payload=%7B%22text%22%3A+%22title%5Cr%5Cnbody%22%7D",
+        "headers": {
+          "accept": "*/*",
+          "content-type": "application/x-www-form-urlencoded",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://example.org//webapi/entry.cgi?api=SYNO.Chat.External&method=incoming&version=2&token=token"
+      }
+    ]
+  },
+  {
+    "name": "query-token-no-path",
+    "requests": [
+      {
+        "body": "payload=%7B%22text%22%3A+%22title%5Cr%5Cnbody%22%7D",
+        "headers": {
+          "accept": "*/*",
+          "content-type": "application/x-www-form-urlencoded",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://example.org//webapi/entry.cgi?api=SYNO.Chat.External&method=incoming&version=2&token=abc123"
+      }
+    ]
   }
 ]

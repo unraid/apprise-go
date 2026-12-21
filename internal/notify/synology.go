@@ -28,13 +28,19 @@ func NewSynologyTarget(target *ParsedURL) (*SynologyTarget, error) {
 	token := strings.TrimSpace(target.Query["token"])
 	fullpath := target.Path
 	if token == "" {
-		rawToken, remaining, _ := strings.Cut(strings.TrimPrefix(target.Path, "/"), "/")
+		rawToken, remaining, hasPath := strings.Cut(strings.TrimPrefix(target.Path, "/"), "/")
 		var err error
 		token, err = url.PathUnescape(rawToken)
 		if err != nil {
 			return nil, fmt.Errorf("invalid Synology token")
 		}
-		fullpath = "/" + remaining
+		if hasPath {
+			fullpath = "/" + remaining
+		} else {
+			fullpath = ""
+		}
+	} else if fullpath == "" {
+		fullpath = "/"
 	}
 	if token == "" {
 		return nil, fmt.Errorf("missing token")
@@ -126,8 +132,7 @@ func (s *SynologyTarget) buildURL() string {
 		base += fmt.Sprintf(":%d", s.port)
 	}
 
-	path := strings.TrimRight(s.fullpath, "/")
-	return base + path + "/webapi/entry.cgi"
+	return base + s.fullpath + "/webapi/entry.cgi"
 }
 
 func init() {

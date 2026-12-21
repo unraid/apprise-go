@@ -22,5 +22,17 @@
     "url": "synologys://example.org/abc%3F123/notify%20here",
     "body": "body",
     "title": "title"
+  },
+  {
+    "name": "token-with-trailing-slash",
+    "url": "synologys://example.org/token/",
+    "body": "body",
+    "title": "title"
+  },
+  {
+    "name": "query-token-no-path",
+    "url": "synologys://example.org?token=abc123",
+    "body": "body",
+    "title": "title"
   }
 ]
