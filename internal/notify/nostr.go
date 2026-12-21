@@ -208,7 +208,7 @@ func (target *nostrTarget) sendNIP17(recipient nostr.PubKey, body string, blobs 
 		return err
 	}
 	if len(relays) == 0 {
-		return fmt.Errorf("Nostr recipient has not published any NIP-17 inbox relays")
+		return fmt.Errorf("recipient has not published any NIP-17 inbox relays")
 	}
 	rumors := target.rumors(recipient, body, blobs)
 	events, err := target.cachedEvents("nip17/"+recipient.Hex(), func() ([]nostr.Event, error) {
@@ -332,7 +332,7 @@ func (target *nostrTarget) publish(relays []string, events []nostr.Event, public
 		cancel()
 	}
 	if len(accepted) != len(events) {
-		return fmt.Errorf("Nostr relays accepted %d of %d events", len(accepted), len(events))
+		return fmt.Errorf("relays accepted %d of %d Nostr events", len(accepted), len(events))
 	}
 	return nil
 }
@@ -422,7 +422,7 @@ func (target *nostrTarget) resolve(address string) (nostr.PubKey, error) {
 	request.Header.Set("Accept", "application/json")
 	response, err := target.networkClient(true, false).Do(request)
 	if err != nil {
-		return nostr.PubKey{}, fmt.Errorf("Nostr address lookup failed")
+		return nostr.PubKey{}, fmt.Errorf("failed to resolve Nostr address")
 	}
 	defer response.Body.Close()
 	if err = requirePushStatus(response, http.StatusOK); err != nil {
@@ -436,7 +436,7 @@ func (target *nostrTarget) resolve(address string) (nostr.PubKey, error) {
 	}
 	key, err := nostr.PubKeyFromHex(result.Names[name])
 	if err != nil {
-		return nostr.PubKey{}, fmt.Errorf("Nostr address did not provide a valid public key")
+		return nostr.PubKey{}, fmt.Errorf("missing valid public key for Nostr address")
 	}
 	_ = target.store.Set(cacheKey, key.Hex(), nostrStoreTTL)
 	return key, nil

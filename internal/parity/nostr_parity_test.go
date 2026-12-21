@@ -1,11 +1,20 @@
 package parity
 
 import (
+	"bytes"
 	"context"
+	"crypto/aes"
+	"crypto/cipher"
+	"crypto/sha256"
+	"encoding/base64"
+	"encoding/hex"
 	"encoding/json"
+	"fmt"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"os"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -17,6 +26,7 @@ import (
 	"fiatjaf.com/nostr/nip59"
 	"github.com/coder/websocket"
 	"github.com/coder/websocket/wsjson"
+
 	"github.com/unraid/apprise-go/internal/notify"
 	"github.com/unraid/apprise-go/internal/testutil"
 )
@@ -26,11 +36,16 @@ import (
 func TestNostrParity(t *testing.T) {
 	sender := nostr.Generate()
 	recipient := nostr.Generate()
-	for _, mode := range []string{"note", "nip04", "nip17"} {
+	for _, mode := range []string{"note", "nip04", "nip17", "nip17-file"} {
 		t.Run(mode, func(t *testing.T) {
-			events := make(chan nostr.Event, 2)
+			events := make(chan nostr.Event, 4)
+			uploads := make(chan []byte, 2)
 			reply := make(chan nostr.Event, 1)
 			server := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				if r.URL.Path == "/upload" {
+					acceptNostrUpload(w, r, sender.Public(), uploads)
+					return
+				}
 				conn, err := websocket.Accept(w, r, nil)
 				if err != nil {
 					return
@@ -73,10 +88,11 @@ func TestNostrParity(t *testing.T) {
 			relay := "wss" + strings.TrimPrefix(server.URL, "https")
 			query := url.Values{"relay": {relay}, "verify": {"no"}, "store": {"no"}}
 			address := "nostr://" + sender.Hex()
-			if mode == "nip04" {
+			switch mode {
+			case "nip04":
 				query.Set("mode", mode)
 				address += "/" + recipient.Public().Hex()
-			} else if mode == "nip17" {
+			case "nip17", "nip17-file":
 				// A self-addressed event may use the sender's own private
 				// inbox relay. Other recipients' lists can only use public IPs.
 				address += "/" + sender.Public().Hex()
@@ -86,15 +102,33 @@ func TestNostrParity(t *testing.T) {
 				}
 				reply <- inbox
 			}
+			var attachmentPath string
+			var attachments []notify.Attachment
+			if mode == "nip17-file" {
+				query.Set("blossom", server.URL)
+				attachmentPath = filepath.Join(testutil.RepoRoot(t), "internal", "parity", "fixtures", "notes.txt")
+				data, err := os.ReadFile(attachmentPath)
+				if err != nil {
+					t.Fatal(err)
+				}
+				attachments = []notify.Attachment{{Name: "notes.txt", Data: data, MIMEType: "text/plain"}}
+			}
 			address += "?" + query.Encode()
 			const title, body = "Backup", "System restored"
-			if err := notify.SendTargetURL(address, body, title, "text", notify.NotifyInfo); err != nil {
+			if err := notify.SendTargetURLWithAttachments(address, body, title, "text", notify.NotifyInfo, attachments); err != nil {
 				t.Fatal(err)
 			}
 			actual := <-events
-			if t.Run("python-reference", func(t *testing.T) {
+			if mode == "nip17-file" {
+				assertNostrFile(t, sender, <-events, <-uploads, attachments[0].Data)
+			}
+			t.Run("python-reference", func(t *testing.T) {
 				script := filepath.Join(testutil.RepoRoot(t), "internal", "testutil", "scripts", "capture_nostr.py")
-				output, stderr, err := testutil.RunPythonScript(t, script, "--url", address, "--title", title, "--body", body)
+				args := []string{"--url", address, "--title", title, "--body", body}
+				if attachmentPath != "" {
+					args = append(args, "--attach", attachmentPath)
+				}
+				output, stderr, err := testutil.RunPythonScript(t, script, args...)
 				if err != nil {
 					t.Fatalf("Python Nostr delivery failed: %v (%s)", err, stderr)
 				}
@@ -106,9 +140,10 @@ func TestNostrParity(t *testing.T) {
 				}
 				expected := <-events
 				compareNostrEvents(t, actual, expected, sender, recipient)
-			}) == false {
-				return
-			}
+				if mode == "nip17-file" {
+					assertNostrFile(t, sender, <-events, <-uploads, attachments[0].Data)
+				}
+			})
 			if !actual.CheckID() || !actual.VerifySignature() {
 				t.Fatal("Go Nostr event was not correctly signed")
 			}
@@ -173,4 +208,87 @@ func unwrapNostrEvent(t *testing.T, event nostr.Event, key nostr.SecretKey) nost
 		t.Fatal(err)
 	}
 	return rumor
+}
+
+func acceptNostrUpload(w http.ResponseWriter, r *http.Request, sender nostr.PubKey, uploads chan<- []byte) {
+	if r.Method != http.MethodPut {
+		http.Error(w, "method", http.StatusMethodNotAllowed)
+		return
+	}
+	encoded, ok := strings.CutPrefix(r.Header.Get("Authorization"), "Nostr ")
+	auth, err := base64.RawURLEncoding.DecodeString(encoded)
+	var event nostr.Event
+	if !ok || err != nil || json.Unmarshal(auth, &event) != nil || event.Kind != 24242 ||
+		event.PubKey != sender || !event.CheckID() || !event.VerifySignature() {
+		http.Error(w, "authorization", http.StatusUnauthorized)
+		return
+	}
+	data, err := io.ReadAll(io.LimitReader(r.Body, 1<<16))
+	if err != nil {
+		http.Error(w, "body", http.StatusBadRequest)
+		return
+	}
+	digest := fmt.Sprintf("%x", sha256.Sum256(data))
+	tags := nostrTagValues(event)
+	if digest != tags["x"] || digest != r.Header.Get("X-SHA-256") || tags["t"] != "upload" {
+		http.Error(w, "digest", http.StatusBadRequest)
+		return
+	}
+	uploads <- data
+	w.Header().Set("Content-Type", "application/json")
+	_ = json.NewEncoder(w).Encode(map[string]any{"url": "https://" + r.Host + "/" + digest, "size": len(data), "sha256": digest})
+}
+
+func nostrTagValues(event nostr.Event) map[string]string {
+	tags := make(map[string]string)
+	for _, tag := range event.Tags {
+		if len(tag) > 1 {
+			tags[tag[0]] = tag[1]
+		}
+	}
+	return tags
+}
+
+func assertNostrFile(t *testing.T, sender nostr.SecretKey, event nostr.Event, ciphertext, expected []byte) {
+	t.Helper()
+	if event.Kind != 1059 || event.PubKey == sender.Public() || !event.VerifySignature() {
+		t.Fatal("attachment was not sent inside a signed ephemeral gift wrap")
+	}
+	rumor := unwrapNostrEvent(t, event, sender)
+	tags := nostrTagValues(rumor)
+	if rumor.Kind != 15 || tags["encryption-algorithm"] != "aes-gcm" ||
+		tags["x"] != fmt.Sprintf("%x", sha256.Sum256(ciphertext)) ||
+		tags["ox"] != fmt.Sprintf("%x", sha256.Sum256(expected)) ||
+		!strings.HasSuffix(rumor.Content, "/"+tags["x"]) {
+		t.Fatal("Nostr encrypted file did not reference the correct Blossom upload")
+	}
+	if bytes.Contains(ciphertext, expected) {
+		t.Fatal("plaintext was uploaded to the Blossom server")
+	}
+	key, err := hex.DecodeString(tags["decryption-key"])
+	if err != nil {
+		t.Fatal(err)
+	}
+	nonce, err := hex.DecodeString(tags["decryption-nonce"])
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(key) != 32 || len(nonce) != 16 {
+		t.Fatal("unexpected NIP-17 file key or nonce size")
+	}
+	block, err := aes.NewCipher(key)
+	if err != nil {
+		t.Fatal(err)
+	}
+	gcm, err := cipher.NewGCMWithNonceSize(block, len(nonce))
+	if err != nil {
+		t.Fatal(err)
+	}
+	plaintext, err := gcm.Open(nil, nonce, ciphertext, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.Equal(expected, plaintext) {
+		t.Fatal("decrypted NIP-17 file differs from the attachment")
+	}
 }

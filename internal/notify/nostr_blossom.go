@@ -124,7 +124,7 @@ func (target *nostrTarget) uploadBlob(data []byte, mediaType, digest string) (st
 	request.Header.Set("Authorization", "Nostr "+base64.RawURLEncoding.EncodeToString([]byte(auth.String())))
 	response, err := target.networkClient(publicOnly, target.redirect).Do(request)
 	if err != nil {
-		return "", fmt.Errorf("Nostr Blossom upload failed")
+		return "", fmt.Errorf("failed to upload Nostr Blossom attachment")
 	}
 	defer response.Body.Close()
 	if err = requirePushStatus(response, http.StatusOK, http.StatusCreated); err != nil {
@@ -141,7 +141,7 @@ func (target *nostrTarget) uploadBlob(data []byte, mediaType, digest string) (st
 	link, err := nostrEndpoint(result.URL, "http", "https")
 	if err != nil || (strings.HasPrefix(server, "https://") && link.Scheme != "https") ||
 		!strings.EqualFold(result.Digest, digest) || (result.Size != nil && *result.Size != len(data)) {
-		return "", fmt.Errorf("Nostr Blossom server returned inconsistent file details")
+		return "", fmt.Errorf("inconsistent attachment details from Nostr Blossom server")
 	}
 	return link.String(), nil
 }
@@ -149,7 +149,7 @@ func (target *nostrTarget) uploadBlob(data []byte, mediaType, digest string) (st
 func decodeNostrBody(response *http.Response, result any) error {
 	data, err := io.ReadAll(io.LimitReader(response.Body, nostrResponseLimit+1))
 	if err != nil || len(data) > nostrResponseLimit {
-		return fmt.Errorf("Nostr response exceeds its read limit or could not be read")
+		return fmt.Errorf("could not read Nostr response within its size limit")
 	}
 	if err = json.Unmarshal(data, result); err != nil {
 		return fmt.Errorf("invalid Nostr JSON response")

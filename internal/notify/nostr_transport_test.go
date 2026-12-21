@@ -28,7 +28,7 @@ func TestNostrDiscoveredEndpointsRequirePublicAddresses(t *testing.T) {
 	if conn != nil {
 		_ = conn.Close()
 	}
-	if err == nil || err.Error() != "Nostr endpoint resolved to a non-public address" {
+	if err == nil || err.Error() != "discovered Nostr endpoint resolved to a non-public address" {
 		t.Fatalf("public-only dial did not reject loopback before connecting: %v", err)
 	}
 }

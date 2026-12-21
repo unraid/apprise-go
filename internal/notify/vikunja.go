@@ -121,7 +121,7 @@ func NewVikunjaTarget(parsed *ParsedURL) (Sender, error) {
 	for _, raw := range parseDelimitedList(parsed.Query["remind"]) {
 		delay := vikunjaDuration(raw)
 		if delay < time.Minute {
-			return nil, fmt.Errorf("minimum Vikunja reminder interval is one minute")
+			return nil, fmt.Errorf("reminder offset is less than one minute")
 		}
 		target.reminders = append(target.reminders, delay)
 	}
@@ -215,7 +215,7 @@ func (target *vikunjaTarget) updateTask(key, id, body, title string) error {
 			return err
 		}
 		if task == nil {
-			return fmt.Errorf("missing task in Vikunja response")
+			return fmt.Errorf("task missing from Vikunja response")
 		}
 		if target.update == "replace" {
 			if title != "" {
@@ -345,7 +345,7 @@ func (target *vikunjaTarget) createTask(project, body, title string, notifyType 
 		return "", err
 	}
 	if !vikunjaIDPattern.MatchString(task.ID.String()) {
-		return "", fmt.Errorf("missing new task ID in Vikunja response")
+		return "", fmt.Errorf("new task ID missing from Vikunja response")
 	}
 	return task.ID.String(), nil
 }
@@ -359,7 +359,7 @@ func (target *vikunjaTarget) projectID(name string) (string, error) {
 		return "", err
 	}
 	if id == "" {
-		return "", fmt.Errorf("no matching Vikunja project")
+		return "", fmt.Errorf("project was not found in Vikunja")
 	}
 	return id.String(), nil
 }
@@ -441,7 +441,7 @@ func (target *vikunjaTarget) labelIDs() ([]json.Number, error) {
 			}
 			id = label.ID
 			if !vikunjaIDPattern.MatchString(id.String()) {
-				return nil, fmt.Errorf("missing new label ID in Vikunja response")
+				return nil, fmt.Errorf("new label ID missing from Vikunja response")
 			}
 			_ = target.store.Set(target.cacheKey("label", name), id, vikunjaCacheLifetime)
 		}
@@ -477,7 +477,7 @@ func (target *vikunjaTarget) assigneeIDs(project string) ([]json.Number, error) 
 			ids = append(ids, id)
 		} else if err == nil {
 			_ = target.store.Clear(key)
-			return nil, fmt.Errorf("no matching Vikunja assignee")
+			return nil, fmt.Errorf("assignee was not found in Vikunja")
 		}
 	}
 	return ids, nil

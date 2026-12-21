@@ -63,7 +63,7 @@ func nostrPublicDial(ctx context.Context, network, address string, timeout time.
 	}
 	for _, ip := range addresses {
 		if !nostrPublicAddress(ip) {
-			return nil, fmt.Errorf("Nostr endpoint resolved to a non-public address")
+			return nil, fmt.Errorf("discovered Nostr endpoint resolved to a non-public address")
 		}
 	}
 	dialer := net.Dialer{Timeout: timeout}
@@ -117,7 +117,7 @@ func (target *nostrTarget) networkClient(publicOnly, redirects bool) *http.Clien
 
 func nostrEndpoint(value string, schemes ...string) (*url.URL, error) {
 	if len(value) > nostrURLLimit {
-		return nil, fmt.Errorf("Nostr endpoint is too long")
+		return nil, fmt.Errorf("overlong Nostr endpoint")
 	}
 	for _, char := range value {
 		if char <= ' ' || char == 127 {
@@ -158,11 +158,13 @@ func (target *nostrTarget) connectRelay(ctx context.Context, relay string, publi
 	httpHeaders.Set("User-Agent", "Apprise")
 	// Relays are either explicitly configured or public-only addresses
 	// obtained from a verified recipient inbox event.
+	// websocket.Dial owns the response body, including a failed handshake.
+	//nolint:bodyclose // closing the handshake body can close the upgraded WebSocket
 	conn, _, err := websocket.Dial(ctx, relay, &websocket.DialOptions{
 		HTTPClient: target.networkClient(publicOnly, false), HTTPHeader: httpHeaders,
 	})
 	if err != nil {
-		return nil, fmt.Errorf("Nostr relay connection failed")
+		return nil, fmt.Errorf("failed to connect to Nostr relay")
 	}
 	conn.SetReadLimit(nostrResponseLimit)
 	return &nostrConnection{ws: conn, url: relay, target: target}, nil
@@ -271,12 +273,12 @@ func (connection *nostrConnection) query(ctx context.Context, id string, kind no
 				if attempt == 0 && len(message) > 2 && strings.HasPrefix(nostrJSONString(message[2]), "auth-required") && connection.authenticate(ctx) {
 					break
 				}
-				return nil, fmt.Errorf("Nostr relay closed the subscription")
+				return nil, fmt.Errorf("subscription closed by Nostr relay")
 			default:
 				continue
 			}
 			break
 		}
 	}
-	return nil, fmt.Errorf("Nostr relay authentication failed")
+	return nil, fmt.Errorf("failed to authenticate to Nostr relay")
 }
