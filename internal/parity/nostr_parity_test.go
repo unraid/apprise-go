@@ -68,7 +68,11 @@ func TestNostrParity(t *testing.T) {
 						}
 						accepted := event.CheckID() && event.VerifySignature()
 						if accepted {
-							events <- event
+							select {
+							case events <- event:
+							case <-ctx.Done():
+								return
+							}
 						}
 						if wsjson.Write(ctx, conn, []any{"OK", event.ID.Hex(), accepted, ""}) != nil {
 							return
@@ -76,10 +80,16 @@ func TestNostrParity(t *testing.T) {
 					case "REQ":
 						var subscription string
 						_ = json.Unmarshal(message[1], &subscription)
-						event := <-reply
-						reply <- event
-						if wsjson.Write(ctx, conn, []any{"EVENT", subscription, event}) != nil {
-							return
+						select {
+						case event := <-reply:
+							reply <- event
+							if wsjson.Write(ctx, conn, []any{"EVENT", subscription, event}) != nil {
+								return
+							}
+						default:
+							if wsjson.Write(ctx, conn, []any{"EOSE", subscription}) != nil {
+								return
+							}
 						}
 					}
 				}
