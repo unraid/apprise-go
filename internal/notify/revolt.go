@@ -1,44 +1,97 @@
 package notify
 
 import (
+	"cmp"
 	"encoding/json"
 	"fmt"
+	"net"
+	"net/http"
+	"net/url"
+	"regexp"
+	"strconv"
 	"strings"
+	"time"
 )
 
+var stoatChannelPattern = regexp.MustCompile(`(?i)^[a-z0-9_-]+$`)
+
 type RevoltTarget struct {
-	botToken string
-	targets  []string
-	iconURL  string
-	link     string
-	format   string
+	deliveryTracker
+	endpoint      string
+	throttleUntil time.Time
+	botToken      string
+	targets       []string
+	iconURL       string
+	link          string
+	format        string
 }
 
-func NewRevoltTarget(target *ParsedURL) (*RevoltTarget, error) {
-	botToken := strings.TrimSpace(target.Host)
-	if botToken == "" {
-		return nil, fmt.Errorf("missing bot token")
-	}
+func NewRevoltSender(parsed *ParsedURL) (Sender, error) {
+	return NewRevoltTarget(parsed)
+}
 
-	targets := splitPath(target.Path)
-	if toValue, ok := target.Query["to"]; ok && strings.TrimSpace(toValue) != "" {
-		targets = append(targets, parseDelimitedList(toValue)...)
+func NewRevoltTarget(parsed *ParsedURL) (*RevoltTarget, error) {
+	targets := splitPath(parsed.Path)
+	mode := strings.ToLower(strings.TrimSpace(parsed.Query["mode"]))
+	if mode == "" {
+		mode = "cloud"
+		if len(targets) > 1 && isValidHostname(parsed.Host) {
+			mode = "private"
+		}
 	}
-	if len(targets) == 0 {
-		return nil, fmt.Errorf("missing targets")
+	token := parsed.Host
+	endpoint := "https://api.stoat.chat/"
+	switch mode {
+	case "cloud":
+	case "private":
+		token = ""
+		if len(targets) != 0 {
+			token, targets = targets[0], targets[1:]
+		}
+		if !isValidHostname(parsed.Host) && net.ParseIP(parsed.Host) == nil {
+			return nil, fmt.Errorf("invalid Stoat server hostname")
+		}
+		domain := strings.ToLower(parsed.Host)
+		if domain == "stoat.chat" || domain == "revolt.chat" ||
+			strings.HasSuffix(domain, ".stoat.chat") || strings.HasSuffix(domain, ".revolt.chat") {
+			break
+		}
+		protocol := "http"
+		if parsed.Scheme == "stoats" || parsed.Scheme == "revolts" {
+			protocol = "https"
+		}
+		host := parsed.Host
+		if parsed.Port != 0 {
+			host = net.JoinHostPort(host, strconv.Itoa(parsed.Port))
+		} else if strings.Contains(host, ":") {
+			host = "[" + host + "]"
+		}
+		path := strings.Trim(cmp.Or(parsed.Query["path"], "/api/"), "/")
+		if path != "" {
+			path += "/"
+		}
+		apiURL := url.URL{Scheme: protocol, Host: host, Path: "/" + path}
+		endpoint = apiURL.String()
+	default:
+		return nil, fmt.Errorf("invalid Stoat mode")
 	}
-
-	format := normalizeNotifyFormat(targetNotifyFormat(target))
-	if format == "" {
-		format = "markdown"
+	token = strings.TrimSpace(cmp.Or(parsed.Query["bot_token"], token))
+	if token == "" || strings.ContainsAny(token, "\r\n") {
+		return nil, fmt.Errorf("invalid Stoat bot token")
 	}
-
+	targets = append(targets, parseDelimitedList(parsed.Query["to"])...)
+	targets = append(targets, parseDelimitedList(parsed.Query["channel"])...)
+	var channels []string
+	for _, id := range sortedUniqueTargets(targets) {
+		if stoatChannelPattern.MatchString(id) {
+			channels = append(channels, id)
+		}
+	}
 	return &RevoltTarget{
-		botToken: botToken,
-		targets:  targets,
-		iconURL:  strings.TrimSpace(target.Query["icon_url"]),
-		link:     strings.TrimSpace(target.Query["url"]),
-		format:   format,
+		endpoint: endpoint, botToken: token, targets: channels,
+		iconURL: strings.TrimSpace(parsed.Query["icon_url"]),
+		link:    strings.TrimSpace(parsed.Query["url"]),
+		format:  targetNotifyFormat(parsed),
 	}, nil
 }
 
@@ -47,8 +100,47 @@ func (r *RevoltTarget) Send(body, title string, notifyType NotifyType) error {
 	if err != nil {
 		return err
 	}
+	var outcome sendOutcome
+	for _, target := range r.targets {
+		if r.isDelivered(target) {
+			continue
+		}
+		spec.URL = r.endpoint + "channels/" + target + "/messages"
+		err := r.sendMessage(spec)
+		outcome.record(err)
+		if err == nil {
+			r.markDelivered(target)
+		}
+	}
+	return outcome.err()
+}
 
-	return SendRequest(spec)
+func (r *RevoltTarget) sendMessage(spec RequestSpec) error {
+	var err error
+	for range 2 {
+		if delay := time.Until(r.throttleUntil); delay > 0 {
+			if deadline := currentNotificationDeadline(); !deadline.IsZero() && time.Until(deadline) <= delay {
+				return fmt.Errorf("Stoat rate limit exceeds notification deadline")
+			}
+			time.Sleep(delay)
+		}
+		retry := false
+		err = sendPushRequest(spec, func(response *http.Response) error {
+			remaining := response.Header.Get("X-RateLimit-Remaining")
+			reset, parseErr := strconv.ParseInt(response.Header.Get("X-RateLimit-Reset-After"), 10, 32)
+			if remaining == "0" && parseErr == nil && reset > 0 {
+				r.throttleUntil = time.Now().Add(time.Duration(reset)*time.Millisecond + 2*time.Second)
+			} else {
+				r.throttleUntil = time.Time{}
+			}
+			retry = response.StatusCode == http.StatusTooManyRequests
+			return requirePushStatus(response, http.StatusOK, http.StatusNoContent)
+		})
+		if !retry {
+			return err
+		}
+	}
+	return err
 }
 
 func (r *RevoltTarget) BuildRequest(body, title string, notifyType NotifyType) (RequestSpec, error) {
@@ -76,9 +168,7 @@ func (r *RevoltTarget) BuildRequest(body, title string, notifyType NotifyType) (
 			"replies":     nil,
 		}
 		if strings.TrimSpace(title) != "" {
-			if len(title) > 100 {
-				title = title[:100]
-			}
+			title = runePrefix(title, 100)
 			embed["title"] = title
 		}
 		if iconURL != "" {
@@ -97,11 +187,11 @@ func (r *RevoltTarget) BuildRequest(body, title string, notifyType NotifyType) (
 		return RequestSpec{}, err
 	}
 
-	url := fmt.Sprintf("https://api.revolt.chat/channels/%s/messages", r.targets[0])
+	endpoint := r.endpoint + "channels/" + r.targets[0] + "/messages"
 
 	return RequestSpec{
 		Method: "POST",
-		URL:    url,
+		URL:    endpoint,
 		Headers: map[string]string{
 			"User-Agent":   "Apprise",
 			"Accept":       "application/json; charset=utf-8",
@@ -110,191 +200,4 @@ func (r *RevoltTarget) BuildRequest(body, title string, notifyType NotifyType) (
 		},
 		Body: string(data),
 	}, nil
-}
-
-func init() {
-	RegisterSchemaEntryOrdered(3, SchemaEntry{
-		"attachment_support": false,
-		"category":           "native",
-		"details": map[string]any{
-			"args": map[string]any{
-				"bot_token": map[string]any{
-					"alias_of": "bot_token",
-				},
-				"channel": map[string]any{
-					"alias_of": "targets",
-					"delim":    []any{",", " "},
-				},
-				"cto": map[string]any{
-					"default":  4,
-					"map_to":   "cto",
-					"name":     "Socket Connect Timeout",
-					"private":  false,
-					"required": false,
-					"type":     "float",
-				},
-				"emojis": map[string]any{
-					"default":  false,
-					"map_to":   "emojis",
-					"name":     "Interpret Emojis",
-					"private":  false,
-					"required": false,
-					"type":     "bool",
-				},
-				"format": map[string]any{
-					"default":   "text",
-					"map_to":    "format",
-					"name":      "Notify Format",
-					"private":   false,
-					"required":  false,
-					"supported": []any{"text"},
-					"type":      "choice:string",
-					"values":    []any{"html", "markdown", "text"},
-				},
-				"icon_url": map[string]any{
-					"map_to":   "icon_url",
-					"name":     "Icon URL",
-					"private":  false,
-					"required": false,
-					"type":     "string",
-				},
-				"optional": map[string]any{
-					"default":  false,
-					"map_to":   "optional",
-					"name":     "Optional Service",
-					"private":  false,
-					"required": false,
-					"type":     "bool",
-				},
-				"overflow": map[string]any{
-					"default":  "upstream",
-					"map_to":   "overflow",
-					"name":     "Overflow Mode",
-					"private":  false,
-					"required": false,
-					"type":     "choice:string",
-					"values":   []any{"split", "truncate", "upstream"},
-				},
-				"redirect": map[string]any{
-					"default":  true,
-					"map_to":   "redirect",
-					"name":     "Follow Redirects",
-					"private":  false,
-					"required": false,
-					"type":     "bool",
-				},
-				"retry": map[string]any{
-					"default":  0,
-					"map_to":   "retry",
-					"max":      10,
-					"min":      0,
-					"name":     "Service Retry",
-					"private":  false,
-					"required": false,
-					"type":     "int",
-				},
-				"rto": map[string]any{
-					"default":  4,
-					"map_to":   "rto",
-					"name":     "Socket Read Timeout",
-					"private":  false,
-					"required": false,
-					"type":     "float",
-				},
-				"store": map[string]any{
-					"default":  true,
-					"map_to":   "store",
-					"name":     "Persistent Storage",
-					"private":  false,
-					"required": false,
-					"type":     "bool",
-				},
-				"to": map[string]any{
-					"alias_of": "targets",
-					"delim":    []any{",", " "},
-				},
-				"tz": map[string]any{
-					"default":  nil,
-					"map_to":   "tz",
-					"name":     "Timezone",
-					"private":  false,
-					"required": false,
-					"type":     "string",
-				},
-				"url": map[string]any{
-					"map_to":   "link",
-					"name":     "Embed URL",
-					"private":  false,
-					"required": false,
-					"type":     "string",
-				},
-				"verify": map[string]any{
-					"default":  true,
-					"map_to":   "verify",
-					"name":     "Verify SSL",
-					"private":  false,
-					"required": false,
-					"type":     "bool",
-				},
-				"wait": map[string]any{
-					"default":  0,
-					"map_to":   "wait",
-					"max":      20,
-					"min":      0,
-					"name":     "Inter-Retry Wait",
-					"private":  false,
-					"required": false,
-					"type":     "float",
-				},
-			},
-			"kwargs":    map[string]any{},
-			"templates": []any{"{schema}://{bot_token}/{targets}"},
-			"tokens": map[string]any{
-				"bot_token": map[string]any{
-					"map_to":   "bot_token",
-					"name":     "Bot Token",
-					"private":  true,
-					"required": true,
-					"type":     "string",
-				},
-				"schema": map[string]any{
-					"default":  "revolt",
-					"map_to":   "schema",
-					"name":     "Schema",
-					"private":  false,
-					"required": true,
-					"type":     "choice:string",
-					"values":   []any{"revolt"},
-				},
-				"target_channel": map[string]any{
-					"map_to":   "targets",
-					"name":     "Channel ID",
-					"private":  true,
-					"regex":    []any{"^[a-z0-9_-]+$", "i"},
-					"required": true,
-					"type":     "string",
-				},
-				"targets": map[string]any{
-					"delim":    []any{"/"},
-					"group":    []any{"target_channel"},
-					"map_to":   "targets",
-					"name":     "Targets",
-					"private":  false,
-					"required": true,
-					"type":     "list:string",
-				},
-			},
-		},
-		"enabled":   true,
-		"protocols": nil,
-		"requirements": map[string]any{
-			"details":              "",
-			"packages_recommended": []any{},
-			"packages_required":    []any{},
-		},
-		"secure_protocols": []string{"revolt"},
-		"service_name":     "Revolt",
-		"service_url":      "https://revolt.chat/",
-		"setup_url":        "https://appriseit.com/services/revolt/",
-	})
 }

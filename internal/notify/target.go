@@ -360,6 +360,9 @@ func TargetSchemaName(schema string) string {
 }
 
 var targetBuilders = map[string]buildTargetFunc{
+	"stoats":        NewRevoltSender,
+	"stoat":         NewRevoltSender,
+	"revolts":       NewRevoltSender,
 	"whapi":         NewWhapiTarget,
 	"wahas":         NewWAHATarget,
 	"waha":          NewWAHATarget,

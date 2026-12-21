@@ -1,4 +1,9 @@
 {
   "name": "revolt",
-  "schemas": ["revolt"]
+  "schemas": [
+    "revolt",
+    "revolts",
+    "stoat",
+    "stoats"
+  ]
 }

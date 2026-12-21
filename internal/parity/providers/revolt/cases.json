@@ -5,5 +5,22 @@
     "body": "hello from python",
     "title": "apprise parity",
     "type": "info"
+  },
+  {
+    "name": "cloud-markdown",
+    "url": "stoat://demo-token/channel123?mode=cloud&to=channel456&url=https%3A%2F%2Fexample.org",
+    "body": "Review alerts",
+    "title": "Backup"
+  },
+  {
+    "name": "private-default-api",
+    "url": "stoats://example.org:8443/demo-token/channel123",
+    "body": "Review alerts",
+    "title": "Backup"
+  },
+  {
+    "name": "private-root-api",
+    "url": "revolts://example.org/demo-token/channel123?path=%2F",
+    "body": "Review alerts"
   }
 ]
