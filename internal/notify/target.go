@@ -360,6 +360,7 @@ func TargetSchemaName(schema string) string {
 }
 
 var targetBuilders = map[string]buildTargetFunc{
+	"nostr":         NewNostrTarget,
 	"vikunjas":      NewVikunjaTarget,
 	"vikunja":       NewVikunjaTarget,
 	"vk":            NewVKTarget,
