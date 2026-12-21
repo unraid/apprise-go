@@ -29,6 +29,11 @@
   "rejects_empty": true,
   "rejects_invalid": false
  },
+ "awswhatsapp": {
+  "rejects_bad_port": false,
+  "rejects_empty": true,
+  "rejects_invalid": false
+ },
  "azure": {
   "rejects_bad_port": false,
   "rejects_empty": true,
@@ -948,6 +953,16 @@
   "rejects_bad_port": false,
   "rejects_empty": true,
   "rejects_invalid": true
+ },
+ "sparetext": {
+  "rejects_bad_port": false,
+  "rejects_empty": true,
+  "rejects_invalid": false
+ },
+ "sparetexts": {
+  "rejects_bad_port": false,
+  "rejects_empty": true,
+  "rejects_invalid": false
  },
  "sparkpost": {
   "rejects_bad_port": false,

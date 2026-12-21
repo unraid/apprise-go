@@ -86,6 +86,33 @@
    ]
   }
  },
+ "callmebot": {
+  "cc": {
+   "aliases": [],
+   "values": [
+    "yes",
+    "no",
+    "missed",
+    "only"
+   ]
+  },
+  "mode": {
+   "aliases": [
+    "facebook/send.php",
+    "signal/send.php",
+    "start.php",
+    "text.php",
+    "whatsapp.php"
+   ],
+   "values": [
+    "whatsapp",
+    "signal",
+    "messenger",
+    "telegram",
+    "call"
+   ]
+  }
+ },
  "cliq": {
   "region": {
    "aliases": [],
@@ -99,6 +126,15 @@
     "sa",
     "uk",
     "ca"
+   ]
+  }
+ },
+ "cups": {
+  "mode": {
+   "aliases": [],
+   "values": [
+    "local",
+    "remote"
    ]
   }
  },
@@ -1306,6 +1342,24 @@
    "values": [
     "sms",
     "topic"
+   ]
+  }
+ },
+ "sparetext": {
+  "mode": {
+   "aliases": [],
+   "values": [
+    "cloud",
+    "private"
+   ]
+  }
+ },
+ "sparetexts": {
+  "mode": {
+   "aliases": [],
+   "values": [
+    "cloud",
+    "private"
    ]
   }
  },

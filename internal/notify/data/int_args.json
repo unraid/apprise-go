@@ -11,6 +11,20 @@
    "rejects_nonnumeric": true
   }
  },
+ "callmebot": {
+  "repeat": {
+   "max": 3,
+   "min": 1,
+   "rejects_above": true,
+   "rejects_below": true,
+   "rejects_nonnumeric": true
+  },
+  "timeout": {
+   "min": 1,
+   "rejects_below": true,
+   "rejects_nonnumeric": true
+  }
+ },
  "discord": {
   "flags": {
    "min": 0,

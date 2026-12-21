@@ -34,6 +34,18 @@
    "pattern": "^[A-Z0-9_-]+$"
   }
  },
+ "awswhatsapp": {
+  "bucket": {
+   "ignorecase": true,
+   "kind": "regex",
+   "pattern": "^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$"
+  },
+  "region": {
+   "ignorecase": true,
+   "kind": "regex",
+   "pattern": "^[a-z]{2}-[a-z-]+?-[0-9]+$"
+  }
+ },
  "azure": {
   "oauth_id": {
    "ignorecase": true,
@@ -484,6 +496,30 @@
    "ignorecase": true,
    "kind": "regex",
    "pattern": "^[a-z]{2}-[a-z-]+?-[0-9]+$"
+  }
+ },
+ "sparetext": {
+  "device": {
+   "ignorecase": true,
+   "kind": "regex",
+   "pattern": "^[a-z0-9_-]+$"
+  },
+  "key": {
+   "ignorecase": true,
+   "kind": "regex",
+   "pattern": "^[a-z0-9_-]+$"
+  }
+ },
+ "sparetexts": {
+  "device": {
+   "ignorecase": true,
+   "kind": "regex",
+   "pattern": "^[a-z0-9_-]+$"
+  },
+  "key": {
+   "ignorecase": true,
+   "kind": "regex",
+   "pattern": "^[a-z0-9_-]+$"
   }
  },
  "splunk": {
