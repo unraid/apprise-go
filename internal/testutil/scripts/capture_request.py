@@ -710,7 +710,9 @@ def capture_request(url, body, title, notify_type, body_format=None, attach=None
         response = requests.Response()
         response.status_code = 200
         hostname = parsed.hostname or ""
-        if hostname == "callmemcp.com" and parsed.path == "/text":
+        if (provided_headers or {}).get("Content-Type") == "application/ipp":
+            response._content = bytes((1, 1, 0, 0, 0, 0, 0, 1, 3))
+        elif hostname == "callmemcp.com" and parsed.path == "/text":
             response._content = b'{"delivered":true}'
         elif hostname == "api.notifly.io" and parsed.path == "/v1/events/trigger":
             response.status_code = 201

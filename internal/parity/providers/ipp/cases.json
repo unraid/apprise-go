@@ -1,0 +1,16 @@
+[
+  {
+    "name": "print-job",
+    "url": "ipp://printer.example/ipp/queue",
+    "title": "Fixture (\u00e9)",
+    "body": "First line\n\nSecond line"
+  },
+  {
+    "name": "print-attachment",
+    "url": "ipps://fixture@printer.example:2631/print",
+    "body": "Fixture",
+    "attachments": [
+      "%7Brepo%7D/internal/parity/fixtures/report.pdf"
+    ]
+  }
+]

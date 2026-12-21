@@ -952,6 +952,10 @@ var targetBuilders = map[string]buildTargetFunc{
 	"instagram":   func(parsed *ParsedURL) (Sender, error) { return NewInstagramTarget(parsed) },
 	"opsimate":    func(parsed *ParsedURL) (Sender, error) { return NewOpsiMateTarget(parsed) },
 	"opsimates":   func(parsed *ParsedURL) (Sender, error) { return NewOpsiMateTarget(parsed) },
+	"ipp":         func(parsed *ParsedURL) (Sender, error) { return NewIPPTarget(parsed) },
+	"ipps":        func(parsed *ParsedURL) (Sender, error) { return NewIPPTarget(parsed) },
+	"cups":        func(parsed *ParsedURL) (Sender, error) { return NewIPPTarget(parsed) },
+	"cupss":       func(parsed *ParsedURL) (Sender, error) { return NewIPPTarget(parsed) },
 	"telegram": func(parsed *ParsedURL) (Sender, error) {
 		return NewTelegramTarget(parsed)
 	},

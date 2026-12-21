@@ -56,7 +56,10 @@ func (c *captureTransport) RoundTrip(req *http.Request) (*http.Response, error) 
 
 	responseBody := "ok"
 	contentType := "text/plain"
-	if req.URL.Host == "callmemcp.com" && req.URL.Path == "/text" {
+	if req.Header.Get("Content-Type") == "application/ipp" {
+		responseBody = string([]byte{1, 1, 0, 0, 0, 0, 0, 1, 3})
+		contentType = "application/ipp"
+	} else if req.URL.Host == "callmemcp.com" && req.URL.Path == "/text" {
 		responseBody = `{"delivered":true}`
 		contentType = "application/json"
 	} else if req.URL.Host == "api.simplepu.sh" && req.URL.Path == "/v1/user" {
