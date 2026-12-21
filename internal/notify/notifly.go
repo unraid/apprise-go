@@ -3,6 +3,7 @@ package notify
 import (
 	"encoding/json"
 	"fmt"
+	"io"
 	"net/http"
 	"strings"
 	"unicode"
@@ -97,10 +98,14 @@ func (target *NotiflyTarget) sendSubscriber(subscriber string, payload map[strin
 	if response.StatusCode != http.StatusOK && response.StatusCode != http.StatusCreated {
 		return &HTTPStatusError{StatusCode: response.StatusCode}
 	}
+	content, err := io.ReadAll(response.Body)
+	if err != nil {
+		return fmt.Errorf("read Notifly delivery response: %w", err)
+	}
 	var result struct {
 		Data map[string]any `json:"data"`
 	}
-	if json.NewDecoder(response.Body).Decode(&result) == nil && result.Data != nil {
+	if json.Unmarshal(content, &result) == nil && result.Data != nil {
 		if result.Data["acknowledged"] != true || result.Data["status"] != "processed" {
 			return fmt.Errorf("notifly workflow was not processed")
 		}

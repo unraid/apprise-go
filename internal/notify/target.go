@@ -221,7 +221,7 @@ func DispatchSendWithInput(
 			}
 			carried := attachments
 			attachIndex := 0
-			if parsed != nil && isTelegramScheme(parsed.Scheme) && strings.EqualFold(parsed.Query["content"], "before") {
+			if parsed != nil && isTelegramScheme(parsed.Scheme) && telegramContentPlacement(parsed.Query["content"]) == "before" {
 				attachIndex = len(parts) - 1
 			}
 			if index != attachIndex {
