@@ -544,6 +544,10 @@ var overflowLimitsBySchema = map[string]overflowLimits{
 	"opush":         {bodyMax: 3500, titleMax: 250, lineMax: 0, amalgamateTitle: false, buffer: 0, countThreshold: 130, maxCountWidth: 12, format: "text"},
 	"notifyapp":     {bodyMax: 16384, titleMax: 2048, lineMax: 0, amalgamateTitle: false, buffer: 0, countThreshold: 130, maxCountWidth: 12, format: "text"},
 	"anypush":       {bodyMax: 4096, titleMax: 256, lineMax: 0, amalgamateTitle: false, buffer: 0, countThreshold: 130, maxCountWidth: 12, format: "text"},
+	"awswhatsapp":   {bodyMax: 1024, titleMax: 0, lineMax: 0, amalgamateTitle: false, buffer: 0, countThreshold: 130, maxCountWidth: 12, format: "text"},
+	"sparetexts":    {bodyMax: 1600, titleMax: 0, lineMax: 0, amalgamateTitle: false, buffer: 0, countThreshold: 130, maxCountWidth: 12, format: "text"},
+	"sparetext":     {bodyMax: 1600, titleMax: 0, lineMax: 0, amalgamateTitle: false, buffer: 0, countThreshold: 130, maxCountWidth: 12, format: "text"},
+	"callmebot":     {bodyMax: -1, titleMax: 0, lineMax: 0, amalgamateTitle: false, buffer: 0, countThreshold: 130, maxCountWidth: 12, format: "text"},
 	"acs":           {bodyMax: 32768, titleMax: 250, lineMax: 0, amalgamateTitle: false, buffer: 0, countThreshold: 130, maxCountWidth: 12, format: "text"},
 	"teltonikas":    {bodyMax: 459, titleMax: 0, lineMax: 0, amalgamateTitle: false, buffer: 0, countThreshold: 130, maxCountWidth: 12, format: "text"},
 	"teltonika":     {bodyMax: 459, titleMax: 0, lineMax: 0, amalgamateTitle: false, buffer: 0, countThreshold: 130, maxCountWidth: 12, format: "text"},
@@ -871,6 +875,12 @@ func dynamicOverflowLimits(schema string, target *ParsedURL, base overflowLimits
 		}
 		return base, false
 
+	case "callmebot":
+		base.bodyMax = 1000
+		if mode, ok := resolveChoiceValue(query("mode"), choiceArgRule{Values: callMeBotModes}); ok && mode == "call" {
+			base.bodyMax = 256
+		}
+		return base, true
 	case "github":
 		plugin, err := NewGitHubTarget(target)
 		if err != nil {

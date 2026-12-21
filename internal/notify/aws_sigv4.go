@@ -5,6 +5,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"fmt"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -22,20 +23,30 @@ type awsSigV4 struct {
 }
 
 func (a awsSigV4) headers(payload string, now time.Time) map[string]string {
+	return a.signRequest("POST", "/", sha256Hex(payload), now, map[string]string{
+		"User-Agent":     "Apprise",
+		"Content-Type":   awsContentType,
+		"Content-Length": strconv.Itoa(len(payload)),
+	})
+}
+
+// signRequest adds SigV4 headers to a request with an already known payload hash.
+func (a awsSigV4) signRequest(method, path, payloadHash string, now time.Time, headers map[string]string) map[string]string {
 	amzDate := now.UTC().Format("20060102T150405Z")
 	date := now.UTC().Format("20060102")
 	scope := fmt.Sprintf("%s/%s/%s/aws4_request", date, a.region, a.service)
-
-	signedHeaders := []headerPair{
-		{key: "content-type", value: awsContentType},
-		{key: "host", value: a.host},
-		{key: "x-amz-date", value: amzDate},
-	}
-	// x-amz-security-token sorts after x-amz-date, so appending keeps the
-	// canonical header list ordered.
+	headers["X-Amz-Date"] = amzDate
 	if a.sessionToken != "" {
-		signedHeaders = append(signedHeaders, headerPair{key: "x-amz-security-token", value: a.sessionToken})
+		headers["X-Amz-Security-Token"] = a.sessionToken
 	}
+	signedHeaders := []headerPair{{key: "host", value: a.host}}
+	for header, value := range headers {
+		key := strings.ToLower(header)
+		if key == "content-type" || strings.HasPrefix(key, "x-amz-") {
+			signedHeaders = append(signedHeaders, headerPair{key: key, value: value})
+		}
+	}
+	slices.SortFunc(signedHeaders, func(a, b headerPair) int { return strings.Compare(a.key, b.key) })
 
 	var canonicalHeaders strings.Builder
 	for _, header := range signedHeaders {
@@ -46,12 +57,12 @@ func (a awsSigV4) headers(payload string, now time.Time) map[string]string {
 	}
 
 	canonicalRequest := strings.Join([]string{
-		"POST",
-		"/",
+		method,
+		path,
 		"",
 		canonicalHeaders.String(),
 		joinHeaderKeys(signedHeaders),
-		sha256Hex(payload),
+		payloadHash,
 	}, "\n")
 
 	toSign := strings.Join([]string{
@@ -62,24 +73,13 @@ func (a awsSigV4) headers(payload string, now time.Time) map[string]string {
 	}, "\n")
 
 	signature := awsSignature(a.secretKey, date, a.region, a.service, toSign)
-	authorization := fmt.Sprintf(
+	headers["Authorization"] = fmt.Sprintf(
 		"AWS4-HMAC-SHA256 Credential=%s/%s, SignedHeaders=%s, Signature=%s",
 		a.accessKey,
 		scope,
 		joinHeaderKeys(signedHeaders),
 		signature,
 	)
-
-	headers := map[string]string{
-		"User-Agent":     "Apprise",
-		"Content-Type":   awsContentType,
-		"Content-Length": strconv.Itoa(len(payload)),
-		"X-Amz-Date":     amzDate,
-		"Authorization":  authorization,
-	}
-	if a.sessionToken != "" {
-		headers["X-Amz-Security-Token"] = a.sessionToken
-	}
 
 	return headers
 }

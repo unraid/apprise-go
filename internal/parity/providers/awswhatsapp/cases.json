@@ -1,0 +1,4 @@
+[
+  {"name":"session-token-text","url":"awswhatsapp://fixture-session@fixture-access/fixture-secret/us-east-1/phone-number-id-demosender/+15551231234","body":"Build finished 🐼"},
+  {"name":"template-and-staged-attachment","url":"awswhatsapp://fixture-access/fixture-secret/us-east-1/phone-number-id-demosender/+15551231234?bucket=fixture-stage&template=demo&:1=Deployment&:body=2&:type=3","body":"Build finished","type":"success","attachments":["%7Brepo%7D/internal/parity/fixtures/pixel.png"]}
+]

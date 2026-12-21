@@ -470,6 +470,11 @@ def apply_fixed_time():
         acs.formatdate = lambda **kwargs: fixed.strftime("%a, %d %b %Y %H:%M:%S GMT")
         import apprise.plugins.vikunja as vikunja
         vikunja.datetime = FixedDatetime
+        import apprise.plugins.awswhatsapp as awswhatsapp
+        from uuid import UUID
+
+        awswhatsapp.datetime = FixedDatetime
+        awswhatsapp.uuid4 = lambda: UUID("00000000-0000-4000-8000-000000000000")
     except Exception:
         pass
 
@@ -515,7 +520,7 @@ def apply_fixed_time():
         home_assistant.uuid4 = fixed_uuid
         pagertree.uuid4 = fixed_uuid
         import importlib
-        for module_name in ("ilert", "incidentio", "squadcast", "wpush", "mobilemessage", "trigv"):
+        for module_name in ("ilert", "incidentio", "squadcast", "wpush", "mobilemessage", "trigv", "sparetext"):
             importlib.import_module("apprise.plugins." + module_name).uuid4 = fixed_uuid
         matrix_base.uuid = types.SimpleNamespace(uuid4=fixed_uuid)
         import apprise.attachment.memory as attachment_memory
@@ -728,7 +733,17 @@ def capture_request(url, body, title, notify_type, body_format=None, attach=None
         response = requests.Response()
         response.status_code = 200
         hostname = parsed.hostname or ""
-        if hostname == "teltonika.example" and parsed.path == "/api/login":
+        if hostname.startswith("social-messaging.") and parsed.path == "/v1/whatsapp/media":
+            response._content = b'{"mediaId":"fixture-media-id"}'
+        elif hostname == "api.callmebot.com" and parsed.path == "/whatsapp.php":
+            response._content = b"Message queued"
+        elif hostname in ("sparetext.dev", "sparetext.example") and parsed.path == "/api/v1/media":
+            response.status_code = 201
+            response._content = b'{"media":{"id":"fixture-media"}}'
+        elif hostname in ("sparetext.dev", "sparetext.example") and parsed.path == "/api/v1/messages":
+            response.status_code = 202
+            response._content = b'{"batchId":"fixture-batch"}'
+        elif hostname == "teltonika.example" and parsed.path == "/api/login":
             response._content = b'{"success":true,"data":{"token":"fixture-session","expires":300}}'
         elif hostname == "teltonika.example" and parsed.path == "/api/modems/status":
             response._content = b'{"success":true,"data":[{"id":"1-1"},{"id":"2-1","primary":true}]}'

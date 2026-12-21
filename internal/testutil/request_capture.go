@@ -56,8 +56,24 @@ func (c *captureTransport) RoundTrip(req *http.Request) (*http.Response, error) 
 	}
 
 	responseBody := "ok"
+	statusCode := http.StatusOK
 	contentType := "text/plain"
-	if (req.URL.Hostname() == "app.vikunja.cloud" || req.URL.Hostname() == "vikunja.example.org") && strings.HasPrefix(req.URL.Path, "/api/v1/") {
+	if strings.HasPrefix(req.URL.Host, "social-messaging.") && req.URL.Path == "/v1/whatsapp/media" {
+		responseBody = `{"mediaId":"fixture-media-id"}`
+		contentType = "application/json"
+	} else if req.URL.Host == "api.callmebot.com" && req.URL.Path == "/whatsapp.php" {
+		responseBody = "Message queued"
+	} else if req.URL.Hostname() == "sparetext.dev" || req.URL.Hostname() == "sparetext.example" {
+		switch req.URL.Path {
+		case "/api/v1/media":
+			responseBody = `{"media":{"id":"fixture-media"}}`
+			statusCode = http.StatusCreated
+		case "/api/v1/messages":
+			responseBody = `{"batchId":"fixture-batch"}`
+			statusCode = http.StatusAccepted
+		}
+		contentType = "application/json"
+	} else if (req.URL.Hostname() == "app.vikunja.cloud" || req.URL.Hostname() == "vikunja.example.org") && strings.HasPrefix(req.URL.Path, "/api/v1/") {
 		switch {
 		case req.URL.Path == "/api/v1/projects":
 			responseBody = `[{"id":21,"title":"Production [Alerts]","identifier":"alerts"}]`
@@ -442,7 +458,7 @@ func (c *captureTransport) RoundTrip(req *http.Request) (*http.Response, error) 
 		contentType = "application/xml"
 	}
 
-	status := http.StatusOK
+	status := statusCode
 	if req.URL.Hostname() == "www.hampager.de" && req.URL.Path == "/calls" {
 		status = http.StatusCreated
 	}
