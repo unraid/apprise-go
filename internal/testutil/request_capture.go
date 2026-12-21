@@ -57,7 +57,10 @@ func (c *captureTransport) RoundTrip(req *http.Request) (*http.Response, error) 
 
 	responseBody := "ok"
 	contentType := "text/plain"
-	if req.URL.Host == "api.vk.ru" {
+	if req.URL.Host == "api.textbee.dev" && req.URL.Path == "/api/v1/gateway/send-sms" {
+		responseBody = `{"data":{"success":true}}`
+		contentType = "application/json"
+	} else if req.URL.Host == "api.vk.ru" {
 		switch req.URL.Path {
 		case "/method/photos.getMessagesUploadServer":
 			responseBody = `{"response":{"upload_url":"https://upload.example.com/vk/photo"}}`

@@ -1,0 +1,13 @@
+[
+  {
+    "name": "region-and-flash-batch",
+    "url": "klr://sample-sid:sample-key@ACME/15551231234?to=15557654321&region=in&type=txnd&template=sample-template&batch=yes&flash=yes",
+    "body": "Build finished",
+    "title": "Status"
+  },
+  {
+    "name": "default-region",
+    "url": "kaleyra://sample-sid:sample-key@ACME/15551231234",
+    "body": "Build finished"
+  }
+]

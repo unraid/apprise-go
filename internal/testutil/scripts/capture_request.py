@@ -102,6 +102,7 @@ KEEP_HEADERS = {
     "authorization",
     "content-range",
     "api-token",
+    "api-key",
 }
 
 BLUESKY_CREATED_AT = "2024-01-01T00:00:00Z"
@@ -460,6 +461,9 @@ def apply_fixed_time():
         ses.datetime = FixedDatetime
         import apprise.plugins.betterstack as betterstack
         betterstack.datetime = FixedDatetime
+        import apprise.plugins.textbee as textbee
+
+        textbee.datetime = FixedDatetime
     except Exception:
         pass
 
@@ -715,7 +719,9 @@ def capture_request(url, body, title, notify_type, body_format=None, attach=None
         response = requests.Response()
         response.status_code = 200
         hostname = parsed.hostname or ""
-        if hostname == "kauth.kakao.com" and parsed.path == "/oauth/token":
+        if hostname == "api.textbee.dev" and parsed.path == "/api/v1/gateway/send-sms":
+            response._content = b'{"data":{"success":true}}'
+        elif hostname == "kauth.kakao.com" and parsed.path == "/oauth/token":
             response._content = b'{"access_token":"fixture-kakao-access","expires_in":3600}'
         elif (provided_headers or {}).get("Content-Type") == "application/ipp":
             response._content = bytes((1, 1, 0, 0, 0, 0, 0, 1, 3))
