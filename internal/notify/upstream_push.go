@@ -19,11 +19,19 @@ func newPushHeaders() map[string]string {
 // postPushJSON sends an endpoint-specific request and consumes the response
 // within the target's shared HTTP policy.
 func postPushJSON(endpoint string, headers map[string]string, payload any, handle func(*http.Response) error) error {
+	return sendPushJSON(http.MethodPost, endpoint, headers, payload, handle)
+}
+
+func sendPushJSON(method, endpoint string, headers map[string]string, payload any, handle func(*http.Response) error) error {
 	data, err := json.Marshal(payload)
 	if err != nil {
 		return err
 	}
-	spec := RequestSpec{Method: http.MethodPost, URL: endpoint, Headers: headers, Body: string(data)}
+	spec := RequestSpec{Method: method, URL: endpoint, Headers: headers, Body: string(data)}
+	return sendPushRequest(spec, handle)
+}
+
+func sendPushRequest(spec RequestSpec, handle func(*http.Response) error) error {
 	request, err := spec.HTTPRequest()
 	if err != nil {
 		return withoutPushURL(err)

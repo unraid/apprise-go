@@ -1,0 +1,67 @@
+[
+  {
+    "name": "task-and-note",
+    "requests": [
+      {
+        "body": "{\"tasks\": [{\"contentType\": \"text/plain\", \"content\": \"Incident resolved\", \"placement\": \"beforeend\"}]}",
+        "headers": {
+          "accept": "application/json",
+          "authorization": "Bearer demo-token",
+          "content-type": "application/json",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://www.taskade.com/api/v1/projects/infra/tasks/"
+      },
+      {
+        "body": "{\"type\": \"text/plain\", \"value\": \"Service restored Please verify\"}",
+        "headers": {
+          "accept": "application/json",
+          "authorization": "Bearer demo-token",
+          "content-type": "application/json",
+          "user-agent": "Apprise"
+        },
+        "method": "PUT",
+        "url": "https://www.taskade.com/api/v1/projects/infra/tasks/task123/note"
+      },
+      {
+        "body": "{\"tasks\": [{\"contentType\": \"text/plain\", \"content\": \"Incident resolved\", \"placement\": \"beforeend\"}]}",
+        "headers": {
+          "accept": "application/json",
+          "authorization": "Bearer demo-token",
+          "content-type": "application/json",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://www.taskade.com/api/v1/projects/operations/tasks/"
+      },
+      {
+        "body": "{\"type\": \"text/plain\", \"value\": \"Service restored Please verify\"}",
+        "headers": {
+          "accept": "application/json",
+          "authorization": "Bearer demo-token",
+          "content-type": "application/json",
+          "user-agent": "Apprise"
+        },
+        "method": "PUT",
+        "url": "https://www.taskade.com/api/v1/projects/operations/tasks/task123/note"
+      }
+    ]
+  },
+  {
+    "name": "markdown-task",
+    "requests": [
+      {
+        "body": "{\"tasks\": [{\"contentType\": \"text/markdown\", \"content\": \"**Service restored**\", \"placement\": \"beforeend\"}]}",
+        "headers": {
+          "accept": "application/json",
+          "authorization": "Bearer demo-token",
+          "content-type": "application/json",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://www.taskade.com/api/v1/projects/operations/tasks/"
+      }
+    ]
+  }
+]

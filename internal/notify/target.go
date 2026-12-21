@@ -360,6 +360,8 @@ func TargetSchemaName(schema string) string {
 }
 
 var targetBuilders = map[string]buildTargetFunc{
+	"taskade":       NewTaskadeTarget,
+	"bale":          NewBaleTarget,
 	"opush":         NewOpushTarget,
 	"notifyapp":     NewNotifyAppTarget,
 	"anypush":       NewAnypushTarget,

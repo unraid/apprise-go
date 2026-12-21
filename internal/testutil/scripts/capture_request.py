@@ -719,6 +719,8 @@ def capture_request(url, body, title, notify_type, body_format=None, attach=None
         elif hostname == "api.notifly.io" and parsed.path == "/v1/events/trigger":
             response.status_code = 201
             response._content = b'{"data":{"acknowledged":true,"status":"processed"}}'
+        elif hostname == "www.taskade.com" and prepared.method == "POST" and parsed.path.endswith("/tasks/"):
+            response._content = b'{"ok":true,"item":[{"id":"task123"}]}'
         elif hostname == "api.simplepu.sh" and parsed.path == "/v1/user":
             response._content = b'{"passwordSalt":"account-salt"}'
         elif hostname == "api.simplepu.sh" and parsed.path == "/v1/org/integration/keys":

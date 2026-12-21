@@ -1,0 +1,16 @@
+[
+  {
+    "name": "named-and-numeric-chats",
+    "url": "bale://123456:demo_token/12345?to=%40example_channel",
+    "body": "Service restored",
+    "title": "Maintenance"
+  },
+  {
+    "name": "photo",
+    "url": "bale://12345?token=123456%3Ademo_token",
+    "body": "Backup snapshot",
+    "attachments": [
+      "%7Brepo%7D/internal/parity/fixtures/pixel.png"
+    ]
+  }
+]

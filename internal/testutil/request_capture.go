@@ -65,6 +65,9 @@ func (c *captureTransport) RoundTrip(req *http.Request) (*http.Response, error) 
 	} else if req.URL.Host == "callmemcp.com" && req.URL.Path == "/text" {
 		responseBody = `{"delivered":true}`
 		contentType = "application/json"
+	} else if req.URL.Host == "www.taskade.com" && req.Method == http.MethodPost && strings.HasSuffix(req.URL.Path, "/tasks/") {
+		responseBody = `{"ok":true,"item":[{"id":"task123"}]}`
+		contentType = "application/json"
 	} else if req.URL.Host == "api.simplepu.sh" && req.URL.Path == "/v1/user" {
 		responseBody = `{"passwordSalt":"account-salt"}`
 		contentType = "application/json"

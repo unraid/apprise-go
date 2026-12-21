@@ -59,6 +59,9 @@ func ParseURL(raw string) (*ParsedURL, error) {
 		// Zalo encodes its bot ID and secret across the authority and path.
 		sanitized = zaloAuthorityPrefix.ReplaceAllString(sanitized, "${1}${2}/")
 	}
+	if strings.EqualFold(schemeCandidate, "bale") {
+		sanitized = baleTokenAuthority.ReplaceAllString(sanitized, "$1/")
+	}
 	if isTelegramScheme(schemeCandidate) {
 		sanitized = sanitizeTelegramAuthority(sanitized)
 	}
