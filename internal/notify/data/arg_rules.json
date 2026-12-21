@@ -294,6 +294,13 @@
    "pattern": "^[a-z0-9_-]+$"
   }
  },
+ "schan": {
+  "token": {
+   "ignorecase": true,
+   "kind": "regex",
+   "pattern": "^[a-z0-9-]+$"
+  }
+ },
  "sendpulse": {
   "id": {
    "ignorecase": true,

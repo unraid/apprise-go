@@ -417,6 +417,16 @@
    "token": "organization"
   }
  },
+ "schan": {
+  "host": {
+   "ignorecase": true,
+   "override_args": [
+    "token"
+   ],
+   "pattern": "^[a-z0-9-]+$",
+   "token": "token"
+  }
+ },
  "sendgrid": {
   "user": {
    "ignorecase": true,
@@ -523,14 +533,6 @@
    "override_args": [],
    "pattern": "^[a-z0-9]{40}$",
    "token": "access_token"
-  }
- },
- "telegram": {
-  "host": {
-   "ignorecase": true,
-   "override_args": [],
-   "pattern": "^(bot)?(?P<key>[0-9]+:[a-z0-9_-]+)$",
-   "token": "bot_token"
   }
  },
  "telnyx": {

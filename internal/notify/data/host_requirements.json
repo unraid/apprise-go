@@ -499,6 +499,11 @@
   "rejects_empty": true,
   "rejects_invalid": false
  },
+ "notifly": {
+  "rejects_bad_port": false,
+  "rejects_empty": true,
+  "rejects_invalid": false
+ },
  "notifyre": {
   "rejects_bad_port": false,
   "rejects_empty": true,
