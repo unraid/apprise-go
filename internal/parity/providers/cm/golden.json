@@ -1,0 +1,34 @@
+[
+  {
+    "name": "default-sender",
+    "requests": [
+      {
+        "body": "{\"messages\": {\"msg\": [{\"allowedChannels\": [\"SMS\"], \"from\": \"Apprise\", \"to\": [{\"number\": \"0015551231234\"}], \"body\": {\"type\": \"auto\", \"content\": \"Server online\"}, \"minimumNumberOfMessageParts\": 1, \"maximumNumberOfMessageParts\": 8}]}}",
+        "headers": {
+          "accept": "application/json",
+          "content-type": "application/json",
+          "user-agent": "Apprise",
+          "x-cm-producttoken": "abcdef12-abcd-abcd-abcd-123456789abc"
+        },
+        "method": "POST",
+        "url": "https://gw.messaging.cm.com/v1.0/message"
+      }
+    ]
+  },
+  {
+    "name": "channel-batch",
+    "requests": [
+      {
+        "body": "{\"messages\": {\"msg\": [{\"allowedChannels\": [\"RCS\", \"SMS\", \"WhatsApp\"], \"from\": \"Ops\", \"to\": [{\"number\": \"0015551231234\"}, {\"number\": \"0015557654321\"}], \"body\": {\"type\": \"auto\", \"content\": \"Server online\"}, \"minimumNumberOfMessageParts\": 1, \"maximumNumberOfMessageParts\": 8}]}}",
+        "headers": {
+          "accept": "application/json",
+          "content-type": "application/json",
+          "user-agent": "Apprise",
+          "x-cm-producttoken": "abcdef12-abcd-abcd-abcd-123456789abc"
+        },
+        "method": "POST",
+        "url": "https://gw.messaging.cm.com/v1.0/message"
+      }
+    ]
+  }
+]

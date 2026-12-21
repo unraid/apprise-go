@@ -22,6 +22,7 @@ var requestHeaderDrop = map[string]struct{}{
 }
 
 var requestHeaderKeep = map[string]struct{}{
+	"apikey":        {},
 	"api-key":       {},
 	"user-agent":    {},
 	"content-type":  {},

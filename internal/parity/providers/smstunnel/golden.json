@@ -1,0 +1,56 @@
+[
+  {
+    "name": "device-and-country",
+    "requests": [
+      {
+        "body": "{\"to\": \"+353875123123\", \"message\": \"Server online\", \"deviceId\": \"demo-phone\"}",
+        "headers": {
+          "accept": "application/json",
+          "content-type": "application/json",
+          "user-agent": "Apprise",
+          "x-api-key": "sample-key"
+        },
+        "method": "POST",
+        "url": "https://smstunnel.io/api/v1/sms/send"
+      },
+      {
+        "body": "{\"to\": \"+353875123456\", \"message\": \"Server online\", \"deviceId\": \"demo-phone\"}",
+        "headers": {
+          "accept": "application/json",
+          "content-type": "application/json",
+          "user-agent": "Apprise",
+          "x-api-key": "sample-key"
+        },
+        "method": "POST",
+        "url": "https://smstunnel.io/api/v1/sms/send"
+      }
+    ]
+  },
+  {
+    "name": "key-query-and-international",
+    "requests": [
+      {
+        "body": "{\"to\": \"+15551231234\", \"message\": \"Server online\"}",
+        "headers": {
+          "accept": "application/json",
+          "content-type": "application/json",
+          "user-agent": "Apprise",
+          "x-api-key": "sample-key"
+        },
+        "method": "POST",
+        "url": "https://smstunnel.io/api/v1/sms/send"
+      },
+      {
+        "body": "{\"to\": \"+15557654321\", \"message\": \"Server online\"}",
+        "headers": {
+          "accept": "application/json",
+          "content-type": "application/json",
+          "user-agent": "Apprise",
+          "x-api-key": "sample-key"
+        },
+        "method": "POST",
+        "url": "https://smstunnel.io/api/v1/sms/send"
+      }
+    ]
+  }
+]

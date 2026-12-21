@@ -1,0 +1,13 @@
+[
+  {
+    "name": "free-form",
+    "url": "gupshup://sample-app:sample-key@15551231234/15557654321",
+    "body": "Build finished"
+  },
+  {
+    "name": "template-placeholders",
+    "url": "gupshup://sample-app:sample-key@15551231234/15557654321?template=sample-template&:1=Demo&:body=2&:type=3",
+    "body": "Build finished",
+    "type": "success"
+  }
+]

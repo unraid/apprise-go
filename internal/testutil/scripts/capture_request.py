@@ -103,6 +103,7 @@ KEEP_HEADERS = {
     "content-range",
     "api-token",
     "api-key",
+    "apikey",
 }
 
 BLUESKY_CREATED_AT = "2024-01-01T00:00:00Z"

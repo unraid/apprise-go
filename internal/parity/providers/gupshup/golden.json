@@ -1,0 +1,34 @@
+[
+  {
+    "name": "free-form",
+    "requests": [
+      {
+        "body": "source=15551231234&src.name=sample-app&destination=15557654321&channel=whatsapp&message=%7B%22type%22%3A+%22text%22%2C+%22text%22%3A+%22Build+finished%22%7D",
+        "headers": {
+          "accept": "application/json",
+          "apikey": "sample-key",
+          "content-type": "application/x-www-form-urlencoded",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://api.gupshup.io/wa/api/v1/msg"
+      }
+    ]
+  },
+  {
+    "name": "template-placeholders",
+    "requests": [
+      {
+        "body": "source=15551231234&src.name=sample-app&destination=15557654321&template=%7B%22id%22%3A+%22sample-template%22%2C+%22params%22%3A+%5B%22Demo%22%2C+%22Build+finished%22%2C+%22success%22%5D%7D",
+        "headers": {
+          "accept": "application/json",
+          "apikey": "sample-key",
+          "content-type": "application/x-www-form-urlencoded",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://api.gupshup.io/wa/api/v1/template/msg"
+      }
+    ]
+  }
+]

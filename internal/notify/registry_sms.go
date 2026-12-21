@@ -2,6 +2,10 @@ package notify
 
 var smsSchemas = map[string]struct{}{
 	"callmemcp":  {},
+	"gupshup":    {},
+	"telesign":   {},
+	"smstunnel":  {},
+	"cm":         {},
 	"textbee":    {},
 	"klr":        {},
 	"kaleyra":    {},
