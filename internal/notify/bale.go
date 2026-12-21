@@ -52,7 +52,8 @@ func (target *baleTarget) Send(body, title string, notifyType NotifyType) error 
 	return target.SendWithAttachments(body, title, notifyType, nil)
 }
 
-func (target *baleTarget) SendWithAttachments(body, _ string, _ NotifyType, attachments []Attachment) error {
+func (target *baleTarget) SendWithAttachments(body, title string, _ NotifyType, attachments []Attachment) error {
+	body = mergeTitleBody(title, body)
 	if len(target.targets) == 0 {
 		return fmt.Errorf("no valid Bale chats")
 	}

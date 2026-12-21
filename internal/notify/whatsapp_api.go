@@ -77,7 +77,8 @@ func (target *wahaTarget) Send(body, title string, notifyType NotifyType) error 
 	return target.SendWithAttachments(body, title, notifyType, nil)
 }
 
-func (target *wahaTarget) SendWithAttachments(body, _ string, _ NotifyType, attachments []Attachment) error {
+func (target *wahaTarget) SendWithAttachments(body, title string, _ NotifyType, attachments []Attachment) error {
+	body = mergeTitleBody(title, body)
 	if len(target.targets) == 0 {
 		return fmt.Errorf("no valid WAHA targets")
 	}
@@ -152,7 +153,8 @@ func (target *whapiTarget) Send(body, title string, notifyType NotifyType) error
 	return target.SendWithAttachments(body, title, notifyType, nil)
 }
 
-func (target *whapiTarget) SendWithAttachments(body, _ string, _ NotifyType, attachments []Attachment) error {
+func (target *whapiTarget) SendWithAttachments(body, title string, _ NotifyType, attachments []Attachment) error {
+	body = mergeTitleBody(title, body)
 	if len(target.targets) == 0 {
 		return fmt.Errorf("no valid Whapi.Cloud targets")
 	}

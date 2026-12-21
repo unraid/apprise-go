@@ -44,7 +44,8 @@ func (target *vkTarget) Send(body, title string, notifyType NotifyType) error {
 	return target.SendWithAttachments(body, title, notifyType, nil)
 }
 
-func (target *vkTarget) SendWithAttachments(body, _ string, _ NotifyType, attachments []Attachment) error {
+func (target *vkTarget) SendWithAttachments(body, title string, _ NotifyType, attachments []Attachment) error {
+	body = mergeTitleBody(title, body)
 	if len(target.targets) == 0 {
 		return fmt.Errorf("no valid VK peers")
 	}
