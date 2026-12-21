@@ -107,7 +107,7 @@ KEEP_HEADERS = {
 }
 
 BLUESKY_CREATED_AT = "2024-01-01T00:00:00Z"
-CACHE_VERSION = 31
+CACHE_VERSION = 32
 
 # How many requests still have to fail before the mocks answer normally. Set
 # from --fail-first, and the only way to reach a retry path: every mock here
@@ -520,7 +520,10 @@ def apply_fixed_time():
         home_assistant.uuid4 = fixed_uuid
         pagertree.uuid4 = fixed_uuid
         import importlib
-        for module_name in ("ilert", "incidentio", "squadcast", "wpush", "mobilemessage", "trigv", "sparetext"):
+        for module_name in (
+            "ilert", "incidentio", "squadcast", "wpush", "mobilemessage",
+            "trigv", "sparetext", "firehydrant",
+        ):
             importlib.import_module("apprise.plugins." + module_name).uuid4 = fixed_uuid
         matrix_base.uuid = types.SimpleNamespace(uuid4=fixed_uuid)
         import apprise.attachment.memory as attachment_memory
