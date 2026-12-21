@@ -468,6 +468,8 @@ def apply_fixed_time():
         import apprise.plugins.acs as acs
 
         acs.formatdate = lambda **kwargs: fixed.strftime("%a, %d %b %Y %H:%M:%S GMT")
+        import apprise.plugins.vikunja as vikunja
+        vikunja.datetime = FixedDatetime
     except Exception:
         pass
 
@@ -740,6 +742,19 @@ def capture_request(url, body, title, notify_type, body_format=None, attach=None
         elif hostname == "api.notifly.io" and parsed.path == "/v1/events/trigger":
             response.status_code = 201
             response._content = b'{"data":{"acknowledged":true,"status":"processed"}}'
+        elif hostname in ("app.vikunja.cloud", "vikunja.example.org") and parsed.path.startswith("/api/v1/"):
+            if parsed.path == "/api/v1/projects":
+                response._content = b'[{"id":21,"title":"Production [Alerts]","identifier":"alerts"}]'
+            elif parsed.path == "/api/v1/labels":
+                response._content = b'[]' if prepared.method == "GET" else b'{"id":9}'
+            elif parsed.path.endswith("/projectusers"):
+                response._content = b'[{"id":7,"username":"alex","name":"Alex Example"}]'
+            elif parsed.path.endswith("/tasks") and prepared.method == "PUT":
+                response._content = b'{"id":42}'
+            elif parsed.path.startswith("/api/v1/tasks/") and prepared.method == "GET":
+                response._content = b'{"id":123,"title":"Original title","description":"<p>Old description</p>","done":false,"priority":2}'
+            else:
+                response._content = b'{}'
         elif hostname == "api.vk.ru":
             response._content = {
                 "/method/photos.getMessagesUploadServer": b'{"response":{"upload_url":"https://upload.example.com/vk/photo"}}',

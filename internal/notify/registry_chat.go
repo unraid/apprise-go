@@ -4,6 +4,8 @@ var chatSchemas = map[string]struct{}{
 	"kakaotalk":  {},
 	"kakao":      {},
 	"instagram":  {},
+	"vikunjas":   {},
+	"vikunja":    {},
 	"vk":         {},
 	"stoats":     {},
 	"stoat":      {},

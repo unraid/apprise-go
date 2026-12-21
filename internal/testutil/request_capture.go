@@ -57,7 +57,25 @@ func (c *captureTransport) RoundTrip(req *http.Request) (*http.Response, error) 
 
 	responseBody := "ok"
 	contentType := "text/plain"
-	if req.URL.Hostname() == "teltonika.example" {
+	if (req.URL.Hostname() == "app.vikunja.cloud" || req.URL.Hostname() == "vikunja.example.org") && strings.HasPrefix(req.URL.Path, "/api/v1/") {
+		switch {
+		case req.URL.Path == "/api/v1/projects":
+			responseBody = `[{"id":21,"title":"Production [Alerts]","identifier":"alerts"}]`
+		case req.URL.Path == "/api/v1/labels" && req.Method == http.MethodGet:
+			responseBody = `[]`
+		case req.URL.Path == "/api/v1/labels" && req.Method == http.MethodPut:
+			responseBody = `{"id":9}`
+		case strings.HasSuffix(req.URL.Path, "/projectusers"):
+			responseBody = `[{"id":7,"username":"alex","name":"Alex Example"}]`
+		case strings.HasSuffix(req.URL.Path, "/tasks") && req.Method == http.MethodPut:
+			responseBody = `{"id":42}`
+		case strings.HasPrefix(req.URL.Path, "/api/v1/tasks/") && req.Method == http.MethodGet:
+			responseBody = `{"id":123,"title":"Original title","description":"<p>Old description</p>","done":false,"priority":2}`
+		default:
+			responseBody = `{}`
+		}
+		contentType = "application/json"
+	} else if req.URL.Hostname() == "teltonika.example" {
 		switch req.URL.Path {
 		case "/api/login":
 			responseBody = `{"success":true,"data":{"token":"fixture-session","expires":300}}`
