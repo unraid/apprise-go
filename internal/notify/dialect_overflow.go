@@ -24,7 +24,7 @@ func dialectFor(schema, format string) func(string) string {
 		if format == "markdown" {
 			return commonMarkToCliq
 		}
-	case "evolution", "evolutions":
+	case "evolution", "evolutions", "waha", "wahas", "whapi":
 		if format == "markdown" {
 			return commonMarkToWhatsApp
 		}

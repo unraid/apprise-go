@@ -57,7 +57,10 @@ func (c *captureTransport) RoundTrip(req *http.Request) (*http.Response, error) 
 
 	responseBody := "ok"
 	contentType := "text/plain"
-	if strings.HasSuffix(req.URL.Host, ".max.ru") && req.URL.Path == "/uploads" {
+	if req.URL.Host == "gate.whapi.cloud" && strings.HasPrefix(req.URL.Path, "/messages/") {
+		responseBody = `{"sent":true}`
+		contentType = "application/json"
+	} else if strings.HasSuffix(req.URL.Host, ".max.ru") && req.URL.Path == "/uploads" {
 		responseBody = `{"url":"https://upload.max.ru/upload/demo","token":"token123"}`
 		contentType = "application/json"
 	} else if req.URL.Host == "wirepusher.com" && req.URL.Path == "/send" {

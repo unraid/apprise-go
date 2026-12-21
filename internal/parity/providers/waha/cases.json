@@ -1,0 +1,16 @@
+[
+  {
+    "name": "private-session",
+    "url": "wahas://demo-key@example.com:4443/%2B12025550191/123456789012345678?session=work&preview=no",
+    "body": "System restored",
+    "title": "Backup"
+  },
+  {
+    "name": "text-and-file",
+    "url": "waha://example.com/%2B12025550191",
+    "body": "Backup payload",
+    "attachments": [
+      "%7Brepo%7D/internal/parity/fixtures/pixel.png"
+    ]
+  }
+]
