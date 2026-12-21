@@ -1,0 +1,36 @@
+[
+  {
+    "name": "named-email",
+    "requests": [
+      {
+        "body": "{\"from\": \"Example <sender@example.test>\", \"subject\": \"Example email\", \"html\": \"<b>Sample</b>\", \"text\": \"Sample\", \"to\": \"person@example.test\", \"cc\": [\"Other Person <cc@example.test>\"], \"bcc\": [\"bcc@example.test\"], \"reply_to\": [\"help@example.test\"]}",
+        "headers": {
+          "accept": "application/json",
+          "authorization": "Bearer demo-key",
+          "content-type": "application/json",
+          "idempotency-key": "<volatile>",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://api.groundmail.dev/emails"
+      }
+    ]
+  },
+  {
+    "name": "text-with-attachment",
+    "requests": [
+      {
+        "body": "{\"from\": \"sender@example.test\", \"subject\": \"<no subject>\", \"text\": \"first\\nsecond\", \"html\": \"first<br/>second\", \"attachments\": [{\"name\": \"notes.txt\", \"content_type\": \"text/plain\", \"data\": \"cGxhaW4gdGV4dCBhdHRhY2htZW50Cg==\"}], \"to\": \"sender@example.test\"}",
+        "headers": {
+          "accept": "application/json",
+          "authorization": "Bearer demo-key",
+          "content-type": "application/json",
+          "idempotency-key": "<volatile>",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://api.groundmail.dev/emails"
+      }
+    ]
+  }
+]

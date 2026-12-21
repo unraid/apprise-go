@@ -9,6 +9,7 @@ type requestSender interface {
 type buildTargetFunc func(parsed *notify.ParsedURL) (requestSender, error)
 
 var providerBuilders = map[string]buildTargetFunc{
+	"groundmail":    func(p *notify.ParsedURL) (requestSender, error) { return notify.NewGroundmailTarget(p) },
 	"cups":          func(p *notify.ParsedURL) (requestSender, error) { return notify.NewIPPTarget(p) },
 	"ipp":           func(p *notify.ParsedURL) (requestSender, error) { return notify.NewIPPTarget(p) },
 	"opsimate":      func(p *notify.ParsedURL) (requestSender, error) { return notify.NewOpsiMateTarget(p) },

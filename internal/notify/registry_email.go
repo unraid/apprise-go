@@ -1,7 +1,8 @@
 package notify
 
 var emailSchemas = map[string]struct{}{
-	"deltachat": {}, "deltachats": {},
+	"groundmail": {},
+	"deltachat":  {}, "deltachats": {},
 	"mailersend": {},
 	"postmark":   {},
 	"azure":      {},
