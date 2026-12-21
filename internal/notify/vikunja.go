@@ -121,7 +121,7 @@ func NewVikunjaTarget(parsed *ParsedURL) (Sender, error) {
 	for _, raw := range parseDelimitedList(parsed.Query["remind"]) {
 		delay := vikunjaDuration(raw)
 		if delay < time.Minute {
-			return nil, fmt.Errorf("Vikunja reminders require at least one minute")
+			return nil, fmt.Errorf("minimum Vikunja reminder interval is one minute")
 		}
 		target.reminders = append(target.reminders, delay)
 	}
@@ -215,7 +215,7 @@ func (target *vikunjaTarget) updateTask(key, id, body, title string) error {
 			return err
 		}
 		if task == nil {
-			return fmt.Errorf("Vikunja did not return the task")
+			return fmt.Errorf("missing task in Vikunja response")
 		}
 		if target.update == "replace" {
 			if title != "" {
@@ -345,7 +345,7 @@ func (target *vikunjaTarget) createTask(project, body, title string, notifyType 
 		return "", err
 	}
 	if !vikunjaIDPattern.MatchString(task.ID.String()) {
-		return "", fmt.Errorf("Vikunja did not return a new task ID")
+		return "", fmt.Errorf("missing new task ID in Vikunja response")
 	}
 	return task.ID.String(), nil
 }
@@ -359,7 +359,7 @@ func (target *vikunjaTarget) projectID(name string) (string, error) {
 		return "", err
 	}
 	if id == "" {
-		return "", fmt.Errorf("Vikunja project was not found")
+		return "", fmt.Errorf("no matching Vikunja project")
 	}
 	return id.String(), nil
 }
@@ -441,7 +441,7 @@ func (target *vikunjaTarget) labelIDs() ([]json.Number, error) {
 			}
 			id = label.ID
 			if !vikunjaIDPattern.MatchString(id.String()) {
-				return nil, fmt.Errorf("Vikunja did not return a new label ID")
+				return nil, fmt.Errorf("missing new label ID in Vikunja response")
 			}
 			_ = target.store.Set(target.cacheKey("label", name), id, vikunjaCacheLifetime)
 		}
@@ -477,7 +477,7 @@ func (target *vikunjaTarget) assigneeIDs(project string) ([]json.Number, error) 
 			ids = append(ids, id)
 		} else if err == nil {
 			_ = target.store.Clear(key)
-			return nil, fmt.Errorf("Vikunja assignee was not found")
+			return nil, fmt.Errorf("no matching Vikunja assignee")
 		}
 	}
 	return ids, nil
@@ -506,7 +506,7 @@ func (target *vikunjaTarget) attach(key, id string, attachments []Attachment) er
 				Errors []json.RawMessage `json:"errors"`
 			}
 			if json.NewDecoder(response.Body).Decode(&result) == nil && len(result.Errors) > 0 {
-				return fmt.Errorf("Vikunja refused attachment")
+				return fmt.Errorf("attachment refused by Vikunja")
 			}
 			return nil
 		})
