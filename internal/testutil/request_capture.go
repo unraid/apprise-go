@@ -57,7 +57,17 @@ func (c *captureTransport) RoundTrip(req *http.Request) (*http.Response, error) 
 
 	responseBody := "ok"
 	contentType := "text/plain"
-	if req.URL.Host == "api.textbee.dev" && req.URL.Path == "/api/v1/gateway/send-sms" {
+	if req.URL.Hostname() == "teltonika.example" {
+		switch req.URL.Path {
+		case "/api/login":
+			responseBody = `{"success":true,"data":{"token":"fixture-session","expires":300}}`
+		case "/api/modems/status":
+			responseBody = `{"success":true,"data":[{"id":"1-1"},{"id":"2-1","primary":true}]}`
+		case "/api/messages/actions/send":
+			responseBody = `{"success":true}`
+		}
+		contentType = "application/json"
+	} else if req.URL.Host == "api.textbee.dev" && req.URL.Path == "/api/v1/gateway/send-sms" {
 		responseBody = `{"data":{"success":true}}`
 		contentType = "application/json"
 	} else if req.URL.Host == "api.vk.ru" {

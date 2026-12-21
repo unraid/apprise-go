@@ -465,6 +465,9 @@ def apply_fixed_time():
         import apprise.plugins.textbee as textbee
 
         textbee.datetime = FixedDatetime
+        import apprise.plugins.acs as acs
+
+        acs.formatdate = lambda **kwargs: fixed.strftime("%a, %d %b %Y %H:%M:%S GMT")
     except Exception:
         pass
 
@@ -720,7 +723,13 @@ def capture_request(url, body, title, notify_type, body_format=None, attach=None
         response = requests.Response()
         response.status_code = 200
         hostname = parsed.hostname or ""
-        if hostname == "api.textbee.dev" and parsed.path == "/api/v1/gateway/send-sms":
+        if hostname == "teltonika.example" and parsed.path == "/api/login":
+            response._content = b'{"success":true,"data":{"token":"fixture-session","expires":300}}'
+        elif hostname == "teltonika.example" and parsed.path == "/api/modems/status":
+            response._content = b'{"success":true,"data":[{"id":"1-1"},{"id":"2-1","primary":true}]}'
+        elif hostname == "teltonika.example" and parsed.path == "/api/messages/actions/send":
+            response._content = b'{"success":true}'
+        elif hostname == "api.textbee.dev" and parsed.path == "/api/v1/gateway/send-sms":
             response._content = b'{"data":{"success":true}}'
         elif hostname == "kauth.kakao.com" and parsed.path == "/oauth/token":
             response._content = b'{"access_token":"fixture-kakao-access","expires_in":3600}'

@@ -1,0 +1,75 @@
+[
+  {
+    "name": "primary-modem",
+    "requests": [
+      {
+        "body": "{\"username\": \"sample-user\", \"password\": \"sample-password\"}",
+        "headers": {
+          "accept": "application/json",
+          "content-type": "application/json",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://teltonika.example:8443/api/login"
+      },
+      {
+        "body": "",
+        "headers": {
+          "accept": "application/json",
+          "authorization": "Bearer fixture-session",
+          "user-agent": "Apprise"
+        },
+        "method": "GET",
+        "url": "https://teltonika.example:8443/api/modems/status"
+      },
+      {
+        "body": "{\"data\": {\"number\": \"+15551231234\", \"message\": \"Build finished\", \"modem\": \"2-1\"}}",
+        "headers": {
+          "accept": "application/json",
+          "authorization": "Bearer fixture-session",
+          "content-type": "application/json",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://teltonika.example:8443/api/messages/actions/send"
+      },
+      {
+        "body": "{\"data\": {\"number\": \"+15557654321\", \"message\": \"Build finished\", \"modem\": \"2-1\"}}",
+        "headers": {
+          "accept": "application/json",
+          "authorization": "Bearer fixture-session",
+          "content-type": "application/json",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://teltonika.example:8443/api/messages/actions/send"
+      }
+    ]
+  },
+  {
+    "name": "explicit-modem",
+    "requests": [
+      {
+        "body": "{\"username\": \"sample-user\", \"password\": \"sample-password\"}",
+        "headers": {
+          "accept": "application/json",
+          "content-type": "application/json",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "http://teltonika.example/api/login"
+      },
+      {
+        "body": "{\"data\": {\"number\": \"+15551231234\", \"message\": \"Build finished\", \"modem\": \"1-1\"}}",
+        "headers": {
+          "accept": "application/json",
+          "authorization": "Bearer fixture-session",
+          "content-type": "application/json",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "http://teltonika.example/api/messages/actions/send"
+      }
+    ]
+  }
+]

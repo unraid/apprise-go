@@ -1,0 +1,12 @@
+[
+  {
+    "name": "primary-modem",
+    "url": "teltonikas://sample-user:sample-password@teltonika.example:8443/15551231234?to=15557654321&store=no",
+    "body": "Build finished"
+  },
+  {
+    "name": "explicit-modem",
+    "url": "teltonika://sample-user:sample-password@teltonika.example/15551231234?modem=1-1&store=no",
+    "body": "Build finished"
+  }
+]

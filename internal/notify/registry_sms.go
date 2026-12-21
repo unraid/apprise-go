@@ -2,6 +2,8 @@ package notify
 
 var smsSchemas = map[string]struct{}{
 	"callmemcp":  {},
+	"teltonikas": {},
+	"teltonika":  {},
 	"gupshup":    {},
 	"telesign":   {},
 	"smstunnel":  {},

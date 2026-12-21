@@ -1,0 +1,16 @@
+[
+  {
+    "name": "html-with-copy-recipients",
+    "url": "acs://sender@example.com/Zml4dHVyZS1rZXk%3D/sample.communication.azure.com/receiver@example.net?cc=cc@example.com&bcc=bcc@example.com&reply=reply@example.com",
+    "title": "Résumé",
+    "body": "<b>Build finished</b>",
+    "body_format": "html"
+  },
+  {
+    "name": "plain-with-attachment",
+    "url": "acs://sender@example.com?key=Zml4dHVyZS1rZXk%3D&endpoint=sample.communication.azure.com&format=text",
+    "body": "Build finished",
+    "body_format": "text",
+    "attachments": ["%7Brepo%7D/internal/parity/fixtures/notes.txt"]
+  }
+]
