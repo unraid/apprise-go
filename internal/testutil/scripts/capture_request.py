@@ -107,7 +107,7 @@ KEEP_HEADERS = {
 }
 
 BLUESKY_CREATED_AT = "2024-01-01T00:00:00Z"
-CACHE_VERSION = 30
+CACHE_VERSION = 31
 
 # How many requests still have to fail before the mocks answer normally. Set
 # from --fail-first, and the only way to reach a retry path: every mock here
@@ -518,6 +518,9 @@ def apply_fixed_time():
         for module_name in ("ilert", "incidentio", "squadcast", "wpush", "mobilemessage", "trigv"):
             importlib.import_module("apprise.plugins." + module_name).uuid4 = fixed_uuid
         matrix_base.uuid = types.SimpleNamespace(uuid4=fixed_uuid)
+        import apprise.attachment.memory as attachment_memory
+
+        attachment_memory.uuid = types.SimpleNamespace(uuid4=fixed_uuid)
         # matrix.e2ee uses the original uuid module: one-time key IDs must
         # remain unique, or its fill-to-count loop can never terminate.
     except Exception:
