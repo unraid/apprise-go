@@ -1,6 +1,11 @@
 package notify
 
 func init() {
+	RegisterSchemaOverride("bale", func(target *ParsedURL, values map[string]SchemaValue) {
+		token, targets := baleURLParts(target)
+		values["token"] = schemaValueString(token)
+		values["targets"] = schemaValueList(append([]string{}, targets...))
+	})
 	RegisterSchemaEntryOrdered(233, SchemaEntry{
 		"attachment_support": true,
 		"category":           "native",

@@ -1,6 +1,13 @@
 package notify
 
 func init() {
+	for _, schema := range []string{"opsimate", "opsimates"} {
+		RegisterSchemaOverride(schema, func(_ *ParsedURL, values map[string]SchemaValue) {
+			if _, ok := values["fullpath"]; !ok {
+				values["fullpath"] = schemaValueAny(nil)
+			}
+		})
+	}
 	RegisterSchemaEntryOrdered(304, SchemaEntry{
 		"attachment_support": false,
 		"category":           "native",

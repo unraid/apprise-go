@@ -20,21 +20,29 @@ type baleTarget struct {
 	targets []string
 }
 
-func NewBaleTarget(parsed *ParsedURL) (Sender, error) {
+func baleURLParts(parsed *ParsedURL) (string, []string) {
 	targets := splitPath(parsed.Path)
 	token := parsed.Query["token"]
-	if token != "" {
-		targets = append(targets, parsed.Host)
-	} else if len(targets) > 0 {
-		token = parsed.Host + ":" + targets[0]
-		targets = targets[1:]
+	if token == "" {
+		token = parsed.Host + ":"
+		if len(targets) > 0 {
+			token += targets[0]
+			targets = targets[1:]
+		}
+	} else if parsed.Host != "" {
+		targets = append([]string{parsed.Host}, targets...)
 	}
+	targets = append(targets, parseDelimitedList(parsed.Query["to"])...)
+	return token, targets
+}
+
+func NewBaleTarget(parsed *ParsedURL) (Sender, error) {
+	token, targets := baleURLParts(parsed)
 	if !baleTokenPattern.MatchString(token) {
 		return nil, fmt.Errorf("invalid Bale bot token")
 	}
-	targets = sortedUniqueTargets(append(targets, parseDelimitedList(parsed.Query["to"])...))
 	var recipients []string
-	for _, target := range targets {
+	for _, target := range sortedUniqueTargets(targets) {
 		switch {
 		case baleChatPattern.MatchString(target):
 			recipients = append(recipients, target)

@@ -30,7 +30,7 @@ func NewRevoltSender(parsed *ParsedURL) (Sender, error) {
 	return NewRevoltTarget(parsed)
 }
 
-func NewRevoltTarget(parsed *ParsedURL) (*RevoltTarget, error) {
+func revoltURLParts(parsed *ParsedURL) (string, string, []string) {
 	targets := splitPath(parsed.Path)
 	mode := strings.ToLower(strings.TrimSpace(parsed.Query["mode"]))
 	if mode == "" {
@@ -40,14 +40,23 @@ func NewRevoltTarget(parsed *ParsedURL) (*RevoltTarget, error) {
 		}
 	}
 	token := parsed.Host
-	endpoint := "https://api.stoat.chat/"
-	switch mode {
-	case "cloud":
-	case "private":
+	if mode == "private" {
 		token = ""
 		if len(targets) != 0 {
 			token, targets = targets[0], targets[1:]
 		}
+	}
+	targets = append(targets, parseDelimitedList(parsed.Query["to"])...)
+	targets = append(targets, parseDelimitedList(parsed.Query["channel"])...)
+	return mode, token, targets
+}
+
+func NewRevoltTarget(parsed *ParsedURL) (*RevoltTarget, error) {
+	mode, token, targets := revoltURLParts(parsed)
+	endpoint := "https://api.stoat.chat/"
+	switch mode {
+	case "cloud":
+	case "private":
 		if !isValidHostname(parsed.Host) && net.ParseIP(parsed.Host) == nil {
 			return nil, fmt.Errorf("invalid Stoat server hostname")
 		}
@@ -79,8 +88,6 @@ func NewRevoltTarget(parsed *ParsedURL) (*RevoltTarget, error) {
 	if token == "" || strings.ContainsAny(token, "\r\n") {
 		return nil, fmt.Errorf("invalid Stoat bot token")
 	}
-	targets = append(targets, parseDelimitedList(parsed.Query["to"])...)
-	targets = append(targets, parseDelimitedList(parsed.Query["channel"])...)
 	var channels []string
 	for _, id := range sortedUniqueTargets(targets) {
 		if stoatChannelPattern.MatchString(id) {

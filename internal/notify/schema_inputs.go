@@ -298,12 +298,6 @@ func adjustSchemaValues(specs schemaSpecs, target *ParsedURL, values map[string]
 		if _, ok := values["voice"]; !ok {
 			values["voice"] = schemaValueAny("")
 		}
-	case "revolt":
-		if _, ok := values["link"]; !ok {
-			if baseURL := baseURLFromParsed(target); baseURL != "" {
-				values["link"] = schemaValueAny(baseURL)
-			}
-		}
 	case "pover":
 		// Pushover's own parse_url stores e2ee without coercing it, so the
 		// raw query value survives where a framework-handled bool would not.
@@ -981,6 +975,7 @@ func ensureEmptyKwargs(specs schemaSpecs, kwargs map[string]map[string]string) {
 	defaultMapTos := map[string]struct{}{
 		"badges": {}, "meta": {},
 		"add_tokens": {}, "del_tokens": {}, "labels": {}, "metadata": {}, "tags": {},
+		"annotations":      {},
 		"custom":           {},
 		"data":             {},
 		"data_kwargs":      {},
@@ -995,6 +990,7 @@ func ensureEmptyKwargs(specs schemaSpecs, kwargs map[string]map[string]string) {
 		"template_data":    {},
 		"template_mapping": {},
 		"tokens":           {},
+		"xtags":            {},
 	}
 	for name, spec := range specs.kwargs {
 		mapTo := specMapTo(spec, name)

@@ -1,6 +1,11 @@
 package notify
 
 func init() {
+	RegisterSchemaOverride("wirepusher", func(_ *ParsedURL, values map[string]SchemaValue) {
+		if _, ok := values["password"]; !ok {
+			values["password"] = schemaValueAny(nil)
+		}
+	})
 	RegisterSchemaEntryOrdered(235, SchemaEntry{
 		"attachment_support": false,
 		"category":           "native",

@@ -1,6 +1,33 @@
 package notify
 
+func applyRevoltSchemaOverride(target *ParsedURL, values map[string]SchemaValue) {
+	mode, token, targets := revoltURLParts(target)
+	if mode != "private" {
+		values["host"] = schemaValueAny(nil)
+	}
+	values["mode"] = schemaValueString(mode)
+	values["bot_token"] = schemaValueAny(nil)
+	if override, ok := target.Query["bot_token"]; ok {
+		values["bot_token"] = schemaValueString(override)
+	} else if token != "" {
+		values["bot_token"] = schemaValueString(token)
+	}
+	values["targets"] = schemaValueList(append([]string{}, targets...))
+	values["fullpath"] = schemaValueAny(nil)
+	if path := target.Query["path"]; path != "" {
+		values["fullpath"] = schemaValueString(path)
+	}
+	if _, ok := values["link"]; !ok {
+		if baseURL := baseURLFromParsed(target); baseURL != "" {
+			values["link"] = schemaValueString(baseURL)
+		}
+	}
+}
+
 func init() {
+	for _, schema := range []string{"revolt", "revolts", "stoat", "stoats"} {
+		RegisterSchemaOverride(schema, applyRevoltSchemaOverride)
+	}
 	RegisterSchemaEntryOrdered(3, SchemaEntry{
 		"attachment_support": false,
 		"category":           "native",
