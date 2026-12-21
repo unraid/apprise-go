@@ -33,5 +33,20 @@
         "url": "https://cups.example:631/printers/Mono"
       }
     ]
+  },
+  {
+    "name": "remote-cleartext-queue",
+    "requests": [
+      {
+        "body": "\u0001\u0001\u0000\u0002\u0000\u0000\u0000\u0001\u0001G\u0000\u0012attributes-charset\u0000\u0005utf-8H\u0000\u001battributes-natural-language\u0000\u0002enE\u0000\u000bprinter-uri\u0000$ipp://cups.example:631/printers/MonoB\u0000\u0014requesting-user-name\u0000\u0007AppriseB\u0000\bjob-name\u0000\rFixture titleI\u0000\u000fdocument-format\u0000\ntext/plain\u0003Fixture title\n\nFixture body",
+        "headers": {
+          "accept": "*/*",
+          "content-type": "application/ipp",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "http://cups.example:631/printers/Mono"
+      }
+    ]
   }
 ]

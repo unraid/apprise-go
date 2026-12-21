@@ -48,7 +48,8 @@ func (target *InstagramTarget) Send(body, title string, kind NotifyType) error {
 	return target.SendWithAttachments(body, title, kind, nil)
 }
 
-func (target *InstagramTarget) SendWithAttachments(body, _ string, _ NotifyType, attachments []Attachment) error {
+func (target *InstagramTarget) SendWithAttachments(body, title string, _ NotifyType, attachments []Attachment) error {
+	body = mergeTitleBody(title, body)
 	if len(target.recipients) == 0 {
 		return fmt.Errorf("missing Instagram recipients")
 	}

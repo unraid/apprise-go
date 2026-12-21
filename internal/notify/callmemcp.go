@@ -23,7 +23,8 @@ func NewCallMeMCPTarget(parsed *ParsedURL) (*CallMeMCPTarget, error) {
 	return &CallMeMCPTarget{number: number}, nil
 }
 
-func (target *CallMeMCPTarget) Send(body, _ string, _ NotifyType) error {
+func (target *CallMeMCPTarget) Send(body, title string, _ NotifyType) error {
+	body = mergeTitleBody(title, body)
 	payload, err := json.Marshal(map[string]string{"to": target.number, "body": body, "from": "Apprise"})
 	if err != nil {
 		return err

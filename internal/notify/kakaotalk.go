@@ -117,7 +117,8 @@ func (target *KakaoTalkTarget) accessToken() (string, error) {
 	return tokens.AccessToken, nil
 }
 
-func (target *KakaoTalkTarget) Send(body, _ string, _ NotifyType) error {
+func (target *KakaoTalkTarget) Send(body, title string, _ NotifyType) error {
+	body = mergeTitleBody(title, body)
 	if len(target.recipients) == 0 {
 		return fmt.Errorf("missing KakaoTalk recipients")
 	}
