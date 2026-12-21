@@ -5,6 +5,7 @@ var pushSchemas = map[string]struct{}{
 	"opsimates":     {},
 	"xmatters":      {},
 	"firehydrant":   {},
+	"wirepusher":    {},
 	"opush":         {},
 	"notifyapp":     {},
 	"anypush":       {},

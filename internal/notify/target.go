@@ -360,6 +360,8 @@ func TargetSchemaName(schema string) string {
 }
 
 var targetBuilders = map[string]buildTargetFunc{
+	"max":           NewMAXTarget,
+	"wirepusher":    NewWirePusherTarget,
 	"taskade":       NewTaskadeTarget,
 	"bale":          NewBaleTarget,
 	"opush":         NewOpushTarget,

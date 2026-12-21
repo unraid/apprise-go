@@ -1,0 +1,13 @@
+[
+  {
+    "name": "batch-and-title-fallback",
+    "url": "wirepusher://id0006/id0002/id0003/id0004?to=id0001,id0005,id0006",
+    "body": "Backup completed"
+  },
+  {
+    "name": "emergency-and-tap-link",
+    "url": "wirepusher://id0001?priority=e&type=backup&callback=https%3A%2F%2Fexample.org%2Fcallback&click=https%3A%2F%2Fexample.org%2Fdetails",
+    "body": "Review backup",
+    "title": "Storage alert"
+  }
+]

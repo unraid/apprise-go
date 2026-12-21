@@ -1,0 +1,14 @@
+[
+  {
+    "name": "markdown-to-chat-and-user",
+    "url": "max://demo-token/-123?to=%40456&version=2&silent=yes&preview=no",
+    "body": "**Backup completed**",
+    "body_format": "markdown"
+  },
+  {
+    "name": "send-image-to-both-recipients",
+    "url": "max://demo-token/-123/-456",
+    "body": "Backup completed",
+    "attachments": ["%7Brepo%7D/internal/parity/fixtures/pixel.png"]
+  }
+]

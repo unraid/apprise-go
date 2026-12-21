@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"net/url"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -56,7 +57,19 @@ func (c *captureTransport) RoundTrip(req *http.Request) (*http.Response, error) 
 
 	responseBody := "ok"
 	contentType := "text/plain"
-	if req.URL.Host == "kauth.kakao.com" && req.URL.Path == "/oauth/token" {
+	if strings.HasSuffix(req.URL.Host, ".max.ru") && req.URL.Path == "/uploads" {
+		responseBody = `{"url":"https://upload.max.ru/upload/demo","token":"token123"}`
+		contentType = "application/json"
+	} else if req.URL.Host == "wirepusher.com" && req.URL.Path == "/send" {
+		values, _ := url.ParseQuery(body)
+		results := map[string]string{}
+		for _, id := range strings.Split(values.Get("id"), ",") {
+			results[id] = "success"
+		}
+		data, _ := json.Marshal(map[string]any{"results": results})
+		responseBody = string(data)
+		contentType = "application/json"
+	} else if req.URL.Host == "kauth.kakao.com" && req.URL.Path == "/oauth/token" {
 		responseBody = `{"access_token":"fixture-kakao-access","expires_in":3600}`
 		contentType = "application/json"
 	} else if req.Header.Get("Content-Type") == "application/ipp" {

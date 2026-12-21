@@ -719,6 +719,11 @@ def capture_request(url, body, title, notify_type, body_format=None, attach=None
         elif hostname == "api.notifly.io" and parsed.path == "/v1/events/trigger":
             response.status_code = 201
             response._content = b'{"data":{"acknowledged":true,"status":"processed"}}'
+        elif hostname.endswith(".max.ru") and parsed.path == "/uploads":
+            response._content = b'{"url":"https://upload.max.ru/upload/demo","token":"token123"}'
+        elif hostname == "wirepusher.com" and parsed.path == "/send":
+            targets = parse_qs(body_text)["id"][0].split(",")
+            response._content = json.dumps({"results": dict.fromkeys(targets, "success")}).encode("utf-8")
         elif hostname == "www.taskade.com" and prepared.method == "POST" and parsed.path.endswith("/tasks/"):
             response._content = b'{"ok":true,"item":[{"id":"task123"}]}'
         elif hostname == "api.simplepu.sh" and parsed.path == "/v1/user":

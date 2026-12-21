@@ -18,6 +18,8 @@ var providerBuilders = map[string]buildTargetFunc{
 	"xmatters":      func(p *notify.ParsedURL) (requestSender, error) { return notify.NewXMattersTarget(p) },
 	"firehydrant":   func(p *notify.ParsedURL) (requestSender, error) { return notify.NewFireHydrantTarget(p) },
 	"callmemcp":     func(p *notify.ParsedURL) (requestSender, error) { return notify.NewCallMeMCPTarget(p) },
+	"max":           func(p *notify.ParsedURL) (requestSender, error) { return notify.NewMAXTarget(p) },
+	"wirepusher":    func(p *notify.ParsedURL) (requestSender, error) { return notify.NewWirePusherTarget(p) },
 	"taskade":       func(p *notify.ParsedURL) (requestSender, error) { return notify.NewTaskadeTarget(p) },
 	"bale":          func(p *notify.ParsedURL) (requestSender, error) { return notify.NewBaleTarget(p) },
 	"opush":         func(p *notify.ParsedURL) (requestSender, error) { return notify.NewOpushTarget(p) },

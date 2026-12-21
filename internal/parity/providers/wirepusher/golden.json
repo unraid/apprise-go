@@ -1,0 +1,42 @@
+[
+  {
+    "name": "batch-and-title-fallback",
+    "requests": [
+      {
+        "body": "title=Apprise+Notifications&message=Backup+completed&id=id0001%2Cid0002%2Cid0003%2Cid0004%2Cid0005",
+        "headers": {
+          "accept": "*/*",
+          "content-type": "application/x-www-form-urlencoded",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://wirepusher.com/send"
+      },
+      {
+        "body": "title=Apprise+Notifications&message=Backup+completed&id=id0006",
+        "headers": {
+          "accept": "*/*",
+          "content-type": "application/x-www-form-urlencoded",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://wirepusher.com/send"
+      }
+    ]
+  },
+  {
+    "name": "emergency-and-tap-link",
+    "requests": [
+      {
+        "body": "title=Storage+alert&message=Review+backup&type=backup&priority=emergency&callback=https%3A%2F%2Fexample.org%2Fcallback&action=https%3A%2F%2Fexample.org%2Fdetails&id=id0001",
+        "headers": {
+          "accept": "*/*",
+          "content-type": "application/x-www-form-urlencoded",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://wirepusher.com/send"
+      }
+    ]
+  }
+]
