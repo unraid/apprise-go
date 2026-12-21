@@ -102,7 +102,7 @@ func (target *NotiflyTarget) sendSubscriber(subscriber string, payload map[strin
 	}
 	if json.NewDecoder(response.Body).Decode(&result) == nil && result.Data != nil {
 		if result.Data["acknowledged"] != true || result.Data["status"] != "processed" {
-			return fmt.Errorf("Notifly workflow was not processed")
+			return fmt.Errorf("notifly workflow was not processed")
 		}
 	}
 	return nil

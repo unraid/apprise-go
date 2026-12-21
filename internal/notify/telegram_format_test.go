@@ -129,7 +129,7 @@ func TestTelegramConvertsMarkdownFencedCodeToTelegramHTML(t *testing.T) {
 	if !ok {
 		t.Fatalf("expected text payload, got %#v", payload["text"])
 	}
-	for _, expected := range []string{"<b>Bold</b>", "<i>Italics</i>", "<code>code</code>"} {
+	for _, expected := range []string{"<b>Bold</b>", "<i>Italics</i>", "<pre><code>code\n</code></pre>"} {
 		if !strings.Contains(text, expected) {
 			t.Fatalf("expected %q in Telegram HTML body, got %q", expected, text)
 		}
