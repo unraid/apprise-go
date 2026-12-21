@@ -106,16 +106,21 @@ jobs:
         if: steps.upstream.outputs.changed == 'true'
         run: bash scripts/ci/setup_parity_env.sh
 
-      # The report is written whether or not the suite passes, so a red run
-      # still names the providers and schemas that need porting.
+      # Measure provider and schema drift even when version-specific fixtures
+      # need updating. The PR's parity workflow still runs all fixture checks.
       - name: Measure the gap the new release opens
         if: steps.upstream.outputs.changed == 'true'
-        continue-on-error: true
-        run: bash scripts/ci/run_parity_tests.sh
-
-      - name: Publish gap summary
-        if: steps.upstream.outputs.changed == 'true'
-        run: cat reports/parity_report.md >> "$GITHUB_STEP_SUMMARY"
+        run: |
+          set -euo pipefail
+          # A compatibility failure can still produce a useful report. Require
+          # evidence that the suite ran against the updated reference.
+          go run ./internal/tools/parity_report || test -s reports/parity_report.md
+          if ! jq -e -s 'any(.[]; .Test == "TestPythonVersionMatchesGo" and .Action == "pass")' \
+              reports/parity_report.json >/dev/null; then
+            echo "Parity suite did not validate the new Python reference." >&2
+            exit 1
+          fi
+          cat reports/parity_report.md >> "$GITHUB_STEP_SUMMARY"
 
       - name: Compose pull request body
         if: steps.upstream.outputs.changed == 'true'
