@@ -24,7 +24,7 @@ type TeltonikaTarget struct {
 
 func NewTeltonikaTarget(parsed *ParsedURL) (*TeltonikaTarget, error) {
 	if parsed.User == "" || parsed.Password == "" || !isValidHostname(parsed.Host) {
-		return nil, fmt.Errorf("Teltonika requires a router host, username and password")
+		return nil, fmt.Errorf("missing Teltonika router host, username or password")
 	}
 	modem := strings.TrimSpace(parsed.Query["modem"])
 	if modem != "" && !teltonikaModem.MatchString(modem) {
@@ -97,7 +97,7 @@ func (target *TeltonikaTarget) session() (string, error) {
 	data, _ := result["data"].(map[string]any)
 	token, _ = data["token"].(string)
 	if token == "" || strings.ContainsAny(token, "\r\n") {
-		return "", fmt.Errorf("Teltonika login returned an invalid session token")
+		return "", fmt.Errorf("invalid session token in Teltonika login response")
 	}
 
 	expiry := 300
@@ -141,7 +141,7 @@ func (target *TeltonikaTarget) modemID(token string) (string, error) {
 		}
 	}
 	if modem == "" {
-		return "", fmt.Errorf("Teltonika returned no modem")
+		return "", fmt.Errorf("missing modem in Teltonika response")
 	}
 	if err := target.store.Set("modem", modem, 24*time.Hour); err != nil {
 		return "", err
@@ -177,7 +177,7 @@ func (target *TeltonikaTarget) call(path, token string, payload any) (map[string
 		return nil, err
 	}
 	if result["success"] != true {
-		return nil, fmt.Errorf("Teltonika rejected the request")
+		return nil, fmt.Errorf("request rejected by Teltonika")
 	}
 	return result, nil
 }

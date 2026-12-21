@@ -44,8 +44,8 @@ func NewIPPTarget(parsed *ParsedURL) (*IPPTarget, error) {
 		mode := strings.ToLower(strings.TrimSpace(parsed.Query["mode"]))
 		switch {
 		case mode == "":
-			target.local = !(target.secure || parsed.HasPort || parsed.User != "" || parsed.Password != "" ||
-				strings.Contains(host, ".") || net.ParseIP(host) != nil || strings.EqualFold(host, "localhost"))
+			target.local = !target.secure && !parsed.HasPort && parsed.User == "" && parsed.Password == "" &&
+				!strings.Contains(host, ".") && net.ParseIP(host) == nil && !strings.EqualFold(host, "localhost")
 		case strings.HasPrefix("local", mode):
 			target.local = true
 		case strings.HasPrefix("remote", mode):

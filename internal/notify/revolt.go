@@ -120,7 +120,7 @@ func (r *RevoltTarget) sendMessage(spec RequestSpec) error {
 	for range 2 {
 		if delay := time.Until(r.throttleUntil); delay > 0 {
 			if deadline := currentNotificationDeadline(); !deadline.IsZero() && time.Until(deadline) <= delay {
-				return fmt.Errorf("Stoat rate limit exceeds notification deadline")
+				return fmt.Errorf("notification deadline exceeded by Stoat rate limit")
 			}
 			time.Sleep(delay)
 		}

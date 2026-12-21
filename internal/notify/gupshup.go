@@ -29,7 +29,7 @@ func NewGupshupTarget(parsed *ParsedURL) (*GupshupTarget, error) {
 	from := cmp.Or(parsed.Query["source"], parsed.Query["from"], parsed.Host)
 	sender, ok := normalizePhone(from)
 	if app == "" || key == "" || !ok || strings.ContainsAny(key, "\r\n") {
-		return nil, fmt.Errorf("Gupshup requires an app, API key and sender number")
+		return nil, fmt.Errorf("missing Gupshup app, API key or sender number")
 	}
 	seen := map[int]bool{}
 	var params []gupshupParameter
@@ -100,7 +100,7 @@ func (target *GupshupTarget) Send(body, _ string, notifyType NotifyType) error {
 		}
 		result, err := sendSMSRequest(spec, 0)
 		if err == nil && result["status"] == "error" {
-			return fmt.Errorf("Gupshup rejected the message")
+			return fmt.Errorf("message rejected by Gupshup")
 		}
 		return err
 	})

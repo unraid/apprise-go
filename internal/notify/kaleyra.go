@@ -36,7 +36,7 @@ func NewKaleyraTarget(parsed *ParsedURL) (*KaleyraTarget, error) {
 		}
 	}
 	if sid == "" || apiKey == "" || sender == "" {
-		return nil, fmt.Errorf("Kaleyra requires an account SID, API key and sender")
+		return nil, fmt.Errorf("missing Kaleyra account SID, API key or sender")
 	}
 	host := kaleyraRegions[strings.ToLower(strings.TrimSpace(cmp.Or(parsed.Query["region"], "sg")))]
 	if host == "" {
@@ -145,7 +145,7 @@ func (target *KaleyraTarget) sendBatch(batch []string, body string) error {
 		Error any `json:"error"`
 	}
 	if json.NewDecoder(resp.Body).Decode(&result) == nil && hasServiceError(result.Error) {
-		return fmt.Errorf("Kaleyra rejected the message")
+		return fmt.Errorf("message rejected by Kaleyra")
 	}
 	return nil
 }

@@ -18,7 +18,7 @@ func NewTelesignTarget(parsed *ParsedURL) (*TelesignTarget, error) {
 	user := strings.TrimSpace(parsed.User)
 	key := strings.TrimSpace(cmp.Or(parsed.Query["key"], parsed.Password))
 	if user == "" || key == "" {
-		return nil, fmt.Errorf("Telesign requires a customer ID and API key")
+		return nil, fmt.Errorf("missing Telesign customer ID or API key")
 	}
 	messageType := strings.ToUpper(strings.TrimSpace(cmp.Or(parsed.Query["type"], "ARN")))
 	switch messageType {

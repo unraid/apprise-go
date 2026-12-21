@@ -49,10 +49,11 @@ func NewWAHATarget(parsed *ParsedURL) (Sender, error) {
 	if !isValidHostname(parsed.Host) && net.ParseIP(parsed.Host) == nil {
 		return nil, fmt.Errorf("invalid WAHA hostname")
 	}
-	apiKey := strings.TrimSpace(cmp.Or(parsed.Query["apikey"], parsed.User))
-	if strings.ContainsAny(apiKey, "\r\n") {
+	apiKey := cmp.Or(parsed.Query["apikey"], parsed.User)
+	if strings.TrimLeftFunc(apiKey, unicode.IsSpace) != apiKey || strings.ContainsAny(apiKey, "\r\n") {
 		return nil, fmt.Errorf("invalid WAHA API key")
 	}
+	apiKey = strings.TrimSpace(apiKey)
 	session := cmp.Or(parsed.Query["session"], "default")
 	if strings.ContainsAny(session, "/?#") || strings.ContainsFunc(session, unicode.IsSpace) {
 		return nil, fmt.Errorf("invalid WAHA session")

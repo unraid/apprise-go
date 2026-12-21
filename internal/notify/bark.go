@@ -122,7 +122,7 @@ func NewBarkTarget(target *ParsedURL) (*BarkTarget, error) {
 	id := strings.TrimSpace(target.Query["id"])
 	deleteNotification := parseBool(target.Query["delete"], false)
 	if deleteNotification && id == "" {
-		return nil, fmt.Errorf("Bark delete requires a notification ID")
+		return nil, fmt.Errorf("missing notification ID for Bark delete")
 	}
 
 	// Encryption is off unless an encryption key was explicitly given.

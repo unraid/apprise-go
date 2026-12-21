@@ -13,7 +13,7 @@ import (
 	"time"
 )
 
-const kakaoTokenURL = "https://kauth.kakao.com/oauth/token"
+const kakaoAuthURL = "https://kauth.kakao.com/oauth/token"
 const kakaoMeURL = "https://kapi.kakao.com/v2/api/talk/memo/default/send"
 const kakaoFriendURL = "https://kapi.kakao.com/v1/api/talk/friends/message/default/send"
 
@@ -80,7 +80,7 @@ func (target *KakaoTalkTarget) accessToken() (string, error) {
 	if target.secret != "" {
 		form.Set("client_secret", target.secret)
 	}
-	request := kakaoRequest(kakaoTokenURL, "", form)
+	request := kakaoRequest(kakaoAuthURL, "", form)
 	response, err := request.HTTPRequest()
 	if err != nil {
 		return "", err

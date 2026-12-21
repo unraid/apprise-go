@@ -111,7 +111,7 @@ func (target *baleTarget) post(method, contentType, body string) error {
 			OK *bool `json:"ok"`
 		}
 		if json.NewDecoder(response.Body).Decode(&result) == nil && result.OK != nil && !*result.OK {
-			return fmt.Errorf("Bale refused the notification")
+			return fmt.Errorf("notification refused by Bale")
 		}
 		return nil
 	})

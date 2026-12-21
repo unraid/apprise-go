@@ -109,7 +109,7 @@ func createTaskadeTask(endpoint string, headers map[string]string, task, taskTyp
 			} `json:"item"`
 		}
 		if err := json.NewDecoder(response.Body).Decode(&result); err != nil || len(result.Item) == 0 || result.Item[0].ID == "" {
-			return fmt.Errorf("Taskade did not return a task ID")
+			return fmt.Errorf("missing task ID in Taskade response")
 		}
 		id = result.Item[0].ID
 		return nil

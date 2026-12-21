@@ -104,7 +104,7 @@ func (target *InfobipTarget) sendMessage(recipient, body string) error {
 		for _, message := range result.Messages {
 			switch message.Status.GroupName {
 			case "UNDELIVERABLE", "EXPIRED", "REJECTED":
-				return fmt.Errorf("Infobip message failed: %s", message.Status.GroupName)
+				return fmt.Errorf("message failed at Infobip: %s", message.Status.GroupName)
 			}
 		}
 	}
