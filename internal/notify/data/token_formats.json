@@ -1,4 +1,14 @@
 {
+ "anypush": {
+  "host": {
+   "ignorecase": true,
+   "override_args": [
+    "token"
+   ],
+   "pattern": "^[a-z2-7]{24,52}$",
+   "token": "token"
+  }
+ },
  "atalk": {
   "host": {
    "ignorecase": true,
@@ -79,6 +89,16 @@
    "token": "token"
   }
  },
+ "cm": {
+  "host": {
+   "ignorecase": true,
+   "override_args": [
+    "token"
+   ],
+   "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$",
+   "token": "token"
+  }
+ },
  "dingtalk": {
   "host": {
    "ignorecase": true,
@@ -115,6 +135,16 @@
    "token": "token"
   }
  },
+ "firehydrant": {
+  "host": {
+   "ignorecase": true,
+   "override_args": [
+    "token"
+   ],
+   "pattern": "^[A-Z0-9_.=-]+$",
+   "token": "token"
+  }
+ },
  "flock": {
   "host": {
    "ignorecase": true,
@@ -137,6 +167,27 @@
    ],
    "pattern": "^[a-z0-9_-]+$",
    "token": "token"
+  }
+ },
+ "groundmail": {
+  "user": {
+   "ignorecase": true,
+   "override_args": [
+    "apikey"
+   ],
+   "pattern": "^[A-Z0-9._-]+$",
+   "token": "apikey"
+  }
+ },
+ "gupshup": {
+  "host": {
+   "ignorecase": true,
+   "override_args": [
+    "from",
+    "source"
+   ],
+   "pattern": "^[0-9\\s)(+-]+$",
+   "token": "source"
   }
  },
  "httpsms": {
@@ -167,12 +218,54 @@
    "token": "source"
   }
  },
+ "instagram": {
+  "host": {
+   "ignorecase": true,
+   "override_args": [
+    "token"
+   ],
+   "pattern": "^[a-z0-9_-]+$",
+   "token": "token"
+  }
+ },
  "join": {
   "host": {
    "ignorecase": true,
    "override_args": [],
    "pattern": "^[a-z0-9]{32}$",
    "token": "apikey"
+  }
+ },
+ "kakao": {
+  "host": {
+   "ignorecase": true,
+   "override_args": [],
+   "pattern": "^[a-z0-9]+$",
+   "token": "client_id"
+  },
+  "user": {
+   "ignorecase": true,
+   "override_args": [
+    "secret"
+   ],
+   "pattern": "^[a-z0-9]+$",
+   "token": "client_secret"
+  }
+ },
+ "kakaotalk": {
+  "host": {
+   "ignorecase": true,
+   "override_args": [],
+   "pattern": "^[a-z0-9]+$",
+   "token": "client_id"
+  },
+  "user": {
+   "ignorecase": true,
+   "override_args": [
+    "secret"
+   ],
+   "pattern": "^[a-z0-9]+$",
+   "token": "client_secret"
   }
  },
  "kavenegar": {
@@ -233,6 +326,14 @@
    "override_args": [],
    "pattern": "^[a-zA-Z0-9._-]+$",
    "token": "apikey"
+  }
+ },
+ "max": {
+  "host": {
+   "ignorecase": true,
+   "override_args": [],
+   "pattern": "^[a-z0-9_-]+$",
+   "token": "token"
   }
  },
  "mobilemessage": {
@@ -301,6 +402,24 @@
    ],
    "pattern": "^[a-z0-9]+$",
    "token": "apikey"
+  }
+ },
+ "nextmsg": {
+  "host": {
+   "ignorecase": true,
+   "override_args": [
+    "key"
+   ],
+   "pattern": "^nextmsg_live_[0-9a-f]{48}$",
+   "token": "apikey"
+  }
+ },
+ "notifyapp": {
+  "host": {
+   "ignorecase": true,
+   "override_args": [],
+   "pattern": "^[a-z0-9_-]+$",
+   "token": "device"
   }
  },
  "pingram": {
@@ -472,6 +591,16 @@
    "token": "service_plan_id"
   }
  },
+ "smstunnel": {
+  "host": {
+   "ignorecase": true,
+   "override_args": [
+    "key"
+   ],
+   "pattern": "^[a-z0-9_-]+$",
+   "token": "apikey"
+  }
+ },
  "spike": {
   "host": {
    "ignorecase": true,
@@ -535,12 +664,32 @@
    "token": "access_token"
   }
  },
+ "taskade": {
+  "host": {
+   "ignorecase": true,
+   "override_args": [
+    "token"
+   ],
+   "pattern": "^[a-z0-9_.-]{8,1024}$",
+   "token": "token"
+  }
+ },
  "telnyx": {
   "host": {
    "ignorecase": true,
    "override_args": [],
    "pattern": "^\\+?[0-9\\s)(+-]+$",
    "token": "from_phone"
+  }
+ },
+ "textbee": {
+  "host": {
+   "ignorecase": true,
+   "override_args": [
+    "key"
+   ],
+   "pattern": "^[a-z0-9_-]{1,128}$",
+   "token": "apikey"
   }
  },
  "tgram": {
@@ -612,6 +761,34 @@
    "token": "routing_key"
   }
  },
+ "vikunja": {
+  "user": {
+   "ignorecase": true,
+   "override_args": [
+    "token"
+   ],
+   "pattern": "^[a-z0-9_.-]{8,1024}$",
+   "token": "token"
+  }
+ },
+ "vikunjas": {
+  "user": {
+   "ignorecase": true,
+   "override_args": [
+    "token"
+   ],
+   "pattern": "^[a-z0-9_.-]{8,1024}$",
+   "token": "token"
+  }
+ },
+ "vk": {
+  "host": {
+   "ignorecase": true,
+   "override_args": [],
+   "pattern": "^[a-z0-9._-]{8,512}$",
+   "token": "token"
+  }
+ },
  "vonage": {
   "host": {
    "ignorecase": true,
@@ -664,6 +841,16 @@
    ],
    "pattern": "^[a-z0-9_-]+$",
    "token": "key"
+  }
+ },
+ "whapi": {
+  "host": {
+   "ignorecase": true,
+   "override_args": [
+    "token"
+   ],
+   "pattern": "^[a-z0-9_-]+$",
+   "token": "token"
   }
  },
  "whatsapp": {
