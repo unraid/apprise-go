@@ -164,6 +164,13 @@ func (x *XMLTarget) buildRequest(body, title string, notifyType NotifyType, atta
 	}
 	// Upstream leaves RFC 3986 path characters literal; see pythonQuotePath.
 	u.RawPath = pythonQuotePath(u.Path)
+	if len(x.target.QueryDel) > 0 {
+		params := url.Values{}
+		for key, value := range x.target.QueryDel {
+			params.Set(key, value)
+		}
+		u.RawQuery = params.Encode()
+	}
 
 	headers := map[string]string{
 		"User-Agent":   "Apprise",

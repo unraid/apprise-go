@@ -22,5 +22,11 @@
     "attachments": [
       "%7Brepo%7D/internal/parity/fixtures/report.pdf"
     ]
+  },
+  {
+    "name": "get-params",
+    "url": "xmls://user:pass@example.com/notify?-key=value&-mode=sample",
+    "body": "body",
+    "title": "title"
   }
 ]
