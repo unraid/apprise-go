@@ -221,7 +221,7 @@ func DispatchSendWithInput(
 			}
 			carried := attachments
 			attachIndex := 0
-			if parsed != nil && parsed.Scheme == "tgram" && strings.EqualFold(parsed.Query["content"], "before") {
+			if parsed != nil && isTelegramScheme(parsed.Scheme) && strings.EqualFold(parsed.Query["content"], "before") {
 				attachIndex = len(parts) - 1
 			}
 			if index != attachIndex {
@@ -648,6 +648,9 @@ var targetBuilders = map[string]buildTargetFunc{
 	"notifico": func(parsed *ParsedURL) (Sender, error) {
 		return NewNotificoTarget(parsed)
 	},
+	"notifly": func(parsed *ParsedURL) (Sender, error) {
+		return NewNotiflyTarget(parsed)
+	},
 	"ntfy": func(parsed *ParsedURL) (Sender, error) {
 		return NewNtfyTarget(parsed)
 	},
@@ -942,6 +945,9 @@ var targetBuilders = map[string]buildTargetFunc{
 	},
 	"syslog": func(parsed *ParsedURL) (Sender, error) {
 		return NewSyslogTarget(parsed)
+	},
+	"telegram": func(parsed *ParsedURL) (Sender, error) {
+		return NewTelegramTarget(parsed)
 	},
 	"tgram": func(parsed *ParsedURL) (Sender, error) {
 		return NewTelegramTarget(parsed)

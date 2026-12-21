@@ -46,6 +46,7 @@ var chatSchemas = map[string]struct{}{
 	"matrix":     {},
 	"matrixs":    {},
 	"threema":    {},
+	"telegram":   {},
 	"tgram":      {},
 	"twist":      {},
 	"tweet":      {},

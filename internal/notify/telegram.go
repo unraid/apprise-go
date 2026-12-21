@@ -15,6 +15,10 @@ import (
 
 const telegramAPIBase = "https://api.telegram.org/bot"
 
+func isTelegramScheme(scheme string) bool {
+	return strings.EqualFold(scheme, "tgram") || strings.EqualFold(scheme, "telegram")
+}
+
 type telegramRecipient struct {
 	chatID       string
 	chatIDInt    int64
@@ -812,13 +816,12 @@ func init() {
 					"type":     "string",
 				},
 				"schema": map[string]any{
-					"default":  "tgram",
 					"map_to":   "schema",
 					"name":     "Schema",
 					"private":  false,
 					"required": true,
 					"type":     "choice:string",
-					"values":   []any{"tgram"},
+					"values":   []any{"telegram", "tgram"},
 				},
 				"target_user": map[string]any{
 					"map_to":   "targets",
@@ -846,7 +849,7 @@ func init() {
 			"packages_recommended": []any{},
 			"packages_required":    []any{},
 		},
-		"secure_protocols": []string{"tgram"},
+		"secure_protocols": []string{"tgram", "telegram"},
 		"service_name":     "Telegram",
 		"service_url":      "https://telegram.org/",
 		"setup_url":        "https://appriseit.com/services/telegram/",

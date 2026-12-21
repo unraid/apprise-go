@@ -1,0 +1,35 @@
+[
+  {
+    "name": "workflow-recipients",
+    "requests": [
+      {
+        "body": "{\"name\": \"order-created\", \"to\": {\"subscriberId\": \"alice\"}, \"payload\": {\"title\": \"Order\", \"body\": \"Order placed\", \"type\": \"custom\", \"order\": \"123\"}}",
+        "headers": {
+          "accept": "application/json",
+          "authorization": "ApiKey demo-key",
+          "content-type": "application/json",
+          "idempotency-key": "<volatile>",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://api.notifly.io/v1/events/trigger"
+      },
+      {
+        "body": "{\"name\": \"order-created\", \"to\": {\"subscriberId\": \"bob\"}, \"payload\": {\"title\": \"Order\", \"body\": \"Order placed\", \"type\": \"custom\", \"order\": \"123\"}}",
+        "headers": {
+          "accept": "application/json",
+          "authorization": "ApiKey demo-key",
+          "content-type": "application/json",
+          "idempotency-key": "<volatile>",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://api.notifly.io/v1/events/trigger"
+      }
+    ]
+  },
+  {
+    "name": "no-subscribers",
+    "requests": []
+  }
+]

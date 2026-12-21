@@ -2,7 +2,6 @@ package notify
 
 import (
 	"cmp"
-	"encoding/base64"
 	"encoding/json"
 	"fmt"
 	"net/url"
@@ -41,55 +40,49 @@ type NtfyTarget struct {
 }
 
 func NewNtfyTarget(target *ParsedURL) (*NtfyTarget, error) {
-	mode := NtfyModePrivate
-	if rawMode, ok := target.Query["mode"]; ok && rawMode != "" {
-		switch strings.ToLower(rawMode) {
-		case string(NtfyModeCloud):
-			mode = NtfyModeCloud
-		case string(NtfyModePrivate):
+	pathTopics := splitPath(target.Path)
+	validHost := isValidHostname(strings.TrimSpace(target.Host))
+	user := strings.TrimSpace(target.User)
+	password := target.Password
+
+	mode := NtfyMode(strings.ToLower(strings.TrimSpace(target.Query["mode"])))
+	if mode == "" {
+		mode = NtfyModeCloud
+		if user != "" || password != "" || (validHost && len(pathTopics) != 0) {
 			mode = NtfyModePrivate
 		}
 	}
 
-	topics := splitPath(target.Path)
-	if len(topics) == 0 {
-		mode = NtfyModeCloud
-		if target.Host != "" {
-			topics = []string{target.Host}
+	topics := append(pathTopics, parseDelimitedList(target.Query["to"])...)
+	switch mode {
+	case NtfyModePrivate:
+		if !validHost {
+			return nil, fmt.Errorf("invalid hostname for a private ntfy server")
 		}
+	case NtfyModeCloud:
+		if target.Host != "" && !strings.Contains(strings.ToLower(target.Host), "ntfy.sh") {
+			topics = append(topics, target.Host)
+		}
+	default:
+		return nil, fmt.Errorf("invalid ntfy mode")
 	}
+	topics = sortedUniqueTargets(topics)
 
-	// Private mode addresses a server the caller runs, so the host has to be a
-	// hostname. Cloud mode does not care -- there the authority is a topic, so
-	// the check would be wrong applied to the schema as a whole. It also has to
-	// come after the mode is settled: a URL with no topics falls back to cloud,
-	// and judging it while it still looked private rejected ntfy:// itself.
-	if mode == NtfyModePrivate && !isValidHostname(strings.TrimSpace(target.Host)) {
-		return nil, fmt.Errorf("invalid hostname %q for a private ntfy server", target.Host)
-	}
-
-	includeImage := true
-	if rawImage, ok := target.Query["image"]; ok {
-		includeImage = parseBool(rawImage, true)
-	}
-
-	user := strings.TrimSpace(target.User)
-	password := strings.TrimSpace(target.Password)
+	includeImage := parseBool(target.Query["image"], true)
 	token := strings.TrimSpace(target.Query["token"])
 	authType := strings.ToLower(strings.TrimSpace(target.Query["auth"]))
 	if authType == "" {
-		if token != "" {
+		authType = "basic"
+		if token != "" || (password == "" && strings.HasPrefix(strings.ToLower(user), "tk_") && len(user) > len("tk_")) {
 			authType = "token"
-		} else if user != "" {
-			authType = "basic"
 		}
 	}
-	if authType == "token" && token == "" {
-		if password != "" {
-			token = password
-		} else if user != "" {
-			token = user
-		}
+	switch authType {
+	case "token":
+		token = cmp.Or(token, password, user)
+	case "basic":
+	default:
+		return nil, fmt.Errorf("invalid ntfy authentication type")
 	}
 
 	notifyFormat := normalizeNotifyFormat(targetNotifyFormat(target))
@@ -181,17 +174,13 @@ func (n *NtfyTarget) buildRequest(body, title string, notifyType NotifyType, att
 		headers["Content-Type"] = contentType
 	}
 
-	if n.mode == NtfyModePrivate {
-		if n.authType == "basic" && n.user != "" {
-			pass := n.password
-			if pass == "" {
-				pass = "None"
-			}
-			encoded := base64.StdEncoding.EncodeToString([]byte(n.user + ":" + pass))
-			headers["Authorization"] = "Basic " + encoded
-		} else if n.authType == "token" && n.token != "" {
-			headers["Authorization"] = "Bearer " + n.token
+	if n.authType == "token" {
+		if n.token == "" {
+			return RequestSpec{}, fmt.Errorf("missing ntfy token")
 		}
+		headers["Authorization"] = "Bearer " + n.token
+	} else if n.user != "" || n.password != "" {
+		headers["Authorization"] = basicAuthHeader(n.user, n.password)
 	}
 
 	_ = notifyType

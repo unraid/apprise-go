@@ -89,6 +89,11 @@
    "rejects_nonnumeric": true
   }
  },
+ "telegram": {
+  "topic": {
+   "rejects_nonnumeric": true
+  }
+ },
  "tgram": {
   "topic": {
    "rejects_nonnumeric": true

@@ -1,10 +1,12 @@
-"""Pin notification conversion whitespace against upstream Apprise 2.1.0."""
+"""Pin notification conversion whitespace against pinned upstream Apprise."""
 import argparse
 import json
 from pathlib import Path
 
+from upstream_version import require_pinned_apprise
+
 from apprise import __version__
-from apprise.conversion import html_to_markdown, markdown_to_html
+from apprise.conversion import html_to_markdown, markdown_to_html, text_to_markdown
 
 ROOT = Path(__file__).resolve().parents[3]
 OUTPUT = ROOT / "internal/notify/testdata/format_conversion.json"
@@ -40,12 +42,14 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
-    if __version__ != "2.1.0":
-        raise SystemExit("requires pinned Apprise 2.1.0")
+    require_pinned_apprise(__version__)
     cases = []
     for source, target, converter, inputs in [
         ("markdown", "html", markdown_to_html, MARKDOWN),
         ("html", "markdown", html_to_markdown, HTML),
+        ("text", "markdown", text_to_markdown, [
+            ("plain_angle_brackets", "<https://example.com> <div> &amp;"),
+        ]),
     ]:
         for name, text in inputs:
             cases.append(dict(name=source+"/"+name, source=source, target=target,

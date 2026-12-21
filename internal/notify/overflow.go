@@ -101,7 +101,7 @@ func ApplyOverflowForURLWithInput(target *ParsedURL, mode, format, inputFormat, 
 	// A Telegram Rich Message template defines its own structure -- body and
 	// title are only substitution tokens for it, so upstream's gen_calls
 	// hands them over untouched: no conversion, no fold, no split.
-	if target != nil && strings.EqualFold(schema, "tgram") &&
+	if target != nil && isTelegramScheme(schema) &&
 		strings.TrimSpace(target.Query["template"]) != "" {
 		return []MessagePart{{Title: title, Body: body}}
 	}
@@ -630,6 +630,7 @@ var overflowLimitsBySchema = map[string]overflowLimits{
 	"nctalks":       {bodyMax: 32000, titleMax: 255, lineMax: 0, amalgamateTitle: true, buffer: 0, countThreshold: 130, maxCountWidth: 12, format: "text"},
 	"nexmo":         {bodyMax: 160, titleMax: 0, lineMax: 0, amalgamateTitle: false, buffer: 0, countThreshold: 130, maxCountWidth: 12, format: "text"},
 	"notica":        {bodyMax: 32768, titleMax: 0, lineMax: 0, amalgamateTitle: false, buffer: 0, countThreshold: 130, maxCountWidth: 12, format: "text"},
+	"notifly":       {bodyMax: 32768, titleMax: 250, lineMax: 0, amalgamateTitle: false, buffer: 0, countThreshold: 130, maxCountWidth: 12, format: "text"},
 	"noticas":       {bodyMax: 32768, titleMax: 0, lineMax: 0, amalgamateTitle: false, buffer: 0, countThreshold: 130, maxCountWidth: 12, format: "text"},
 	"notifiarr":     {bodyMax: 32768, titleMax: 250, lineMax: 0, amalgamateTitle: false, buffer: 0, countThreshold: 130, maxCountWidth: 12, format: "text"},
 	"notifico":      {bodyMax: 512, titleMax: 0, lineMax: 0, amalgamateTitle: false, buffer: 0, countThreshold: 130, maxCountWidth: 12, format: "text"},
@@ -715,6 +716,7 @@ var overflowLimitsBySchema = map[string]overflowLimits{
 	"synologys":     {bodyMax: 32768, titleMax: 0, lineMax: 0, amalgamateTitle: false, buffer: 0, countThreshold: 130, maxCountWidth: 12, format: "text"},
 	"syslog":        {bodyMax: 32768, titleMax: 250, lineMax: 0, amalgamateTitle: false, buffer: 0, countThreshold: 130, maxCountWidth: 12, format: "text"},
 	"telnyx":        {bodyMax: 160, titleMax: 0, lineMax: 0, amalgamateTitle: false, buffer: 0, countThreshold: 130, maxCountWidth: 12, format: "text"},
+	"telegram":      {bodyMax: 4096, titleMax: 0, lineMax: 0, amalgamateTitle: false, buffer: 0, countThreshold: 130, maxCountWidth: 12, format: "html"},
 	"tgram":         {bodyMax: 4096, titleMax: 0, lineMax: 0, amalgamateTitle: false, buffer: 0, countThreshold: 130, maxCountWidth: 12, format: "html"},
 	"threema":       {bodyMax: 3500, titleMax: 0, lineMax: 0, amalgamateTitle: false, buffer: 0, countThreshold: 130, maxCountWidth: 12, format: "text"},
 	"toot":          {bodyMax: -1, titleMax: 0, lineMax: 0, amalgamateTitle: false, buffer: 0, countThreshold: 130, maxCountWidth: 12, format: "text"},

@@ -864,6 +864,11 @@
   "rejects_empty": true,
   "rejects_invalid": true
  },
+ "telegram": {
+  "rejects_bad_port": false,
+  "rejects_empty": true,
+  "rejects_invalid": false
+ },
  "telnyx": {
   "rejects_bad_port": false,
   "rejects_empty": true,

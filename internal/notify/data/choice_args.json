@@ -1217,6 +1217,15 @@
    ]
   }
  },
+ "telegram": {
+  "content": {
+   "aliases": [],
+   "values": [
+    "before",
+    "after"
+   ]
+  }
+ },
  "tgram": {
   "content": {
    "aliases": [],

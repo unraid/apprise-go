@@ -37,7 +37,7 @@
         "body": "{\"notifications\": [{\"tokens\": [\"token\"], \"platform\": 3, \"message\": \"Body\"}]}",
         "headers": {
           "accept": "*/*",
-          "authorization": "Basic dXNlcjpOb25l",
+          "authorization": "Basic dXNlcjo=",
           "content-type": "application/json",
           "user-agent": "Apprise"
         },

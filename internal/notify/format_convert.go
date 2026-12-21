@@ -64,9 +64,8 @@ func markdownToHTML(content string) string {
 		return ""
 	}
 
-	// Match Python-Markdown notification defaults: tables and hard breaks.
-	// Fenced blocks and typographic punctuation are not enabled upstream.
-	extensions := parser.NoIntraEmphasis | parser.Tables | parser.HardLineBreak
+	// Match Python-Markdown notification defaults.
+	extensions := parser.NoIntraEmphasis | parser.Tables | parser.HardLineBreak | parser.FencedCode
 	mdParser := parser.NewWithExtensions(extensions)
 	mdParser.RegisterInline('`', notificationCodeSpan)
 	renderer := html.NewRenderer(html.RendererOptions{
@@ -122,7 +121,7 @@ func ConvertMessageFormat(content, inputFormat, outputFormat string) (string, er
 	return content, nil
 }
 
-var commonmarkTextEscapes = regexp.MustCompile("[\\\\_*\\[\\]()~`>#+=|{}.!-]|&(?:#?[0-9A-Za-z]{1,32};)")
+var commonmarkTextEscapes = regexp.MustCompile("[\\\\_*\\[\\]()~`<>#+=|{}.!-]|&(?:#?[0-9A-Za-z]{1,32};)")
 
 func isSupportedNotifyFormat(format string) bool {
 	switch format {
@@ -284,8 +283,7 @@ func expandMarkdownTabs(content string) string {
 	return out.String()
 }
 
-// The Markdown library treats three backticks as a fenced block even when
-// that extension is disabled. Python-Markdown handles them as an inline span.
+// Match Python-Markdown code span whitespace after fenced blocks are parsed.
 func notificationCodeSpan(_ *parser.Parser, data []byte, offset int) (int, ast.Node) {
 	data = data[offset:]
 	width := 0

@@ -6,6 +6,12 @@
     "title": "apprise parity"
   },
   {
+    "name": "telegram-alias",
+    "url": "telegram://123456:abcdef/12345",
+    "body": "hello from python",
+    "title": "apprise parity"
+  },
+  {
     "name": "attachment-image",
     "url": "tgram://123456%3Aabcdef/12345",
     "body": "body",

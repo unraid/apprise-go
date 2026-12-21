@@ -1,5 +1,23 @@
 [
   {
+    "name": "cloud-bearer-token",
+    "url": "ntfys://topic?mode=cloud&token=tk_example&image=no",
+    "body": "body",
+    "title": "title"
+  },
+  {
+    "name": "cloud-basic-auth",
+    "url": "ntfys://user@topic?mode=cloud&auth=basic&image=no",
+    "body": "body",
+    "title": "title"
+  },
+  {
+    "name": "login-selects-private-server",
+    "url": "ntfys://tk_example@private.example?to=topic&image=no",
+    "body": "body",
+    "title": "title"
+  },
+  {
     "name": "cloud-default",
     "url": "ntfy://topic?image=no",
     "body": "hello from python",

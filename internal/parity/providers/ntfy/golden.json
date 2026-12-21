@@ -1,5 +1,53 @@
 [
   {
+    "name": "cloud-bearer-token",
+    "requests": [
+      {
+        "body": "{\"topic\": \"topic\", \"title\": \"title\", \"message\": \"body\"}",
+        "headers": {
+          "accept": "*/*",
+          "authorization": "Bearer tk_example",
+          "content-type": "application/json",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://ntfy.sh/"
+      }
+    ]
+  },
+  {
+    "name": "cloud-basic-auth",
+    "requests": [
+      {
+        "body": "{\"topic\": \"topic\", \"title\": \"title\", \"message\": \"body\"}",
+        "headers": {
+          "accept": "*/*",
+          "authorization": "Basic dXNlcjo=",
+          "content-type": "application/json",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://ntfy.sh/"
+      }
+    ]
+  },
+  {
+    "name": "login-selects-private-server",
+    "requests": [
+      {
+        "body": "{\"topic\": \"topic\", \"title\": \"title\", \"message\": \"body\"}",
+        "headers": {
+          "accept": "*/*",
+          "authorization": "Bearer tk_example",
+          "content-type": "application/json",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://private.example/"
+      }
+    ]
+  },
+  {
     "name": "cloud-default",
     "requests": [
       {

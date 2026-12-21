@@ -710,7 +710,10 @@ def capture_request(url, body, title, notify_type, body_format=None, attach=None
         response = requests.Response()
         response.status_code = 200
         hostname = parsed.hostname or ""
-        if hostname == "api.simplepu.sh" and parsed.path == "/v1/user":
+        if hostname == "api.notifly.io" and parsed.path == "/v1/events/trigger":
+            response.status_code = 201
+            response._content = b'{"data":{"acknowledged":true,"status":"processed"}}'
+        elif hostname == "api.simplepu.sh" and parsed.path == "/v1/user":
             response._content = b'{"passwordSalt":"account-salt"}'
         elif hostname == "api.simplepu.sh" and parsed.path == "/v1/org/integration/keys":
             response._content = b'{"scopes":["send"],"enabled":true,"adminPubkeyB64":"AerU8GDWMVAxAcpQ88ahb7m9EYA4tcfGPXJC9BCq5FI=","wrappedKeys":[{"version":1,"blob":"AAECAwQFBgcICQoLDA0ODxAREhMUFRYXWxla8h7qzwxygjDwKeivC0WidcuECuOTsRO4F9p1yETzfCJfL2TJjk9J12Rabt9U"}]}'

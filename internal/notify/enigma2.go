@@ -16,7 +16,6 @@ type Enigma2Target struct {
 	secure   bool
 	user     string
 	password string
-	hasPass  bool
 	fullpath string
 	timeout  int
 	headers  map[string]string
@@ -56,7 +55,6 @@ func NewEnigma2Target(target *ParsedURL) (*Enigma2Target, error) {
 		secure:   secure,
 		user:     target.User,
 		password: target.Password,
-		hasPass:  target.HasPassword,
 		fullpath: fullpath,
 		timeout:  timeout,
 		headers:  headers,
@@ -78,12 +76,8 @@ func (e *Enigma2Target) BuildRequest(body, title string, notifyType NotifyType) 
 	for key, value := range e.headers {
 		headers[key] = value
 	}
-	if e.user != "" {
-		password := e.password
-		if !e.hasPass {
-			password = "None"
-		}
-		headers["Authorization"] = basicAuthHeader(e.user, password)
+	if e.user != "" || e.password != "" {
+		headers["Authorization"] = basicAuthHeader(e.user, e.password)
 	}
 
 	return RequestSpec{

@@ -525,6 +525,14 @@
    "token": "access_token"
   }
  },
+ "telegram": {
+  "host": {
+   "ignorecase": true,
+   "override_args": [],
+   "pattern": "^(bot)?(?P<key>[0-9]+:[a-z0-9_-]+)$",
+   "token": "bot_token"
+  }
+ },
  "telnyx": {
   "host": {
    "ignorecase": true,

@@ -159,8 +159,16 @@ func init() {
 					"type":     "string",
 				},
 			},
-			"templates": []any{"{schema}://{host}/{token}", "{schema}://{host}:{port}/{token}", "{schema}://:{password}@{host}/{token}", "{schema}://:{password}@{host}:{port}/{token}", "{schema}://{user}@{host}/{token}", "{schema}://{user}@{host}:{port}/{token}", "{schema}://{user}:{password}@{host}/{token}", "{schema}://{user}:{password}@{host}:{port}/{token}"},
+			"templates": []any{"{schema}://{host}/{token}", "{schema}://{host}:{port}/{token}", "{schema}://:{password}@{host}/{token}", "{schema}://:{password}@{host}:{port}/{token}", "{schema}://{user}@{host}/{token}", "{schema}://{user}@{host}:{port}/{token}", "{schema}://{user}:{password}@{host}/{token}", "{schema}://{user}:{password}@{host}:{port}/{token}", "{schema}://{user}:{password}@{host}:{port}{path}{token}"},
 			"tokens": map[string]any{
+				"path": map[string]any{
+					"default":  "/",
+					"map_to":   "fullpath",
+					"name":     "Path",
+					"private":  false,
+					"required": false,
+					"type":     "string",
+				},
 				"host": map[string]any{
 					"map_to":   "host",
 					"name":     "Hostname",

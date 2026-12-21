@@ -40,7 +40,7 @@ func applyDialectOverflow(parsed *ParsedURL, mode, format, inputFormat string, p
 		return parts
 	}
 	convert := dialectFor(parsed.Scheme, format)
-	if parsed.Scheme == "tgram" && parsed.Query["template"] == "" {
+	if isTelegramScheme(parsed.Scheme) && parsed.Query["template"] == "" {
 		switch format {
 		case "markdown":
 			strict := telegramMarkdownMode(parsed.Query["mdv"]) == "MarkdownV2"

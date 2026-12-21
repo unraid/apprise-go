@@ -14,6 +14,18 @@
     "type": "success"
   },
   {
+    "name": "basic-auth-empty-password",
+    "url": "json://example-user@example.com/notify",
+    "body": "body",
+    "title": "title"
+  },
+  {
+    "name": "basic-auth-empty-user",
+    "url": "json://:example-password@example.com/notify",
+    "body": "body",
+    "title": "title"
+  },
+  {
     "name": "jsons-default",
     "url": "jsons://example.com/notify",
     "body": "hello from python",

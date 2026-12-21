@@ -271,7 +271,7 @@ func (b *BarkTarget) buildRequestForTarget(deviceKey, body, title string, notify
 		"Accept":       "*/*",
 		"Content-Type": "application/json; charset=utf-8",
 	}
-	if b.user != "" {
+	if b.user != "" || b.password != "" {
 		headers["Authorization"] = basicAuthHeader(b.user, b.password)
 	}
 

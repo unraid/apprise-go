@@ -1,7 +1,6 @@
 package notify
 
 import (
-	"encoding/base64"
 	"encoding/json"
 	"fmt"
 	"net/http"
@@ -54,12 +53,8 @@ func NewGorushTarget(p *ParsedURL) (*GorushTarget, error) {
 		scheme = "https"
 	}
 	t.endpoint = scheme + "://" + host + "/api/push"
-	if p.User != "" {
-		password := p.Password
-		if !p.HasPassword {
-			password = "None"
-		}
-		t.authorization = "Basic " + base64.StdEncoding.EncodeToString([]byte(p.User+":"+password))
+	if p.User != "" || p.Password != "" {
+		t.authorization = basicAuthHeader(p.User, p.Password)
 	}
 	return t, nil
 }

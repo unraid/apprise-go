@@ -18,7 +18,6 @@ type SignalTarget struct {
 	secure   bool
 	user     string
 	password string
-	hasPass  bool
 	source   string
 	targets  []string
 	batch    bool
@@ -82,7 +81,6 @@ func NewSignalTarget(target *ParsedURL) (*SignalTarget, error) {
 		secure:   target.Scheme == "signals",
 		user:     strings.TrimSpace(target.User),
 		password: target.Password,
-		hasPass:  target.HasPassword,
 		source:   source,
 		targets:  targets,
 		batch:    parseBoolWithDefault(target.Query["batch"], false),
@@ -136,12 +134,8 @@ func (s *SignalTarget) buildRequest(body, title string, notifyType NotifyType, a
 		"Accept":       "*/*",
 		"Content-Type": "application/json",
 	}
-	if s.user != "" {
-		password := s.password
-		if !s.hasPass {
-			password = "None"
-		}
-		headers["Authorization"] = basicAuthHeader(s.user, password)
+	if s.user != "" || s.password != "" {
+		headers["Authorization"] = basicAuthHeader(s.user, s.password)
 	}
 
 	return RequestSpec{
@@ -204,12 +198,8 @@ func (s *SignalTarget) SendWithAttachments(body, title string, notifyType Notify
 			"Accept":       "*/*",
 			"Content-Type": "application/json",
 		}
-		if s.user != "" {
-			password := s.password
-			if !s.hasPass {
-				password = "None"
-			}
-			headers["Authorization"] = basicAuthHeader(s.user, password)
+		if s.user != "" || s.password != "" {
+			headers["Authorization"] = basicAuthHeader(s.user, s.password)
 		}
 
 		spec := RequestSpec{

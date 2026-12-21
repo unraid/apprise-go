@@ -195,12 +195,8 @@ func (f *FormTarget) buildRequest(body, title string, notifyType NotifyType, att
 	for key, value := range f.headers {
 		headers[key] = value
 	}
-	if f.target.User != "" {
-		password := f.target.Password
-		if !f.target.HasPassword {
-			password = "None"
-		}
-		headers["Authorization"] = basicAuthHeader(f.target.User, password)
+	if f.target.User != "" || f.target.Password != "" {
+		headers["Authorization"] = basicAuthHeader(f.target.User, f.target.Password)
 	}
 
 	return RequestSpec{
@@ -364,8 +360,16 @@ func init() {
 					"type":     "string",
 				},
 			},
-			"templates": []any{"{schema}://{host}", "{schema}://{host}:{port}", "{schema}://{user}@{host}", "{schema}://{user}@{host}:{port}", "{schema}://{user}:{password}@{host}", "{schema}://{user}:{password}@{host}:{port}"},
+			"templates": []any{"{schema}://{host}", "{schema}://{host}:{port}", "{schema}://{user}@{host}", "{schema}://{user}@{host}:{port}", "{schema}://{user}:{password}@{host}", "{schema}://{user}:{password}@{host}:{port}", "{schema}://{user}:{password}@{host}:{port}{path}"},
 			"tokens": map[string]any{
+				"path": map[string]any{
+					"default":  "/",
+					"map_to":   "fullpath",
+					"name":     "Path",
+					"private":  false,
+					"required": false,
+					"type":     "string",
+				},
 				"host": map[string]any{
 					"map_to":   "host",
 					"name":     "Hostname",

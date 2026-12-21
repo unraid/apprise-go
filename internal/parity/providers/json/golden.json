@@ -32,6 +32,38 @@
     ]
   },
   {
+    "name": "basic-auth-empty-password",
+    "requests": [
+      {
+        "body": "{\"version\": \"1.0\", \"title\": \"title\", \"message\": \"body\", \"attachments\": [], \"type\": \"info\"}",
+        "headers": {
+          "accept": "*/*",
+          "authorization": "Basic ZXhhbXBsZS11c2VyOg==",
+          "content-type": "application/json",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "http://example.com/notify"
+      }
+    ]
+  },
+  {
+    "name": "basic-auth-empty-user",
+    "requests": [
+      {
+        "body": "{\"version\": \"1.0\", \"title\": \"title\", \"message\": \"body\", \"attachments\": [], \"type\": \"info\"}",
+        "headers": {
+          "accept": "*/*",
+          "authorization": "Basic OmV4YW1wbGUtcGFzc3dvcmQ=",
+          "content-type": "application/json",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "http://example.com/notify"
+      }
+    ]
+  },
+  {
     "name": "jsons-default",
     "requests": [
       {

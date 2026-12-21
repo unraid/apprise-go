@@ -94,12 +94,8 @@ func (s *SynologyTarget) BuildRequest(body, title string, notifyType NotifyType)
 	for key, value := range s.headers {
 		headers[key] = value
 	}
-	if s.user != "" {
-		pass := s.password
-		if pass == "" {
-			pass = "None"
-		}
-		headers["Authorization"] = basicAuthHeader(s.user, pass)
+	if s.user != "" || s.password != "" {
+		headers["Authorization"] = basicAuthHeader(s.user, s.password)
 	}
 
 	_ = notifyType

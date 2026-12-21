@@ -173,12 +173,8 @@ func (x *XMLTarget) buildRequest(body, title string, notifyType NotifyType, atta
 	for key, value := range x.headers {
 		headers[key] = value
 	}
-	if x.target.User != "" {
-		password := x.target.Password
-		if !x.target.HasPassword {
-			password = "None"
-		}
-		headers["Authorization"] = basicAuthHeader(x.target.User, password)
+	if x.target.User != "" || x.target.Password != "" {
+		headers["Authorization"] = basicAuthHeader(x.target.User, x.target.Password)
 	}
 
 	return RequestSpec{
