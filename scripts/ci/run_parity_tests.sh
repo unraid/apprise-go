@@ -28,5 +28,6 @@ APPRISE_ASSET_ROOT="${APPRISE_ASSET_ROOT:-${parity_asset_root}}" \
 go test ./internal/notify -run '^(TestAttachmentRequestParity|TestTelegramReportedSpacingParity)$' -count=1 -v
 
 # Exercise every HTTP schema option as well as the curated provider cases.
+# Use the report's suite budget for the expanded Python capture matrix.
 go test ./internal/parity -tags=e2e -run '^TestE2E' -count=1 \
-  -timeout="${APPRISE_PARITY_TIMEOUT:-30m}"
+  -timeout="${APPRISE_PARITY_TIMEOUT:-45m}"
