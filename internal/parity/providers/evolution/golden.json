@@ -6,6 +6,7 @@
         "body": "{\"number\": \"15551234567\", \"text\": \"apprise parity\\r\\nhello from python\"}",
         "headers": {
           "accept": "*/*",
+          "apikey": "apikey123",
           "content-type": "application/json",
           "user-agent": "Apprise"
         },
@@ -21,6 +22,7 @@
         "body": "{\"number\": \"15551234567\", \"text\": \"body\"}",
         "headers": {
           "accept": "*/*",
+          "apikey": "apikey123",
           "content-type": "application/json",
           "user-agent": "Apprise"
         },
@@ -31,6 +33,7 @@
         "body": "{\"number\": \"15559876543\", \"text\": \"body\"}",
         "headers": {
           "accept": "*/*",
+          "apikey": "apikey123",
           "content-type": "application/json",
           "user-agent": "Apprise"
         },
@@ -46,6 +49,7 @@
         "body": "{\"number\": \"15551234567\", \"text\": \"<b>over</b><br />\\r\\n<b>bold</b> and <a href='https://example.com'>a link</a> plus <code>code</code>. <b>bold</b> and <a href='https://example.com'>a link</a> plus <code>code</code>. <b>bold</b> and <a href='https://example.com'>a link</a> plus <code>code</code>. <b>bold</b> and <a href='https://example.com'>a link</a> plus <code>code</code>. <b>bold</b> and <a href='https://example.com'>a link</a> plus <code>code</code>. <b>bold</b> and <a href='https://example.com'>a link</a> plus <code>code</code>. <b>bold</b> and <a href='https://example.com'>a link</a> plus <code>code</code>. <b>bold</b> and <a href='https://example.com'>a link</a> plus <code>code</code>. <b>bold</b> and <a href='https://example.com'>a link</a> plus <code>code</code>. <b>bold</b> and <a href='https://example.com'>a link</a> plus <code>code</code>. <b>bold</b> and <a href='https://example.com'>a link</a> plus <code>code</code>. <b>bold</b> and <a href='https://example.com'>a link</a> plus <code>code</code>. <b>bold</b> and <a href='https://example.com'>a link</a> plus <code>code</code>. <b>bold</b> and <a href='https://example.com'>a link</a> plus <code>code</code>. <b>bold</b> and <a href='https://example.com'>a link</a> plus <code>code</code>. <b>bold</b> and <a href='https://example.com'>a link</a> plus <code>code</code>. <b>bold</b> and <a href='https://example.com'>a link</a> plus <code>code</code>. <b>bold</b> and <a href='https://example.com'>a link</a> plus <code>code</code>. <b>bold</b> and <a href='https://example.com'>a link</a> plus <code>code</code>. <b>bold</b> and <a href='https://example.com'>a link</a> plus <code>code</code>. <b>bold</b> and <a href='https://example.com'>a link</a> plus <code>code</code>. <b>bold</b> and <a href='https://example.com'>a link</a> plus <code>code</code>. <b>bold</b> and <a href='https://example.com'>a link</a> plus <code>code</code>. <b>bold</b> and <a href='https://example.com'>a link</a> plus <code>code</code>. <b>bold</b> and <a href='https://example.com'>a link</a> plus <code>code</code>. <b>bold</b> and <a href='https://example.com'>a link</a> plus <code>code</code>. <b>bold</b> and <a href='https://example.com'>a link</a> plus <code>code</code>. <b>bold</b> and <a href='https://example.com'>a link</a> plus <code>code</code>. <b>bold</b> and <a href='https://example.com'>a link</a> plus <code>code</code>. <b>bold</b> and <a href='https://example.com'>a link</a> plus <code>code</code>. <b>bold</b> and <a href='https://example.com'>a link</a> plus <code>code</code>. <b>bold</b> and <a href='https://example.com'>a link</a> plus <code>code</code>. <b>bold</b> and <a href='https://example.com'>a link</a> plus <code>code</code>. <b>bold</b> and <a href='https://example.com'>a link</a> plus <code>code</code>. <b>bold</b> and <a href='https://example.com'>a link</a> plus <code>code</code>. <b>bold</b> and <a href='https://example.com'>a link</a> plus <code>code</code>. <b>bold</b> and <a href='https://example.com'>a link</a> plus <code>code</code>. <b>bold</b> and <a href='https://example.com'>a link</a> plus <code>code</code>. <b>bold</b> and <a href='https://example.com'>a link</a> plus <code>code</code>. <b>bold</b> and <a href='https://example.com'>a link</a> plus <code>code</code>.\"}",
         "headers": {
           "accept": "*/*",
+          "apikey": "apikey123",
           "content-type": "application/json",
           "user-agent": "Apprise"
         },
@@ -61,6 +65,7 @@
         "body": "{\"number\": \"15551234567\", \"text\": \"*over*\\n*bold* and link (https://example.com) plus ```code```. *bold* and link (https://example.com) plus ```code```. *bold* and link (https://example.com) plus ```code```. *bold* and link (https://example.com) plus ```code```. *bold* and link (https://example.com) plus ```code```. *bold* and link (https://example.com) plus ```code```. *bold* and link (https://example.com) plus ```code```. *bold* and link (https://example.com) plus ```code```. *bold* and link (https://example.com) plus ```code```. *bold* and link (https://example.com) plus ```code```. *bold* and link (https://example.com) plus ```code```. *bold* and link (https://example.com) plus ```code```. *bold* and link (https://example.com) plus ```code```. *bold* and link (https://example.com) plus ```code```. *bold* and link (https://example.com) plus ```code```. *bold* and link (https://example.com) plus ```code```. *bold* and link (https://example.com) plus ```code```. *bold* and link (https://example.com) plus ```code```. *bold* and link (https://example.com) plus ```code```. *bold* and link (https://example.com) plus ```code```. *bold* and link (https://example.com) plus ```code```. *bold* and link (https://example.com) plus ```code```. *bold* and link (https://example.com) plus ```code```. *bold* and link (https://example.com) plus ```code```. *bold* and link (https://example.com) plus ```code```. *bold* and link (https://example.com) plus ```code```. *bold* and link (https://example.com) plus ```code```. *bold* and link (https://example.com) plus ```code```. *bold* and link (https://example.com) plus ```code```. *bold* and link (https://example.com) plus ```code```.\"}",
         "headers": {
           "accept": "*/*",
+          "apikey": "apikey123",
           "content-type": "application/json",
           "user-agent": "Apprise"
         },
@@ -76,6 +81,7 @@
         "body": "{\"number\": \"14051231234\", \"text\": \"*Title*\\n*Heading*\\n*Bold* link (https://example.com/a_(x%29) & ```code```\"}",
         "headers": {
           "accept": "*/*",
+          "apikey": "apikey",
           "content-type": "application/json",
           "user-agent": "Apprise"
         },
