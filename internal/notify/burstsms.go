@@ -1,6 +1,7 @@
 package notify
 
 import (
+	"cmp"
 	"fmt"
 	"net/url"
 	"strconv"
@@ -29,8 +30,8 @@ type BurstSMSTarget struct {
 }
 
 func NewBurstSMSTarget(target *ParsedURL) (*BurstSMSTarget, error) {
-	apiKey := strings.TrimSpace(target.User)
-	secret := target.Password
+	apiKey := strings.TrimSpace(cmp.Or(target.Query["key"], target.User))
+	secret := cmp.Or(target.Query["secret"], target.Password)
 	if apiKey == "" || secret == "" {
 		return nil, fmt.Errorf("missing credentials")
 	}
@@ -166,222 +167,8 @@ func (b *BurstSMSTarget) buildPayload(message string, recipients []string) url.V
 	payload.Set("message", message)
 	payload.Set("from", b.source)
 	payload.Set("to", strings.Join(recipients, ","))
+	if b.validity != 0 {
+		payload.Set("validity", strconv.Itoa(b.validity))
+	}
 	return payload
-}
-
-func init() {
-	RegisterSchemaEntryOrdered(123, SchemaEntry{
-		"attachment_support": false,
-		"category":           "native",
-		"details": map[string]any{
-			"args": map[string]any{
-				"batch": map[string]any{
-					"default":  false,
-					"map_to":   "batch",
-					"name":     "Batch Mode",
-					"private":  false,
-					"required": false,
-					"type":     "bool",
-				},
-				"country": map[string]any{
-					"default":  "us",
-					"map_to":   "country",
-					"name":     "Country",
-					"private":  false,
-					"required": false,
-					"type":     "choice:string",
-					"values":   []any{"au", "nz", "gb", "us"},
-				},
-				"cto": map[string]any{
-					"default":  4,
-					"map_to":   "cto",
-					"name":     "Socket Connect Timeout",
-					"private":  false,
-					"required": false,
-					"type":     "float",
-				},
-				"emojis": map[string]any{
-					"default":  false,
-					"map_to":   "emojis",
-					"name":     "Interpret Emojis",
-					"private":  false,
-					"required": false,
-					"type":     "bool",
-				},
-				"format": map[string]any{
-					"default":   "text",
-					"map_to":    "format",
-					"name":      "Notify Format",
-					"private":   false,
-					"required":  false,
-					"supported": []any{"text"},
-					"type":      "choice:string",
-					"values":    []any{"html", "markdown", "text"},
-				},
-				"from": map[string]any{
-					"alias_of": "sender_id",
-				},
-				"key": map[string]any{
-					"alias_of": "apikey",
-				},
-				"optional": map[string]any{
-					"default":  false,
-					"map_to":   "optional",
-					"name":     "Optional Service",
-					"private":  false,
-					"required": false,
-					"type":     "bool",
-				},
-				"overflow": map[string]any{
-					"default":  "upstream",
-					"map_to":   "overflow",
-					"name":     "Overflow Mode",
-					"private":  false,
-					"required": false,
-					"type":     "choice:string",
-					"values":   []any{"split", "truncate", "upstream"},
-				},
-				"redirect": map[string]any{
-					"default":  true,
-					"map_to":   "redirect",
-					"name":     "Follow Redirects",
-					"private":  false,
-					"required": false,
-					"type":     "bool",
-				},
-				"retry": map[string]any{
-					"default":  0,
-					"map_to":   "retry",
-					"max":      10,
-					"min":      0,
-					"name":     "Service Retry",
-					"private":  false,
-					"required": false,
-					"type":     "int",
-				},
-				"rto": map[string]any{
-					"default":  4,
-					"map_to":   "rto",
-					"name":     "Socket Read Timeout",
-					"private":  false,
-					"required": false,
-					"type":     "float",
-				},
-				"secret": map[string]any{
-					"alias_of": "secret",
-				},
-				"store": map[string]any{
-					"default":  true,
-					"map_to":   "store",
-					"name":     "Persistent Storage",
-					"private":  false,
-					"required": false,
-					"type":     "bool",
-				},
-				"to": map[string]any{
-					"alias_of": "targets",
-					"delim":    []any{",", " "},
-				},
-				"tz": map[string]any{
-					"default":  nil,
-					"map_to":   "tz",
-					"name":     "Timezone",
-					"private":  false,
-					"required": false,
-					"type":     "string",
-				},
-				"validity": map[string]any{
-					"default":  0,
-					"map_to":   "validity",
-					"name":     "validity",
-					"private":  false,
-					"required": false,
-					"type":     "int",
-				},
-				"verify": map[string]any{
-					"default":  true,
-					"map_to":   "verify",
-					"name":     "Verify SSL",
-					"private":  false,
-					"required": false,
-					"type":     "bool",
-				},
-				"wait": map[string]any{
-					"default":  0,
-					"map_to":   "wait",
-					"max":      20,
-					"min":      0,
-					"name":     "Inter-Retry Wait",
-					"private":  false,
-					"required": false,
-					"type":     "float",
-				},
-			},
-			"kwargs":    map[string]any{},
-			"templates": []any{"{schema}://{apikey}:{secret}@{sender_id}/{targets}"},
-			"tokens": map[string]any{
-				"apikey": map[string]any{
-					"map_to":   "apikey",
-					"name":     "API Key",
-					"private":  true,
-					"regex":    []any{"^[a-z0-9]+$", "i"},
-					"required": true,
-					"type":     "string",
-				},
-				"schema": map[string]any{
-					"default":  "burstsms",
-					"map_to":   "schema",
-					"name":     "Schema",
-					"private":  false,
-					"required": true,
-					"type":     "choice:string",
-					"values":   []any{"burstsms"},
-				},
-				"secret": map[string]any{
-					"map_to":   "secret",
-					"name":     "API Secret",
-					"private":  true,
-					"regex":    []any{"^[a-z0-9]+$", "i"},
-					"required": true,
-					"type":     "string",
-				},
-				"sender_id": map[string]any{
-					"map_to":   "source",
-					"name":     "Sender ID",
-					"private":  false,
-					"required": true,
-					"type":     "string",
-				},
-				"target_phone": map[string]any{
-					"map_to":   "targets",
-					"name":     "Target Phone No",
-					"prefix":   "+",
-					"private":  false,
-					"regex":    []any{"^[0-9\\s)(+-]+$", "i"},
-					"required": false,
-					"type":     "string",
-				},
-				"targets": map[string]any{
-					"delim":    []any{"/"},
-					"group":    []any{"target_phone"},
-					"map_to":   "targets",
-					"name":     "Targets",
-					"private":  false,
-					"required": true,
-					"type":     "list:string",
-				},
-			},
-		},
-		"enabled":   true,
-		"protocols": nil,
-		"requirements": map[string]any{
-			"details":              "",
-			"packages_recommended": []any{},
-			"packages_required":    []any{},
-		},
-		"secure_protocols": []string{"burstsms"},
-		"service_name":     "Burst SMS",
-		"service_url":      "https://burstsms.com/",
-		"setup_url":        "https://appriseit.com/services/burstsms/",
-	})
 }

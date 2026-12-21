@@ -1,0 +1,13 @@
+[
+  {
+    "name": "base-url-and-recipients",
+    "url": "infobip://sample-key@sandbox/15551231234?to=%2b15557654321&from=Ops",
+    "body": "Server online",
+    "title": "Status"
+  },
+  {
+    "name": "full-base-url",
+    "url": "infobip://sandbox.api.infobip.com/15551231234?key=sample-key",
+    "body": "Status restored"
+  }
+]

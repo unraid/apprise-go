@@ -19,7 +19,23 @@
     "name": "batch-validity",
     "requests": [
       {
-        "body": "countrycode=us&message=hello&from=Acme&to=15551231234%2C15557654321",
+        "body": "countrycode=us&message=hello&from=Acme&to=15551231234%2C15557654321&validity=10",
+        "headers": {
+          "accept": "application/json",
+          "authorization": "Basic YXBpa2V5MTIzOnNlY3JldDQ1Ng==",
+          "content-type": "application/x-www-form-urlencoded",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://api.transmitsms.com/send-sms.json"
+      }
+    ]
+  },
+  {
+    "name": "kudosity-alias",
+    "requests": [
+      {
+        "body": "countrycode=us&message=Status+restored&from=Acme&to=15551231234",
         "headers": {
           "accept": "application/json",
           "authorization": "Basic YXBpa2V5MTIzOnNlY3JldDQ1Ng==",

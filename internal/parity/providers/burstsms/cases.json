@@ -12,5 +12,10 @@
     "body": "hello",
     "title": "",
     "type": "warning"
+  },
+  {
+    "name": "kudosity-alias",
+    "url": "kudosity://Acme/15551231234?key=apikey123&secret=secret456",
+    "body": "Status restored"
   }
 ]

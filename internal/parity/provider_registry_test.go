@@ -28,6 +28,8 @@ var providerBuilders = map[string]buildTargetFunc{
 	"opush":         func(p *notify.ParsedURL) (requestSender, error) { return notify.NewOpushTarget(p) },
 	"notifyapp":     func(p *notify.ParsedURL) (requestSender, error) { return notify.NewNotifyAppTarget(p) },
 	"anypush":       func(p *notify.ParsedURL) (requestSender, error) { return notify.NewAnypushTarget(p) },
+	"nextmsg":       func(p *notify.ParsedURL) (requestSender, error) { return notify.NewNextMsgTarget(p) },
+	"infobip":       func(p *notify.ParsedURL) (requestSender, error) { return notify.NewInfobipTarget(p) },
 	"notifly":       func(p *notify.ParsedURL) (requestSender, error) { return notify.NewNotiflyTarget(p) },
 	"cliq":          func(p *notify.ParsedURL) (requestSender, error) { return notify.NewCliqTarget(p) },
 	"github":        func(p *notify.ParsedURL) (requestSender, error) { return notify.NewGitHubTarget(p) },

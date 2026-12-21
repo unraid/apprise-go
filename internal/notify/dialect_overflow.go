@@ -9,6 +9,10 @@ import (
 
 func dialectFor(schema, format string) func(string) string {
 	switch schema {
+	case "nextmsg":
+		if format == "markdown" {
+			return convertNextMsgDialect
+		}
 	case "slack":
 		if format == "markdown" {
 			return commonMarkToSlack

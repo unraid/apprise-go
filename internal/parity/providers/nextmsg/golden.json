@@ -1,0 +1,56 @@
+[
+  {
+    "name": "default-channel",
+    "requests": [
+      {
+        "body": "{\"message\": \"Build finished\"}",
+        "headers": {
+          "accept": "application/json",
+          "authorization": "Bearer nextmsg_live_0123456789abcdef0123456789abcdef0123456789abcdef",
+          "content-type": "application/json",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://api.nextmsg.app/v1/send"
+      }
+    ]
+  },
+  {
+    "name": "multiple-channels-and-title",
+    "requests": [
+      {
+        "body": "{\"message\": \"**Release \\\\*ready\\\\***\\nBuild #7 (main)\", \"channel\": \"ci\"}",
+        "headers": {
+          "accept": "application/json",
+          "authorization": "Bearer nextmsg_live_0123456789abcdef0123456789abcdef0123456789abcdef",
+          "content-type": "application/json",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://api.nextmsg.app/v1/send"
+      },
+      {
+        "body": "{\"message\": \"**Release \\\\*ready\\\\***\\nBuild #7 (main)\", \"channel\": \"builds\"}",
+        "headers": {
+          "accept": "application/json",
+          "authorization": "Bearer nextmsg_live_0123456789abcdef0123456789abcdef0123456789abcdef",
+          "content-type": "application/json",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://api.nextmsg.app/v1/send"
+      },
+      {
+        "body": "{\"message\": \"**Release \\\\*ready\\\\***\\nBuild #7 (main)\", \"channel\": \"deploys\"}",
+        "headers": {
+          "accept": "application/json",
+          "authorization": "Bearer nextmsg_live_0123456789abcdef0123456789abcdef0123456789abcdef",
+          "content-type": "application/json",
+          "user-agent": "Apprise"
+        },
+        "method": "POST",
+        "url": "https://api.nextmsg.app/v1/send"
+      }
+    ]
+  }
+]
