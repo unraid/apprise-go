@@ -19,8 +19,6 @@ func TestEmailReplyDeliveryRequests(t *testing.T) {
 	} {
 		for _, tt := range []struct{ name, reply, senderName, expectedName string }{
 			{"bare", "reply@example.com", "", sesDefaultFromName},
-			{"double-quoted-bare", `"reply@example.com"`, "", sesDefaultFromName},
-			{"single-quoted-bare", "'reply@example.com'", "", sesDefaultFromName},
 			{"colon", "Ops:reply@example.com", "", "Ops"},
 			{"spaced-colon", "Ops Team:reply@example.com", "", "Ops Team"},
 			{"bracketed", "Ops Team <reply@example.com>", "", "Ops Team"},
@@ -154,6 +152,11 @@ func TestEmailReplyRejectsQuotedLocalPart(t *testing.T) {
 			{"single-quoted", "'reply'@example.com"},
 			{"bracketed-double-quoted", `Ops <"reply"@example.com>`},
 			{"bracketed-single-quoted", "Ops <'reply'@example.com>"},
+			{"double-quoted-address", `"reply@example.com"`},
+			{"single-quoted-address", "'reply@example.com'"},
+			{"trailing-quote", `reply@example.com"`},
+			{"non-ascii-address", "İreply@example.com"},
+			{"unicode-space-only", "Ops\u2003reply@example.com"},
 		} {
 			t.Run(provider.name+"/"+tt.name, func(t *testing.T) {
 				parsed, err := ParseURL(provider.rawURL + "?reply=" + url.QueryEscape(tt.reply))
