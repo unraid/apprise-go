@@ -64,23 +64,30 @@ var barkListDelimiters = regexp.MustCompile(`[\[\];,\s]+`)
 
 type BarkTarget struct {
 	deliveryTracker
-	targets      []string
-	host         string
-	port         int
-	secure       bool
-	user         string
-	password     string
-	includeImage bool
-	sound        string
-	category     string
-	group        string
-	level        string
-	click        string
-	icon         string
-	call         bool
-	badge        int
-	volume       int
-	notifyFormat string
+	targets            []string
+	host               string
+	port               int
+	secure             bool
+	user               string
+	password           string
+	includeImage       bool
+	sound              string
+	category           string
+	group              string
+	level              string
+	click              string
+	icon               string
+	call               bool
+	badge              *int
+	volume             *int
+	subtitle           string
+	copy               string
+	action             string
+	archive            *bool
+	ttl                *int
+	notificationID     string
+	deleteNotification bool
+	notifyFormat       string
 
 	// encryptionKey switches the wire payload to Bark's AES-GCM envelope.
 	encryptionKey string
@@ -102,6 +109,21 @@ func NewBarkTarget(target *ParsedURL) (*BarkTarget, error) {
 
 	badge := parseIntInRange(target.Query["badge"], 0, 1<<31-1)
 	volume := parseIntInRange(target.Query["volume"], 0, 10)
+	ttl := parseIntInRange(target.Query["ttl"], 1, int(^uint(0)>>1))
+	action := strings.ToLower(strings.TrimSpace(target.Query["action"]))
+	if action != "alert" && action != "none" {
+		action = ""
+	}
+	var archive *bool
+	if raw := target.Query["archive"]; raw != "" {
+		enabled := parseBool(raw, false)
+		archive = &enabled
+	}
+	id := strings.TrimSpace(target.Query["id"])
+	deleteNotification := parseBool(target.Query["delete"], false)
+	if deleteNotification && id == "" {
+		return nil, fmt.Errorf("Bark delete requires a notification ID")
+	}
 
 	// Encryption is off unless an encryption key was explicitly given.
 	// AES-GCM only accepts 128/192/256-bit (16/24/32 byte) ASCII keys.
@@ -123,24 +145,31 @@ func NewBarkTarget(target *ParsedURL) (*BarkTarget, error) {
 	// of a configuration file behaving identically either way. The guard
 	// lives on the send path instead.
 	return &BarkTarget{
-		targets:       targets,
-		host:          target.Host,
-		port:          target.Port,
-		secure:        strings.ToLower(target.Scheme) == "barks",
-		user:          target.User,
-		password:      target.Password,
-		includeImage:  includeImage,
-		sound:         sound,
-		category:      strings.TrimSpace(target.Query["category"]),
-		group:         strings.TrimSpace(target.Query["group"]),
-		level:         level,
-		click:         strings.TrimSpace(target.Query["click"]),
-		icon:          strings.TrimSpace(target.Query["icon"]),
-		call:          parseBool(target.Query["call"], false),
-		badge:         badge,
-		volume:        volume,
-		notifyFormat:  normalizeNotifyFormat(targetNotifyFormat(target)),
-		encryptionKey: encryptionKey,
+		targets:            targets,
+		host:               target.Host,
+		port:               target.Port,
+		secure:             strings.ToLower(target.Scheme) == "barks",
+		user:               target.User,
+		password:           target.Password,
+		includeImage:       includeImage,
+		sound:              sound,
+		category:           strings.TrimSpace(target.Query["category"]),
+		group:              strings.TrimSpace(target.Query["group"]),
+		level:              level,
+		click:              strings.TrimSpace(target.Query["click"]),
+		icon:               strings.TrimSpace(target.Query["icon"]),
+		call:               parseBool(target.Query["call"], false),
+		badge:              badge,
+		volume:             volume,
+		subtitle:           target.Query["subtitle"],
+		copy:               target.Query["copy"],
+		action:             action,
+		archive:            archive,
+		ttl:                ttl,
+		notificationID:     id,
+		deleteNotification: deleteNotification,
+		notifyFormat:       normalizeNotifyFormat(targetNotifyFormat(target)),
+		encryptionKey:      encryptionKey,
 	}, nil
 }
 
@@ -202,8 +231,8 @@ func (b *BarkTarget) buildRequestForTarget(deviceKey, body, title string, notify
 	if b.click != "" {
 		pairs = append(pairs, jsonPair{"url", b.click})
 	}
-	if b.badge > 0 {
-		pairs = append(pairs, jsonPair{"badge", b.badge})
+	if b.badge != nil {
+		pairs = append(pairs, jsonPair{"badge", *b.badge})
 	}
 	if b.level != "" {
 		pairs = append(pairs, jsonPair{"level", b.level})
@@ -214,11 +243,40 @@ func (b *BarkTarget) buildRequestForTarget(deviceKey, body, title string, notify
 	if b.group != "" {
 		pairs = append(pairs, jsonPair{"group", b.group})
 	}
-	if b.volume > 0 {
-		pairs = append(pairs, jsonPair{"volume", b.volume})
+	if b.volume != nil {
+		pairs = append(pairs, jsonPair{"volume", *b.volume})
 	}
 	if b.call {
 		pairs = append(pairs, jsonPair{"call", 1})
+	}
+
+	if b.subtitle != "" {
+		pairs = append(pairs, jsonPair{"subtitle", b.subtitle})
+	}
+	if b.copy != "" {
+		pairs = append(pairs, jsonPair{"copy", b.copy})
+	}
+	if b.action != "" {
+		pairs = append(pairs, jsonPair{"action", b.action})
+	}
+	if b.archive != nil {
+		flag := "0"
+		if *b.archive {
+			flag = "1"
+		}
+		pairs = append(pairs, jsonPair{"isArchive", flag})
+	}
+	if b.ttl != nil {
+		pairs = append(pairs, jsonPair{"ttl", strconv.Itoa(*b.ttl)})
+	}
+
+	routing := map[string]any{"device_key": deviceKey}
+	if b.notificationID != "" {
+		routing["id"] = b.notificationID
+		pairs = append(pairs, jsonPair{"id", b.notificationID})
+	}
+	if b.deleteNotification {
+		routing["delete"] = "1"
 	}
 
 	var data []byte
@@ -229,21 +287,18 @@ func (b *BarkTarget) buildRequestForTarget(deviceKey, body, title string, notify
 		if err != nil {
 			return RequestSpec{}, err
 		}
-		encrypted, err := json.Marshal(map[string]any{
-			"device_key": deviceKey,
-			"ciphertext": ciphertext,
-			"iv":         iv,
-		})
+		routing["ciphertext"] = ciphertext
+		routing["iv"] = iv
+		encrypted, err := json.Marshal(routing)
 		if err != nil {
 			return RequestSpec{}, err
 		}
 		data = encrypted
 	} else {
-		payload := map[string]any{"device_key": deviceKey}
 		for _, pair := range pairs {
-			payload[pair.key] = pair.value
+			routing[pair.key] = pair.value
 		}
-		plain, err := json.Marshal(payload)
+		plain, err := json.Marshal(routing)
 		if err != nil {
 			return RequestSpec{}, err
 		}
@@ -361,19 +416,12 @@ func parseList(raw string) []string {
 	return result
 }
 
-func parseIntInRange(raw string, min, max int) int {
-	raw = strings.TrimSpace(raw)
-	if raw == "" {
-		return 0
+func parseIntInRange(raw string, min, max int) *int {
+	value, err := strconv.Atoi(strings.TrimSpace(raw))
+	if err != nil || value < min || value > max {
+		return nil
 	}
-	value, err := strconv.Atoi(raw)
-	if err != nil {
-		return 0
-	}
-	if value < min || value > max {
-		return 0
-	}
-	return value
+	return &value
 }
 
 func init() {
@@ -382,6 +430,13 @@ func init() {
 		"category":           "native",
 		"details": map[string]any{
 			"args": map[string]any{
+				"subtitle": map[string]any{"map_to": "subtitle", "name": "Subtitle", "private": false, "required": false, "type": "string"},
+				"copy":     map[string]any{"map_to": "copy", "name": "Copy Content", "private": false, "required": false, "type": "string"},
+				"action":   map[string]any{"map_to": "action", "name": "Action", "private": false, "required": false, "type": "choice:string", "values": []any{"alert", "none"}},
+				"archive":  map[string]any{"default": true, "map_to": "archive", "name": "Archive", "private": false, "required": false, "type": "bool"},
+				"ttl":      map[string]any{"map_to": "ttl", "min": 1, "name": "Time To Live", "private": false, "required": false, "type": "int"},
+				"id":       map[string]any{"map_to": "notification_id", "name": "Notification ID", "private": false, "required": false, "type": "string"},
+				"delete":   map[string]any{"default": false, "map_to": "delete", "name": "Delete Notification", "private": false, "required": false, "type": "bool"},
 				"badge": map[string]any{
 					"map_to":   "badge",
 					"min":      0,
