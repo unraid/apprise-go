@@ -3,6 +3,12 @@
 This project maintains its own release version. Compatibility with upstream
 `caronc/apprise` releases is tracked separately via
 `internal/version.UpstreamVersion`.
+## 0.4.2 (2026-12-21)
+
+### Features
+
+- port Apprise 2.4.0 (#145)
+
 ## 0.4.1 (2026-11-25)
 
 ### Features
