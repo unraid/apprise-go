@@ -54,3 +54,81 @@ func TestNtfyRetriesOnlyUnsentAttachments(t *testing.T) {
 		t.Fatalf("sent %v, want %v", sent, want)
 	}
 }
+
+func TestNtfyQueryTokenRouting(t *testing.T) {
+	const token = "tk_synthetic"
+	cases := []struct {
+		name      string
+		url       string
+		endpoint  string
+		topics    []string
+		auth      string
+		rejection string
+	}{
+		{
+			name:      "invalid private hostname with query token",
+			url:       "ntfys://-bad.example/alerts?token=" + token,
+			rejection: "invalid hostname for a private ntfy server",
+		},
+		{
+			name:     "invalid hostname without credentials",
+			url:      "ntfys://-bad.example/alerts",
+			endpoint: "https://ntfy.sh/",
+			topics:   []string{"alerts"},
+		},
+		{
+			name:     "explicit cloud with query token",
+			url:      "ntfys://-bad.example/alerts?mode=cloud&token=" + token,
+			endpoint: "https://ntfy.sh/",
+			topics:   []string{"alerts"},
+			auth:     "Bearer " + token,
+		},
+		{
+			name:     "cloud shorthand with query token",
+			url:      "ntfys://alerts?token=" + token + "&to=backup",
+			endpoint: "https://ntfy.sh/",
+			topics:   []string{"alerts", "backup"},
+			auth:     "Bearer " + token,
+		},
+		{
+			name:     "valid private hostname with query token",
+			url:      "ntfys://private.example/alerts?token=" + token,
+			endpoint: "https://private.example/",
+			topics:   []string{"alerts"},
+			auth:     "Bearer " + token,
+		},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			parsed, err := ParseURL(tc.url)
+			if err != nil {
+				t.Fatal(err)
+			}
+			sender, err := NewTarget(parsed)
+			if tc.rejection != "" {
+				if err == nil || err.Error() != tc.rejection {
+					t.Fatalf("routing error = %v, want %q", err, tc.rejection)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatal(err)
+			}
+			target := sender.(*NtfyTarget)
+			if !slices.Equal(target.topics, tc.topics) {
+				t.Errorf("topics = %v, want %v", target.topics, tc.topics)
+			}
+			spec, err := target.BuildRequest("body", "title", NotifyInfo)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if spec.URL != tc.endpoint {
+				t.Errorf("endpoint = %q, want %q", spec.URL, tc.endpoint)
+			}
+			if auth := spec.Headers["Authorization"]; auth != tc.auth {
+				t.Errorf("authorization header = %q, want %q", auth, tc.auth)
+			}
+		})
+	}
+}

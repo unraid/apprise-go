@@ -51,11 +51,14 @@ func NewNtfyTarget(target *ParsedURL) (*NtfyTarget, error) {
 	validHost := isValidHostname(strings.TrimSpace(target.Host))
 	user := strings.TrimSpace(target.User)
 	password := target.Password
+	token := strings.TrimSpace(target.Query["token"])
 
 	mode := NtfyMode(strings.ToLower(strings.TrimSpace(target.Query["mode"])))
 	if mode == "" {
 		mode = NtfyModeCloud
-		if user != "" || password != "" || (validHost && len(pathTopics) != 0) {
+		// A path with a query token can identify a private destination. An
+		// invalid server hostname must not reroute its credentials to ntfy.sh.
+		if user != "" || password != "" || (len(pathTopics) != 0 && (validHost || token != "")) {
 			mode = NtfyModePrivate
 		}
 	}
@@ -78,7 +81,6 @@ func NewNtfyTarget(target *ParsedURL) (*NtfyTarget, error) {
 	})
 
 	includeImage := parseBool(target.Query["image"], true)
-	token := strings.TrimSpace(target.Query["token"])
 	authType := strings.ToLower(strings.TrimSpace(target.Query["auth"]))
 	if authType == "" {
 		authType = "basic"
