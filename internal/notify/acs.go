@@ -61,16 +61,12 @@ type acsMessage struct {
 	ReplyTo         []acsAddress    `json:"replyTo,omitempty"`
 }
 
-func NewACSTarget(parsed *ParsedURL) (*ACSTarget, error) {
-	fromValue := parsed.Query["from"]
+func acsURLInputs(parsed *ParsedURL) (fromValue, key, endpoint string, to []string) {
+	fromValue = parsed.Query["from"]
 	if fromValue == "" && parsed.User != "" && parsed.Host != "" {
 		fromValue = parsed.User + "@" + parsed.Host
 	}
-	from, ok := normalizedEmailAddress(fromValue)
-	if !ok {
-		return nil, fmt.Errorf("ACS requires a valid sender email")
-	}
-	key, endpoint := parsed.Query["key"], parsed.Query["endpoint"]
+	key, endpoint = parsed.Query["key"], parsed.Query["endpoint"]
 	entries := strings.Split(strings.TrimLeft(parsed.Path, "/"), "/")
 	var keyParts []string
 	for len(entries) > 0 && (key == "" || endpoint == "") {
@@ -88,6 +84,28 @@ func NewACSTarget(parsed *ParsedURL) (*ACSTarget, error) {
 	if key == "" {
 		key = strings.Join(keyParts, "/")
 	}
+	to = append(splitPath(strings.Join(entries, "/")), strings.FieldsFunc(parsed.Query["to"], acsAddressSeparator)...)
+	return fromValue, key, endpoint, to
+}
+
+func applyACSOverrides(parsed *ParsedURL, values map[string]SchemaValue) {
+	from, key, endpoint, targets := acsURLInputs(parsed)
+	for field, value := range map[string]string{"from_email": from, "access_key": key, "endpoint": endpoint} {
+		if value == "" {
+			values[field] = schemaValueAny(nil)
+		} else {
+			values[field] = schemaValueString(value)
+		}
+	}
+	values["targets"] = schemaValueList(append([]string{}, targets...))
+}
+
+func NewACSTarget(parsed *ParsedURL) (*ACSTarget, error) {
+	fromValue, key, endpoint, to := acsURLInputs(parsed)
+	from, ok := normalizedEmailAddress(fromValue)
+	if !ok {
+		return nil, fmt.Errorf("ACS requires a valid sender email")
+	}
 	secret, err := base64.StdEncoding.DecodeString(key)
 	if err != nil || len(secret) == 0 || strings.ContainsAny(key, "\r\n") {
 		return nil, fmt.Errorf("invalid ACS access key")
@@ -98,7 +116,6 @@ func NewACSTarget(parsed *ParsedURL) (*ACSTarget, error) {
 	}
 
 	target := &ACSTarget{from: from, host: strings.ToLower(match[1]), signingKey: secret, parsed: parsed, names: map[string]string{}}
-	to := append(splitPath(strings.Join(entries, "/")), strings.FieldsFunc(parsed.Query["to"], acsAddressSeparator)...)
 	target.recipients = target.addresses(to)
 	if len(to) == 0 {
 		target.recipients = []string{from}

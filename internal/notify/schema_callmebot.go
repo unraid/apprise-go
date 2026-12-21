@@ -1,6 +1,9 @@
 package notify
 
 func init() {
+	RegisterSchemaOverride("callmebot", func(target *ParsedURL, values map[string]SchemaValue) {
+		values["mode"] = schemaValueString(target.Query["mode"])
+	})
 	RegisterSchemaEntryOrdered(240, SchemaEntry{
 		"attachment_support": false,
 		"category":           "native",

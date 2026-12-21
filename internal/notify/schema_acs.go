@@ -1,6 +1,7 @@
 package notify
 
 func init() {
+	RegisterSchemaOverride("acs", applyACSOverrides)
 	RegisterSchemaEntryOrdered(239, SchemaEntry{
 		"attachment_support": true,
 		"category":           "native",

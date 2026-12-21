@@ -1,6 +1,8 @@
 package notify
 
 func init() {
+	RegisterSchemaOverride("sparetext", applySparetextOverrides)
+	RegisterSchemaOverride("sparetexts", applySparetextOverrides)
 	RegisterSchemaEntryOrdered(241, SchemaEntry{
 		"attachment_support": true,
 		"category":           "native",

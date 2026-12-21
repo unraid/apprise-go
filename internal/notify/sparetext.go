@@ -20,12 +20,12 @@ type SparetextTarget struct {
 	recipients                           []string
 }
 
-func NewSparetextTarget(parsed *ParsedURL) (*SparetextTarget, error) {
-	entries := splitPath(parsed.Path)
-	key := parsed.Query["key"]
+func sparetextURLInputs(parsed *ParsedURL) (mode, key string, entries []string) {
+	entries = splitPath(parsed.Path)
+	key = parsed.Query["key"]
 	host := parsed.Host
 	official := sparetextHost.MatchString(host)
-	mode := strings.ToLower(strings.TrimSpace(parsed.Query["mode"]))
+	mode = strings.ToLower(strings.TrimSpace(parsed.Query["mode"]))
 	if mode == "" {
 		_, phone := normalizePhone(host)
 		switch {
@@ -40,6 +40,44 @@ func NewSparetextTarget(parsed *ParsedURL) (*SparetextTarget, error) {
 			mode = "cloud"
 		}
 	}
+	switch mode {
+	case "private":
+		if key == "" && len(entries) > 0 {
+			key, entries = entries[0], entries[1:]
+		}
+	case "cloud":
+		switch {
+		case key != "":
+			if !official {
+				entries = append([]string{host}, entries...)
+			}
+		case !official:
+			key = host
+		case len(entries) != 0:
+			key, entries = entries[0], entries[1:]
+		}
+	}
+	return mode, key, entries
+}
+
+func applySparetextOverrides(parsed *ParsedURL, values map[string]SchemaValue) {
+	mode, key, entries := sparetextURLInputs(parsed)
+	values["mode"] = schemaValueString(mode)
+	if key != "" {
+		values["apikey"] = schemaValueString(key)
+	} else {
+		delete(values, "apikey")
+	}
+	if mode == "cloud" {
+		values["host"] = schemaValueAny(nil)
+	}
+	targets := append(entries, parseDelimitedList(parsed.Query["to"])...)
+	values["targets"] = schemaValueList(append([]string{}, targets...))
+}
+
+func NewSparetextTarget(parsed *ParsedURL) (*SparetextTarget, error) {
+	mode, key, entries := sparetextURLInputs(parsed)
+	host := parsed.Host
 	endpoint := "https://sparetext.dev/api/v1"
 	authorization := ""
 	switch mode {
@@ -57,23 +95,10 @@ func NewSparetextTarget(parsed *ParsedURL) (*SparetextTarget, error) {
 			host = "[" + strings.Trim(host, "[]") + "]"
 		}
 		endpoint = scheme + "://" + host + "/api/v1"
-		if key == "" && len(entries) > 0 {
-			key, entries = entries[0], entries[1:]
-		}
 		if parsed.User != "" || parsed.Password != "" {
 			authorization = basicAuthHeader(parsed.User, parsed.Password)
 		}
 	case "cloud":
-		switch {
-		case key != "":
-			if !official {
-				entries = append([]string{host}, entries...)
-			}
-		case !official:
-			key = host
-		case len(entries) != 0:
-			key, entries = entries[0], entries[1:]
-		}
 	default:
 		return nil, fmt.Errorf("invalid Sparetext mode")
 	}
