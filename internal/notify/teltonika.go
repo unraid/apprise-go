@@ -51,7 +51,8 @@ func NewTeltonikaTarget(parsed *ParsedURL) (*TeltonikaTarget, error) {
 	}, nil
 }
 
-func (target *TeltonikaTarget) Send(body, _ string, _ NotifyType) error {
+func (target *TeltonikaTarget) Send(body, title string, _ NotifyType) error {
+	body = mergeTitleBody(title, body)
 	if len(target.recipients) == 0 {
 		return fmt.Errorf("no Teltonika recipients")
 	}
@@ -97,7 +98,7 @@ func (target *TeltonikaTarget) session() (string, error) {
 	data, _ := result["data"].(map[string]any)
 	token, _ = data["token"].(string)
 	if token == "" || strings.ContainsAny(token, "\r\n") {
-		return "", fmt.Errorf("invalid session token in Teltonika login response")
+		return "", fmt.Errorf("invalid session token from Teltonika login")
 	}
 
 	expiry := 300
@@ -141,7 +142,7 @@ func (target *TeltonikaTarget) modemID(token string) (string, error) {
 		}
 	}
 	if modem == "" {
-		return "", fmt.Errorf("missing modem in Teltonika response")
+		return "", fmt.Errorf("no modem returned by Teltonika")
 	}
 	if err := target.store.Set("modem", modem, 24*time.Hour); err != nil {
 		return "", err

@@ -81,7 +81,8 @@ func smsPhones(entries []string, minimum int, includePlus bool) []string {
 	return result
 }
 
-func (target *KaleyraTarget) Send(body, _ string, _ NotifyType) error {
+func (target *KaleyraTarget) Send(body, title string, _ NotifyType) error {
+	body = mergeTitleBody(title, body)
 	if len(target.recipients) == 0 {
 		return fmt.Errorf("no Kaleyra recipients")
 	}

@@ -33,7 +33,8 @@ func NewTelesignTarget(parsed *ParsedURL) (*TelesignTarget, error) {
 	}, nil
 }
 
-func (target *TelesignTarget) Send(body, _ string, _ NotifyType) error {
+func (target *TelesignTarget) Send(body, title string, _ NotifyType) error {
+	body = mergeTitleBody(title, body)
 	return sendSMSRecipients(&target.deliveryTracker, target.recipients, "Telesign", func(recipient string) error {
 		fields := url.Values{"phone_number": {recipient}, "message": {body}, "message_type": {target.messageType}}
 		if target.sender != "" {

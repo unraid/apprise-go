@@ -37,7 +37,8 @@ func NewInfobipTarget(parsed *ParsedURL) (*InfobipTarget, error) {
 	return &InfobipTarget{apiKey: key, host: host, source: strings.TrimSpace(parsed.Query["from"]), targets: recipients}, nil
 }
 
-func (target *InfobipTarget) Send(body, _ string, _ NotifyType) error {
+func (target *InfobipTarget) Send(body, title string, _ NotifyType) error {
+	body = mergeTitleBody(title, body)
 	if len(target.targets) == 0 {
 		return fmt.Errorf("no Infobip recipients")
 	}
@@ -104,7 +105,7 @@ func (target *InfobipTarget) sendMessage(recipient, body string) error {
 		for _, message := range result.Messages {
 			switch message.Status.GroupName {
 			case "UNDELIVERABLE", "EXPIRED", "REJECTED":
-				return fmt.Errorf("message failed at Infobip: %s", message.Status.GroupName)
+				return fmt.Errorf("message failed on Infobip: %s", message.Status.GroupName)
 			}
 		}
 	}

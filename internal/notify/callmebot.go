@@ -91,7 +91,7 @@ func NewCallMeBotTarget(parsed *ParsedURL) (*CallMeBotTarget, error) {
 	}
 	keyless := mode == "telegram" || mode == "call"
 	if !keyless && (apiKey == "" || utf8.RuneCountInString(apiKey) > 128 || strings.ContainsFunc(apiKey, unicode.IsSpace)) {
-		return nil, fmt.Errorf("CallMeBot requires a valid API key")
+		return nil, fmt.Errorf("missing valid CallMeBot API key")
 	}
 
 	target := &CallMeBotTarget{mode: mode, apiKey: apiKey, preview: parseBool(parsed.Query["preview"], false), callOptions: url.Values{}}
@@ -140,7 +140,8 @@ func callMeBotDivider(r rune) bool {
 	return strings.ContainsRune(",;/|[]", r)
 }
 
-func (target *CallMeBotTarget) Send(body, _ string, _ NotifyType) error {
+func (target *CallMeBotTarget) Send(body, title string, _ NotifyType) error {
+	body = mergeTitleBody(title, body)
 	if target.mode == "messenger" {
 		return target.sendRequest(url.Values{"apikey": {target.apiKey}, "text": {body}})
 	}
@@ -196,11 +197,11 @@ func (target *CallMeBotTarget) sendRequest(fields url.Values) error {
 	}
 	for _, failure := range callMeBotErrors {
 		if said(failure) {
-			return fmt.Errorf("CallMeBot did not accept the message: %s", failure)
+			return fmt.Errorf("message rejected by CallMeBot: %s", failure)
 		}
 	}
 	if target.mode == "whatsapp" && !said("message queued") {
-		return fmt.Errorf("CallMeBot did not confirm the message")
+		return fmt.Errorf("message unconfirmed by CallMeBot")
 	}
 	return nil
 }

@@ -50,7 +50,8 @@ func NewGupshupTarget(parsed *ParsedURL) (*GupshupTarget, error) {
 	return &GupshupTarget{app: app, key: key, sender: sender, template: strings.TrimSpace(parsed.Query["template"]), params: params, recipients: smsPhoneTargets(parsed, 10, false)}, nil
 }
 
-func (target *GupshupTarget) Send(body, _ string, notifyType NotifyType) error {
+func (target *GupshupTarget) Send(body, title string, notifyType NotifyType) error {
+	body = mergeTitleBody(title, body)
 	fields := url.Values{"source": {target.sender}, "src.name": {target.app}}
 	endpoint := "https://api.gupshup.io/wa/api/v1/msg"
 	if target.template != "" {

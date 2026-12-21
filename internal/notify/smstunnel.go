@@ -59,7 +59,8 @@ func NewSMSTunnelTarget(parsed *ParsedURL) (*SMSTunnelTarget, error) {
 	return &SMSTunnelTarget{key: key, device: device, recipients: recipients}, nil
 }
 
-func (target *SMSTunnelTarget) Send(body, _ string, _ NotifyType) error {
+func (target *SMSTunnelTarget) Send(body, title string, _ NotifyType) error {
+	body = mergeTitleBody(title, body)
 	return sendSMSRecipients(&target.deliveryTracker, target.recipients, "SMSTunnel", func(recipient string) error {
 		data, err := json.Marshal(struct {
 			To      string `json:"to"`

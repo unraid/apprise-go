@@ -96,7 +96,8 @@ func (target *SparetextTarget) Send(body, title string, kind NotifyType) error {
 	return target.SendWithAttachments(body, title, kind, nil)
 }
 
-func (target *SparetextTarget) SendWithAttachments(body, _ string, _ NotifyType, attachments []Attachment) error {
+func (target *SparetextTarget) SendWithAttachments(body, title string, _ NotifyType, attachments []Attachment) error {
+	body = mergeTitleBody(title, body)
 	if len(target.recipients) == 0 {
 		return fmt.Errorf("no Sparetext recipients")
 	}
@@ -110,7 +111,7 @@ func (target *SparetextTarget) SendWithAttachments(body, _ string, _ NotifyType,
 			continue
 		}
 		if len(attachment.Data) == 0 || len(attachment.Data) > 5*1024*1024 {
-			return fmt.Errorf("Sparetext attachment has an invalid size")
+			return fmt.Errorf("invalid Sparetext attachment size")
 		}
 		key := "media-" + strconv.Itoa(position)
 		id := target.recall(key)
@@ -122,7 +123,7 @@ func (target *SparetextTarget) SendWithAttachments(body, _ string, _ NotifyType,
 			responseMedia, _ := result["media"].(map[string]any)
 			id, _ = responseMedia["id"].(string)
 			if id == "" {
-				return fmt.Errorf("Sparetext attachment upload returned no media ID")
+				return fmt.Errorf("missing media ID in Sparetext attachment upload response")
 			}
 			target.remember(key, id)
 		}

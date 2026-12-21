@@ -119,7 +119,8 @@ func (target *TextbeeTarget) beginNotification(retries bool) {
 	target.scheduledAt = ""
 }
 
-func (target *TextbeeTarget) Send(body, _ string, _ NotifyType) error {
+func (target *TextbeeTarget) Send(body, title string, _ NotifyType) error {
+	body = mergeTitleBody(title, body)
 	if len(target.targets) == 0 {
 		return fmt.Errorf("no textbee recipients")
 	}

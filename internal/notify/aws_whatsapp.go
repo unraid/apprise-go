@@ -83,7 +83,7 @@ func NewAWSWhatsAppTarget(parsed *ParsedURL) (*AWSWhatsAppTarget, error) {
 	region = strings.TrimSpace(cmp.Or(parsed.Query["region"], region))
 	sessionToken := strings.TrimSpace(cmp.Or(parsed.Query["token"], parsed.User))
 	if access == "" || secret == "" || !awsWhatsAppRegion.MatchString(region) || !awsWhatsAppPhoneID.MatchString(fromID) {
-		return nil, fmt.Errorf("AWS WhatsApp requires access credentials, a region and a sender phone ID")
+		return nil, fmt.Errorf("missing AWS WhatsApp access credentials, region or sender phone ID")
 	}
 	if strings.ContainsAny(access+secret+sessionToken, "\r\n") {
 		return nil, fmt.Errorf("invalid AWS WhatsApp credentials")
@@ -131,7 +131,7 @@ func parseAWSWhatsAppParameters(mapping map[string]string) ([]awsWhatsAppParamet
 		params = append(params, parameter)
 	}
 	if named && positional {
-		return nil, false, fmt.Errorf("AWS WhatsApp template parameters must all be positional or all named")
+		return nil, false, fmt.Errorf("cannot mix positional and named AWS WhatsApp template parameters")
 	}
 	slices.SortFunc(params, func(a, b awsWhatsAppParameter) int {
 		if positional && len(a.index) != len(b.index) {
@@ -146,12 +146,13 @@ func (target *AWSWhatsAppTarget) Send(body, title string, notifyType NotifyType)
 	return target.SendWithAttachments(body, title, notifyType, nil)
 }
 
-func (target *AWSWhatsAppTarget) SendWithAttachments(body, _ string, notifyType NotifyType, attachments []Attachment) error {
+func (target *AWSWhatsAppTarget) SendWithAttachments(body, title string, notifyType NotifyType, attachments []Attachment) error {
+	body = mergeTitleBody(title, body)
 	if len(target.recipients) == 0 {
 		return fmt.Errorf("no AWS WhatsApp recipients")
 	}
 	if len(attachments) != 0 && target.bucket == "" {
-		return fmt.Errorf("AWS WhatsApp attachments require a staging bucket")
+		return fmt.Errorf("missing staging bucket for AWS WhatsApp attachments")
 	}
 
 	var messages []whatsAppMessageFields
@@ -261,7 +262,7 @@ func (target *AWSWhatsAppTarget) stageAttachment(index int, attachment Attachmen
 	}
 	id, _ := result["mediaId"].(string)
 	if id == "" {
-		return "", fmt.Errorf("AWS WhatsApp returned no attachment media ID")
+		return "", fmt.Errorf("missing AWS WhatsApp attachment media ID")
 	}
 	target.remember(memo, id)
 	return id, nil

@@ -40,7 +40,8 @@ func NewCMTarget(parsed *ParsedURL) (*CMTarget, error) {
 	return &CMTarget{token: token, sender: sender, channels: channels, recipients: smsPhoneTargets(parsed, 10, false), batchSize: batchSize}, nil
 }
 
-func (target *CMTarget) Send(body, _ string, _ NotifyType) error {
+func (target *CMTarget) Send(body, title string, _ NotifyType) error {
+	body = mergeTitleBody(title, body)
 	if len(target.recipients) == 0 {
 		return fmt.Errorf("no CM.com recipients")
 	}
