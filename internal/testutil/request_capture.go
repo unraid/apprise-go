@@ -157,6 +157,9 @@ func (c *captureTransport) RoundTrip(req *http.Request) (*http.Response, error) 
 	} else if req.URL.Host == "api.lfg.gm" {
 		responseBody = `{"fired":true,"devices":2}`
 		contentType = "application/json"
+	} else if req.URL.Host == "www.pushplus.plus" {
+		responseBody = `{"code":200,"msg":"ok"}`
+		contentType = "application/json"
 	} else if req.URL.Host == "api.wpush.cn" || req.URL.Host == "sctapi.ftqq.com" ||
 		strings.HasSuffix(req.URL.Host, ".push.ft07.com") || strings.HasSuffix(req.URL.Host, ".max.ft07.com") {
 		responseBody = `{"code":0}`

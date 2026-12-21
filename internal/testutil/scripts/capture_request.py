@@ -968,7 +968,7 @@ def capture_request(url, body, title, notify_type, body_format=None, attach=None
             and parsed.path == "/api/send/message"
         ):
             response._content = b'{"code":1000,"msg":"ok"}'
-        elif parsed.netloc == "www.pushplus.plus" and parsed.path == "/send":
+        elif parsed.netloc == "www.pushplus.plus" and parsed.path in ("/send", "/batchSend"):
             response._content = b'{"code":200,"msg":"ok"}'
         elif parsed.netloc == "api2.serwersms.pl" and "/messages/" in parsed.path:
             # SerwerSMS answers 200 and reports the outcome in the body

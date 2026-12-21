@@ -876,16 +876,14 @@
   }
  },
  "pushplus": {
-  "channel": {
-   "aliases": [
-    "wecom"
-   ],
+  "template": {
+   "aliases": [],
    "values": [
-    "wechat",
-    "webhook",
-    "cp",
-    "mail",
-    "sms"
+    "json",
+    "cloudMonitor",
+    "jenkins",
+    "route",
+    "pay"
    ]
   }
  },
@@ -1340,16 +1338,14 @@
   }
  },
  "wecom": {
-  "channel": {
-   "aliases": [
-    "wecom"
-   ],
+  "template": {
+   "aliases": [],
    "values": [
-    "wechat",
-    "webhook",
-    "cp",
-    "mail",
-    "sms"
+    "json",
+    "cloudMonitor",
+    "jenkins",
+    "route",
+    "pay"
    ]
   }
  },
