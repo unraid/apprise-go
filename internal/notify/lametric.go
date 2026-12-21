@@ -204,9 +204,7 @@ func (l *LametricTarget) BuildRequest(body, title string, notifyType NotifyType)
 			l.appID,
 			l.appVer,
 		)
-		if l.apiKey != "" {
-			headers["X-Access-Token"] = l.apiKey
-		}
+		headers["X-Access-Token"] = l.appToken
 		payload = map[string]any{
 			"frames": []map[string]any{
 				{

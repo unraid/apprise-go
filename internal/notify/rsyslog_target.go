@@ -126,7 +126,7 @@ func (r *RSyslogTarget) Send(body, title string, notifyType NotifyType) error {
 	if !ok {
 		return fmt.Errorf("invalid notify type")
 	}
-	priority += r.facility * 8
+	priority += r.facility
 
 	payload := ""
 	if r.logPID {

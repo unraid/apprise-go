@@ -1,7 +1,9 @@
 package notify
 
 import (
+	"encoding/json"
 	"fmt"
+	"net/http"
 	"net/url"
 	"regexp"
 	"strings"
@@ -24,7 +26,7 @@ var (
 	// serverChanMaxTokenRe matches ServerChan Max SendKeys (strictly case-sensitive).
 	serverChanMaxTokenRe = regexp.MustCompile(`^scx-([1-9][0-9]{0,19})-(.+)$`)
 	// serverChanSC3TokenRe matches ServerChan3 SendKeys.
-	serverChanSC3TokenRe = regexp.MustCompile(`^sctp([0-9]+)t`)
+	serverChanSC3TokenRe = regexp.MustCompile(`^sctp([0-9]{1,63})t(.+)$`)
 )
 
 func resolveServerChanEndpoint(rawToken string) (string, string, error) {
@@ -35,7 +37,7 @@ func resolveServerChanEndpoint(rawToken string) (string, string, error) {
 
 	if strings.HasPrefix(token, "scx-") {
 		match := serverChanMaxTokenRe.FindStringSubmatch(token)
-		if len(match) != 3 || strings.ContainsAny(match[2], " \t\r\n/?#\\") {
+		if len(match) != 3 || !serverChanTokenRe.MatchString(token) {
 			return "", "", fmt.Errorf("invalid serverchan max sendkey format")
 		}
 		return token, fmt.Sprintf(serverChanMaxURL, match[1], token), nil
@@ -43,7 +45,7 @@ func resolveServerChanEndpoint(rawToken string) (string, string, error) {
 
 	if strings.HasPrefix(token, "sctp") {
 		match := serverChanSC3TokenRe.FindStringSubmatch(token)
-		if len(match) != 2 || !serverChanTokenRe.MatchString(token) {
+		if len(match) != 3 || !serverChanTokenRe.MatchString(token) {
 			return "", "", fmt.Errorf("invalid serverchan3 sendkey format")
 		}
 		return token, fmt.Sprintf(serverChanSC3URL, match[1], token), nil
@@ -118,7 +120,25 @@ func (s *ServerChanTarget) Send(body, title string, notifyType NotifyType) error
 		return err
 	}
 
-	return SendRequest(spec)
+	request, err := spec.HTTPRequest()
+	if err != nil {
+		return fmt.Errorf("invalid ServerChan request")
+	}
+	response, err := httpClient().Do(request)
+	if err != nil {
+		return fmt.Errorf("ServerChan request failed")
+	}
+	defer response.Body.Close()
+	if response.StatusCode != http.StatusOK {
+		return &HTTPStatusError{StatusCode: response.StatusCode}
+	}
+	var result struct {
+		Code *int `json:"code"`
+	}
+	if err := json.NewDecoder(response.Body).Decode(&result); err != nil || result.Code == nil || *result.Code != 0 {
+		return fmt.Errorf("ServerChan did not acknowledge delivery")
+	}
+	return nil
 }
 
 func init() {
@@ -138,6 +158,7 @@ func init() {
 		},
 		"details": map[string]any{
 			"args": map[string]any{
+				"token": map[string]any{"alias_of": "token"},
 				"cto": map[string]any{
 					"default":  4,
 					"map_to":   "cto",

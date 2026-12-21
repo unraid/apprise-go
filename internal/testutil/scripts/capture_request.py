@@ -105,7 +105,7 @@ KEEP_HEADERS = {
 }
 
 BLUESKY_CREATED_AT = "2024-01-01T00:00:00Z"
-CACHE_VERSION = 29
+CACHE_VERSION = 30
 
 # How many requests still have to fail before the mocks answer normally. Set
 # from --fail-first, and the only way to reach a retry path: every mock here
@@ -505,7 +505,7 @@ def apply_fixed_time():
         home_assistant.uuid4 = fixed_uuid
         pagertree.uuid4 = fixed_uuid
         import importlib
-        for module_name in ("ilert", "incidentio", "squadcast", "wpush", "mobilemessage"):
+        for module_name in ("ilert", "incidentio", "squadcast", "wpush", "mobilemessage", "trigv"):
             importlib.import_module("apprise.plugins." + module_name).uuid4 = fixed_uuid
         matrix_base.uuid = types.SimpleNamespace(uuid4=fixed_uuid)
         # matrix.e2ee uses the original uuid module: one-time key IDs must
@@ -732,7 +732,7 @@ def capture_request(url, body, title, notify_type, body_format=None, attach=None
             response._content = json.dumps({"status":"complete","results":[{"status":"success"} for _ in messages]}).encode("utf-8")
         elif hostname == "api.lfg.gm":
             response._content = b'{"fired":true,"devices":2}'
-        elif hostname == "api.wpush.cn":
+        elif hostname in ("api.wpush.cn", "sctapi.ftqq.com") or hostname.endswith((".push.ft07.com", ".max.ft07.com")):
             response._content = b'{"code":0}'
         elif hostname == "files.slack.com" and parsed.path.startswith("/upload/"):
             response._content = b"OK - 70"

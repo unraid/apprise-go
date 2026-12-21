@@ -3,7 +3,7 @@
     "name": "default_stream",
     "requests": [
       {
-        "body": "subject=apprise+parity&content=hello+from+python&type=stream&to=general",
+        "body": "topic=apprise+parity&content=hello+from+python&type=stream&to=general",
         "headers": {
           "accept": "*/*",
           "authorization": "Basic Z29vYmVyLWJvdEBhY21lLnp1bGlwY2hhdC5jb206MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=",
@@ -19,7 +19,7 @@
     "name": "private_message",
     "requests": [
       {
-        "body": "subject=dm&content=private+hello&type=private&to=jane.doe%40acme.zulipchat.com",
+        "body": "topic=dm&content=private+hello&type=private&to=jane.doe%40acme.zulipchat.com",
         "headers": {
           "accept": "*/*",
           "authorization": "Basic Z29vYmVyLWJvdEBhY21lLnp1bGlwY2hhdC5jb206MDEyMzQ1Njc4OWFiY2RlZjAxMjM0NTY3ODlhYmNkZWY=",

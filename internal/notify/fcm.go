@@ -68,6 +68,11 @@ func NewFCMTarget(target *ParsedURL) (*FCMTarget, error) {
 		if keyfile == "" {
 			return nil, fmt.Errorf("missing keyfile")
 		}
+		switch strings.ToLower(attachmentScheme(keyfile)) {
+		case "", "file", "http", "https":
+		default:
+			return nil, fmt.Errorf("unsupported FCM keyfile scheme")
+		}
 	}
 
 	targets := make([]string, 0, 1)
@@ -485,7 +490,7 @@ func init() {
 					"type":     "string",
 				},
 			},
-			"templates": []any{"{schema}://{project}/{targets}?keyfile={keyfile}", "{schema}://{apikey}/{targets}"},
+			"templates": []any{"{schema}://{project}/{targets}?mode=oauth2&keyfile={keyfile}", "{schema}://{apikey}/{targets}?mode=legacy"},
 			"tokens": map[string]any{
 				"apikey": map[string]any{
 					"map_to":   "apikey",

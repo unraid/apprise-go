@@ -75,7 +75,10 @@ func (z *ZulipTarget) BuildRequest(body, title string, notifyType NotifyType) (R
 	target := z.targets[0]
 
 	payload := url.Values{}
-	payload.Set("subject", title)
+	if title == "" {
+		title = appriseAppDesc
+	}
+	payload.Set("topic", title)
 	payload.Set("content", body)
 	if strings.Contains(target, "@") {
 		payload.Set("type", "private")

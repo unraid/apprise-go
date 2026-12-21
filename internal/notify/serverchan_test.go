@@ -118,9 +118,9 @@ func TestServerChanURLRouting(t *testing.T) {
 			wantURL: "https://12345678901234567890.max.ft07.com/scx-12345678901234567890-AbCdEf.send",
 		},
 		{
-			name:    "max sendkey with underscore and hyphen in secret",
-			rawURL:  "schan://scx-12345-AbCd_Ef-123",
-			wantURL: "https://12345.max.ft07.com/scx-12345-AbCd_Ef-123.send",
+			name:    "max sendkey with a hyphen in secret",
+			rawURL:  "schan://scx-12345-AbCdEf-123",
+			wantURL: "https://12345.max.ft07.com/scx-12345-AbCdEf-123.send",
 		},
 		{
 			name:    "sc3 sendkey",
@@ -204,6 +204,7 @@ func TestServerChanRejectsInvalidSendKeysWithoutLeak(t *testing.T) {
 		{name: "max bare prefix", token: "scx-"},
 		{name: "max uid over 20 digits", token: "scx-123456789012345678901-abc"},
 		{name: "max whitespace secret", token: "scx-12345-   "},
+		{name: "max underscore in secret", token: "scx-12345-AbCd_Ef"},
 		{name: "max slash in secret", token: "scx-12345-foo/bar"},
 		{name: "max query in secret", token: "scx-12345-foo?x=1"},
 		{name: "sc3 non-numeric uid", token: "sctpabc"},
