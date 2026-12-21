@@ -10,5 +10,17 @@
     "url": "synologys://user:pass@chat.local/token/prefix?file_url=https://example.com/file.txt&+X-Trace=abc",
     "body": "hello from python",
     "title": "apprise parity"
+  },
+  {
+    "name": "token-query-with-path",
+    "url": "synologys://example.org/notify%20here?token=abc123",
+    "body": "body",
+    "title": "title"
+  },
+  {
+    "name": "encoded-path-token",
+    "url": "synologys://example.org/abc%3F123/notify%20here",
+    "body": "body",
+    "title": "title"
   }
 ]

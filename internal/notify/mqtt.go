@@ -157,7 +157,7 @@ func init() {
 				},
 			},
 			"kwargs":    map[string]any{},
-			"templates": []any{"{schema}://{user}@{host}/{topic}", "{schema}://{user}@{host}:{port}/{topic}", "{schema}://{user}:{password}@{host}/{topic}", "{schema}://{user}:{password}@{host}:{port}/{topic}"},
+			"templates": []any{"{schema}://{host}/{topic}", "{schema}://{host}:{port}/{topic}", "{schema}://{user}@{host}/{topic}", "{schema}://{user}@{host}:{port}/{topic}", "{schema}://{user}:{password}@{host}/{topic}", "{schema}://{user}:{password}@{host}:{port}/{topic}"},
 			"tokens": map[string]any{
 				"host": map[string]any{
 					"map_to":   "host",
@@ -170,7 +170,7 @@ func init() {
 					"map_to":   "password",
 					"name":     "Password",
 					"private":  true,
-					"required": true,
+					"required": false,
 					"type":     "string",
 				},
 				"port": map[string]any{
@@ -210,7 +210,7 @@ func init() {
 					"map_to":   "user",
 					"name":     "User Name",
 					"private":  false,
-					"required": true,
+					"required": false,
 					"type":     "string",
 				},
 			},

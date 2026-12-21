@@ -26,17 +26,15 @@ func NewSynologyTarget(target *ParsedURL) (*SynologyTarget, error) {
 	}
 
 	token := strings.TrimSpace(target.Query["token"])
-	fullpath := ""
+	fullpath := target.Path
 	if token == "" {
-		entries := splitPath(target.Path)
-		if len(entries) == 0 {
-			return nil, fmt.Errorf("missing token")
+		rawToken, remaining, _ := strings.Cut(strings.TrimPrefix(target.Path, "/"), "/")
+		var err error
+		token, err = url.PathUnescape(rawToken)
+		if err != nil {
+			return nil, fmt.Errorf("invalid Synology token")
 		}
-		token = entries[0]
-		entries = entries[1:]
-		if len(entries) > 0 {
-			fullpath = "/" + strings.Join(entries, "/")
-		}
+		fullpath = "/" + remaining
 	}
 	if token == "" {
 		return nil, fmt.Errorf("missing token")
@@ -262,8 +260,9 @@ func init() {
 					"type":     "string",
 				},
 			},
-			"templates": []any{"{schema}://{host}/{token}", "{schema}://{host}:{port}/{token}", "{schema}://{user}@{host}/{token}", "{schema}://{user}@{host}:{port}/{token}", "{schema}://{user}:{password}@{host}/{token}", "{schema}://{user}:{password}@{host}:{port}/{token}"},
+			"templates": []any{"{schema}://{host}/{token}", "{schema}://{host}:{port}/{token}", "{schema}://{user}@{host}/{token}", "{schema}://{user}@{host}:{port}/{token}", "{schema}://{user}:{password}@{host}/{token}", "{schema}://{user}:{password}@{host}:{port}/{token}", "{schema}://{user}:{password}@{host}:{port}/{token}{path}"},
 			"tokens": map[string]any{
+				"path": map[string]any{"default": "/", "map_to": "fullpath", "name": "Path", "private": false, "required": false, "type": "string"},
 				"host": map[string]any{
 					"map_to":   "host",
 					"name":     "Hostname",

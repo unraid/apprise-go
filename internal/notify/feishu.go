@@ -3,6 +3,7 @@ package notify
 import (
 	"encoding/json"
 	"fmt"
+	"net/http"
 	"regexp"
 	"strings"
 )
@@ -12,7 +13,8 @@ const feishuURL = "https://open.feishu.cn/open-apis/bot/v2/hook/%s/"
 var feishuTokenPattern = regexp.MustCompile(`(?i)^[A-Z0-9_-]+$`)
 
 type FeishuTarget struct {
-	token string
+	token  string
+	parsed *ParsedURL
 }
 
 func NewFeishuTarget(target *ParsedURL) (*FeishuTarget, error) {
@@ -28,20 +30,50 @@ func NewFeishuTarget(target *ParsedURL) (*FeishuTarget, error) {
 		return nil, fmt.Errorf("invalid token")
 	}
 
-	return &FeishuTarget{token: token}, nil
+	return &FeishuTarget{token: token, parsed: target}, nil
 }
 
 func (f *FeishuTarget) BuildRequest(body, title string, notifyType NotifyType) (RequestSpec, error) {
+	return buildFeishuWebhookRequest(f.parsed, fmt.Sprintf(feishuURL, f.token), "\r\n", body, title, notifyType)
+}
+
+func buildFeishuWebhookRequest(parsed *ParsedURL, endpoint, separator, body, title string, notifyType NotifyType) (RequestSpec, error) {
 	message := body
 	if title != "" {
-		message = title + "\r\n" + body
+		message = title + separator + body
 	}
 
 	payload := map[string]any{
 		"msg_type": "text",
-		"content": map[string]string{
-			"text": message,
-		},
+		"content":  map[string]string{"text": message},
+	}
+	if parsed != nil && targetNotifyFormat(parsed) == "markdown" {
+		if title == "" {
+			title = appriseAppDesc
+		}
+		color := "blue"
+		switch notifyType {
+		case NotifySuccess:
+			color = "green"
+		case NotifyWarning:
+			color = "orange"
+		case NotifyFailure:
+			color = "red"
+		}
+		payload = map[string]any{
+			"msg_type": "interactive",
+			"card": map[string]any{
+				"config": map[string]bool{"wide_screen_mode": true},
+				"header": map[string]any{
+					"title":    map[string]string{"tag": "plain_text", "content": title},
+					"template": color,
+				},
+				"elements": []any{map[string]any{
+					"tag":  "div",
+					"text": map[string]string{"tag": "lark_md", "content": body},
+				}},
+			},
+		}
 	}
 
 	data, err := json.Marshal(payload)
@@ -49,11 +81,9 @@ func (f *FeishuTarget) BuildRequest(body, title string, notifyType NotifyType) (
 		return RequestSpec{}, err
 	}
 
-	_ = notifyType
-
 	return RequestSpec{
 		Method: "POST",
-		URL:    fmt.Sprintf(feishuURL, f.token),
+		URL:    endpoint,
 		Headers: map[string]string{
 			"User-Agent":   "Apprise",
 			"Accept":       "*/*",
@@ -69,7 +99,29 @@ func (f *FeishuTarget) Send(body, title string, notifyType NotifyType) error {
 		return err
 	}
 
-	return SendRequest(spec)
+	return sendFeishuWebhookRequest(spec)
+}
+
+func sendFeishuWebhookRequest(spec RequestSpec) error {
+	request, err := spec.HTTPRequest()
+	if err != nil {
+		return err
+	}
+	response, err := httpClient().Do(request)
+	if err != nil {
+		return err
+	}
+	defer response.Body.Close()
+	if response.StatusCode != http.StatusOK {
+		return &HTTPStatusError{StatusCode: response.StatusCode}
+	}
+	var result struct {
+		Code int `json:"code"`
+	}
+	if err := json.NewDecoder(response.Body).Decode(&result); err == nil && result.Code != 0 {
+		return fmt.Errorf("webhook declined the notification with code %d", result.Code)
+	}
+	return nil
 }
 
 func init() {
@@ -100,7 +152,7 @@ func init() {
 					"name":      "Notify Format",
 					"private":   false,
 					"required":  false,
-					"supported": []any{"text"},
+					"supported": []any{"text", "markdown"},
 					"type":      "choice:string",
 					"values":    []any{"html", "markdown", "text"},
 				},

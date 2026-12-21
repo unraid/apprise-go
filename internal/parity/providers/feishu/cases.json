@@ -12,5 +12,13 @@
     "body": "body",
     "title": "title",
     "type": "success"
+  },
+  {
+    "name": "markdown-card",
+    "url": "feishu://token1234?format=markdown",
+    "body": "Content **bold**",
+    "title": "Report",
+    "type": "warning",
+    "body_format": "markdown"
   }
 ]
