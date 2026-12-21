@@ -949,6 +949,9 @@ var targetBuilders = map[string]buildTargetFunc{
 	"callmemcp":   func(parsed *ParsedURL) (Sender, error) { return NewCallMeMCPTarget(parsed) },
 	"firehydrant": func(parsed *ParsedURL) (Sender, error) { return NewFireHydrantTarget(parsed) },
 	"xmatters":    func(parsed *ParsedURL) (Sender, error) { return NewXMattersTarget(parsed) },
+	"instagram":   func(parsed *ParsedURL) (Sender, error) { return NewInstagramTarget(parsed) },
+	"opsimate":    func(parsed *ParsedURL) (Sender, error) { return NewOpsiMateTarget(parsed) },
+	"opsimates":   func(parsed *ParsedURL) (Sender, error) { return NewOpsiMateTarget(parsed) },
 	"telegram": func(parsed *ParsedURL) (Sender, error) {
 		return NewTelegramTarget(parsed)
 	},

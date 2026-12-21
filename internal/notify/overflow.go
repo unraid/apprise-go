@@ -515,6 +515,9 @@ func OverflowSchemaKnown(schema string) bool {
 // testutil/scripts/overflow_limits.py and checked against it by
 // TestOverflowLimitsMatchUpstream.
 var overflowLimitsBySchema = map[string]overflowLimits{
+	"opsimate":      {bodyMax: 32768, titleMax: 250, lineMax: 0, amalgamateTitle: false, buffer: 0, countThreshold: 130, maxCountWidth: 12, format: "text"},
+	"opsimates":     {bodyMax: 32768, titleMax: 250, lineMax: 0, amalgamateTitle: false, buffer: 0, countThreshold: 130, maxCountWidth: 12, format: "text"},
+	"instagram":     {bodyMax: 1000, titleMax: 0, lineMax: 0, amalgamateTitle: false, buffer: 0, countThreshold: 130, maxCountWidth: 12, format: "text"},
 	"xmatters":      {bodyMax: 32768, titleMax: 250, lineMax: 0, amalgamateTitle: false, buffer: 0, countThreshold: 130, maxCountWidth: 12, format: "text"},
 	"firehydrant":   {bodyMax: 32768, titleMax: 255, lineMax: 0, amalgamateTitle: false, buffer: 0, countThreshold: 130, maxCountWidth: 12, format: "text"},
 	"callmemcp":     {bodyMax: 2000, titleMax: 0, lineMax: 0, amalgamateTitle: false, buffer: 0, countThreshold: 130, maxCountWidth: 12, format: "text"},

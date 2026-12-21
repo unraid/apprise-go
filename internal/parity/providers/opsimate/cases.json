@@ -1,0 +1,14 @@
+[
+  {
+    "name": "trigger",
+    "url": "opsimates://test-key@example.com:8443/prefix?severity=c&+team=ops",
+    "title": "Fixture title",
+    "body": "Fixture body",
+    "type": "failure"
+  },
+  {
+    "name": "resolve",
+    "url": "opsimate://example.com?token=test-key&dedup=incident&action=resolve",
+    "body": "Fixture body"
+  }
+]

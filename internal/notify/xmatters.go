@@ -63,7 +63,7 @@ func NewXMattersTarget(parsed *ParsedURL) (*XMattersTarget, error) {
 
 func (target *XMattersTarget) Send(body, title string, _ NotifyType) error {
 	if title == "" {
-		title = truncateString(body, 250)
+		title = truncateByRunes(body, 250)
 	}
 	payload := map[string]string{"summary": title, "message": body}
 	if len(target.recipients) > 0 {
@@ -77,7 +77,7 @@ func (target *XMattersTarget) Send(body, title string, _ NotifyType) error {
 	if target.authorization != "" {
 		headers["Authorization"] = target.authorization
 	}
-	return sendEventRequest(RequestSpec{
+	return sendRequestAccepting(RequestSpec{
 		Method: http.MethodPost, URL: target.endpoint, Headers: headers, Body: string(data),
-	})
+	}, http.StatusOK, http.StatusCreated, http.StatusAccepted)
 }

@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"net/http"
 	"regexp"
+	"slices"
 	"strings"
 )
 
@@ -78,7 +79,7 @@ func (target *FireHydrantTarget) Send(body, title string, notifyType NotifyType)
 	}
 	level := cmp.Or(target.level, map[NotifyType]string{NotifyWarning: "warn", NotifyFailure: "error"}[notifyType], "info")
 	payload := map[string]any{
-		"summary": cmp.Or(title, truncateString(body, 255)), "body": body,
+		"summary": cmp.Or(title, truncateByRunes(body, 255)), "body": body,
 		"level": strings.ToUpper(level), "status": status, "idempotency_key": target.deduplicationKey(title, body),
 	}
 	annotations := make(map[string]string, len(target.annotations)+1)
@@ -106,15 +107,14 @@ func (target *FireHydrantTarget) Send(body, title string, notifyType NotifyType)
 	if err != nil {
 		return err
 	}
-	return sendEventRequest(RequestSpec{
+	return sendRequestAccepting(RequestSpec{
 		Method: http.MethodPost, URL: "https://signals.firehydrant.com/v1/process/" + target.token,
 		Headers: map[string]string{"User-Agent": "Apprise", "Content-Type": "application/json"},
 		Body:    string(data),
-	})
+	}, http.StatusOK, http.StatusCreated, http.StatusAccepted)
 }
 
-// These workflow trigger APIs accept only 200, 201 and 202 as delivery receipts.
-func sendEventRequest(spec RequestSpec) error {
+func sendRequestAccepting(spec RequestSpec, statuses ...int) error {
 	request, err := spec.HTTPRequest()
 	if err != nil {
 		return err
@@ -124,10 +124,18 @@ func sendEventRequest(spec RequestSpec) error {
 		return err
 	}
 	defer response.Body.Close()
-	switch response.StatusCode {
-	case http.StatusOK, http.StatusCreated, http.StatusAccepted:
-		return nil
-	default:
+	if !slices.Contains(statuses, response.StatusCode) {
 		return &HTTPStatusError{StatusCode: response.StatusCode}
 	}
+	return nil
+}
+
+func truncateByRunes(value string, limit int) string {
+	for offset := range value {
+		if limit == 0 {
+			return value[:offset]
+		}
+		limit--
+	}
+	return value
 }
