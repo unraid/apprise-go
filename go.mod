@@ -15,7 +15,7 @@ require (
 	github.com/Azure/go-amqp v1.7.0
 	github.com/ProtonMail/go-crypto v1.5.2
 	github.com/coder/websocket v1.8.17
-	github.com/decred/dcrd/dcrec/secp256k1/v4 v4.4.0
+	github.com/decred/dcrd/dcrec/secp256k1/v4 v4.4.1
 	github.com/rabbitmq/amqp091-go v1.17.0
 	golang.org/x/text v0.44.0
 	gopkg.in/yaml.v3 v3.0.1
