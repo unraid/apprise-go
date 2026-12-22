@@ -14,7 +14,7 @@ require (
 	fiatjaf.com/nostr v0.0.0-20261218234439-c102cd5491ff
 	github.com/Azure/go-amqp v1.7.0
 	github.com/ProtonMail/go-crypto v1.5.2
-	github.com/coder/websocket v1.8.13
+	github.com/coder/websocket v1.8.17
 	github.com/decred/dcrd/dcrec/secp256k1/v4 v4.4.0
 	github.com/rabbitmq/amqp091-go v1.17.0
 	golang.org/x/text v0.44.0
