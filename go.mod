@@ -11,7 +11,7 @@ require (
 )
 
 require (
-	fiatjaf.com/nostr v0.0.0-20261218234439-c102cd5491ff
+	fiatjaf.com/nostr v0.0.0-20261224050349-8f05cbee13c1
 	github.com/Azure/go-amqp v1.7.0
 	github.com/ProtonMail/go-crypto v1.5.2
 	github.com/coder/websocket v1.8.17

@@ -1,5 +1,7 @@
 fiatjaf.com/nostr v0.0.0-20261218234439-c102cd5491ff h1:MVqe8Nrcs9sRGrmD20s36tYXd2/BGURhHCIIkzYRtck=
 fiatjaf.com/nostr v0.0.0-20261218234439-c102cd5491ff/go.mod h1:b1EIUDnd133Ie8Pg8O/biaKdFyCMz28aD4n64g1GqvM=
+fiatjaf.com/nostr v0.0.0-20261224050349-8f05cbee13c1 h1:tg0VQygyrg7q3fmuYM1lFSuZYitRB9CDzGFHud2KWKg=
+fiatjaf.com/nostr v0.0.0-20261224050349-8f05cbee13c1/go.mod h1:b1EIUDnd133Ie8Pg8O/biaKdFyCMz28aD4n64g1GqvM=
 github.com/Azure/go-amqp v1.7.0 h1:9VlH/LEWr386XWWJRNON0eslFqSClYBXP4HewvIqkDQ=
 github.com/Azure/go-amqp v1.7.0/go.mod h1:pCJaHsvRlmmFUpxyQbh2qPkUFqYJeRBTqJSHKJadvPg=
 github.com/ImVexed/fasturl v0.0.0-20230304231329-4e41488060f3 h1:ClzzXMDDuUbWfNNZqGeYq4PnYOlwlOVIvSyNaIy0ykg=
