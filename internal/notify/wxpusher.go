@@ -3,6 +3,8 @@ package notify
 import (
 	"encoding/json"
 	"fmt"
+	"io"
+	"net/http"
 	"regexp"
 	"sort"
 	"strconv"
@@ -22,6 +24,7 @@ const (
 )
 
 type WxPusherTarget struct {
+	deliveryTracker
 	token       string
 	contentType int
 	topics      []int
@@ -110,18 +113,108 @@ func (w *WxPusherTarget) BuildRequest(body, title string, notifyType NotifyType)
 }
 
 func (w *WxPusherTarget) Send(body, title string, notifyType NotifyType) error {
-	if len(w.users) == 0 && len(w.topics) == 0 {
-		return fmt.Errorf("missing targets")
+	// A batch may be partially accepted. Keep the original targets for the
+	// next notification, but omit acknowledged ones on retries of this piece.
+	batch := *w
+	batch.users = make([]string, 0, len(w.users))
+	batch.topics = make([]int, 0, len(w.topics))
+	pending := make(map[string]bool)
+	for _, user := range w.users {
+		if !w.isDelivered(user) {
+			pending[user] = true
+			batch.users = append(batch.users, user)
+		}
 	}
-
-	spec, err := w.buildRequest(body, title)
+	for _, topic := range w.topics {
+		key := strconv.Itoa(topic)
+		if !w.isDelivered(key) {
+			pending[key] = true
+			batch.topics = append(batch.topics, topic)
+		}
+	}
+	spec, err := batch.BuildRequest(body, title, notifyType)
 	if err != nil {
 		return err
 	}
+	req, err := spec.HTTPRequest()
+	if err != nil {
+		return fmt.Errorf("invalid WxPusher request")
+	}
 
-	_ = notifyType
+	// The JSON body contains the app token. Do not replay it at a redirect.
+	currentHTTPOptionsMu.RLock()
+	options := currentHTTPOptions
+	currentHTTPOptionsMu.RUnlock()
+	options.followRedirect = false
+	resp, err := httpClientForOptions(options).Do(req)
+	if err != nil {
+		return fmt.Errorf("WxPusher request failed")
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return &HTTPStatusError{StatusCode: resp.StatusCode}
+	}
+	const maxReply = 1 << 20
+	reply, err := io.ReadAll(io.LimitReader(resp.Body, maxReply+1))
+	if err != nil || len(reply) > maxReply {
+		return fmt.Errorf("invalid WxPusher response")
+	}
+	return w.checkResponse(reply, pending)
+}
 
-	return SendRequest(spec)
+type wxPusherAck struct {
+	Code    float64         `json:"code"`
+	Success json.RawMessage `json:"success"`
+}
+
+func (a wxPusherAck) accepted() bool {
+	return a.Code == 1000 && (a.Success == nil || string(a.Success) == "true")
+}
+
+func (w *WxPusherTarget) checkResponse(reply []byte, pending map[string]bool) error {
+	var result struct {
+		wxPusherAck
+		Data json.RawMessage `json:"data"`
+	}
+	if json.Unmarshal(reply, &result) != nil || !result.accepted() {
+		return fmt.Errorf("WxPusher did not acknowledge the request")
+	}
+	// Upstream accepts a code-only reply. When target results are present,
+	// match by identifier rather than assuming the order of a mixed batch.
+	if result.Data == nil {
+		return nil
+	}
+	var entries []struct {
+		wxPusherAck
+		UID     string `json:"uid"`
+		TopicID int    `json:"topicId"`
+	}
+	if json.Unmarshal(result.Data, &entries) != nil || len(entries) == 0 {
+		return fmt.Errorf("invalid WxPusher target results")
+	}
+	seen := make(map[string]bool, len(entries))
+	for _, entry := range entries {
+		key := entry.UID
+		if entry.TopicID > 0 && key == "" {
+			key = strconv.Itoa(entry.TopicID)
+		} else if entry.TopicID != 0 || !wxpusherUserRe.MatchString(key) {
+			return fmt.Errorf("invalid WxPusher target")
+		}
+		if _, duplicate := seen[key]; duplicate || !pending[key] {
+			return fmt.Errorf("unexpected WxPusher target")
+		}
+		seen[key] = entry.accepted()
+	}
+	for key, accepted := range seen {
+		if accepted {
+			w.markDelivered(key)
+			delete(pending, key)
+		}
+	}
+	if len(pending) != 0 {
+		return fmt.Errorf("WxPusher did not acknowledge all targets")
+	}
+	return nil
 }
 
 func (w *WxPusherTarget) buildRequest(body, title string) (RequestSpec, error) {
