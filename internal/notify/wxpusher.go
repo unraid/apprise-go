@@ -4,11 +4,13 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"math/big"
 	"net/http"
 	"regexp"
 	"sort"
 	"strconv"
 	"strings"
+	"time"
 )
 
 const wxpusherURL = "https://wxpusher.zjiecode.com/api/send/message"
@@ -146,6 +148,11 @@ func (w *WxPusherTarget) Send(body, title string, notifyType NotifyType) error {
 	options := currentHTTPOptions
 	currentHTTPOptionsMu.RUnlock()
 	options.followRedirect = false
+	// Direct Send calls may lack a dispatch deadline. ResponseHeaderTimeout
+	// alone does not cover reading the acknowledgment body.
+	if options.deadline.IsZero() {
+		options.deadline = time.Now().Add(options.connectTimeout + options.readTimeout)
+	}
 	resp, err := httpClientForOptions(options).Do(req)
 	if err != nil {
 		return fmt.Errorf("WxPusher request failed")
@@ -162,42 +169,75 @@ func (w *WxPusherTarget) Send(body, title string, notifyType NotifyType) error {
 	return w.checkResponse(reply, pending)
 }
 
+// encoding/json normally lets the last occurrence of a field win. Reject
+// ambiguous acknowledgments before recording any recipient for retries.
+type wxPusherField[T any] struct {
+	present bool
+	value   T
+}
+
+func (f *wxPusherField[T]) UnmarshalJSON(raw []byte) error {
+	if f.present {
+		return fmt.Errorf("duplicate WxPusher response field")
+	}
+	f.present = true
+	return json.Unmarshal(raw, &f.value)
+}
+
 type wxPusherAck struct {
-	Code    float64         `json:"code"`
-	Success json.RawMessage `json:"success"`
+	Code    wxPusherField[json.RawMessage] `json:"code"`
+	Success wxPusherField[json.RawMessage] `json:"success"`
 }
 
 func (a wxPusherAck) accepted() bool {
-	return a.Code == 1000 && (a.Success == nil || string(a.Success) == "true")
+	if a.Success.present && string(a.Success.value) != "true" {
+		return false
+	}
+	if len(a.Code.value) > 64 {
+		return false
+	}
+	code := string(a.Code.value)
+	if code == "1000" {
+		return true
+	}
+	// Keep equivalent JSON numbers such as 1000.0 and 1e3, but never
+	// accept a nearby value rounded to 1000. Bound work for huge exponents.
+	if n, err := strconv.ParseFloat(code, 64); err != nil || n != 1000 {
+		return false
+	}
+	n, ok := new(big.Rat).SetString(code)
+	return ok && n.Cmp(big.NewRat(1000, 1)) == 0
+}
+
+type wxPusherEntry struct {
+	wxPusherAck
+	UID     wxPusherField[string] `json:"uid"`
+	TopicID wxPusherField[int]    `json:"topicId"`
 }
 
 func (w *WxPusherTarget) checkResponse(reply []byte, pending map[string]bool) error {
 	var result struct {
 		wxPusherAck
-		Data json.RawMessage `json:"data"`
+		Data wxPusherField[[]wxPusherEntry] `json:"data"`
 	}
 	if json.Unmarshal(reply, &result) != nil || !result.accepted() {
 		return fmt.Errorf("WxPusher did not acknowledge the request")
 	}
 	// Upstream accepts a code-only reply. When target results are present,
 	// match by identifier rather than assuming the order of a mixed batch.
-	if result.Data == nil {
+	if !result.Data.present {
 		return nil
 	}
-	var entries []struct {
-		wxPusherAck
-		UID     string `json:"uid"`
-		TopicID int    `json:"topicId"`
-	}
-	if json.Unmarshal(result.Data, &entries) != nil || len(entries) == 0 {
+	entries := result.Data.value
+	if len(entries) == 0 {
 		return fmt.Errorf("invalid WxPusher target results")
 	}
 	seen := make(map[string]bool, len(entries))
 	for _, entry := range entries {
-		key := entry.UID
-		if entry.TopicID > 0 && key == "" {
-			key = strconv.Itoa(entry.TopicID)
-		} else if entry.TopicID != 0 || !wxpusherUserRe.MatchString(key) {
+		key := entry.UID.value
+		if entry.TopicID.value > 0 && key == "" {
+			key = strconv.Itoa(entry.TopicID.value)
+		} else if entry.TopicID.value != 0 || !wxpusherUserRe.MatchString(key) {
 			return fmt.Errorf("invalid WxPusher target")
 		}
 		if _, duplicate := seen[key]; duplicate || !pending[key] {

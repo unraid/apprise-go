@@ -1,6 +1,7 @@
 package notify
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"io"
@@ -8,6 +9,8 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"testing/synctest"
+	"time"
 )
 
 func TestWxPusherAcknowledgment(t *testing.T) {
@@ -30,6 +33,17 @@ func TestWxPusherAcknowledgment(t *testing.T) {
 	}{
 		{"upstream", 200, `{"code":1000,"msg":"ok"}`, true},
 		{"numeric code", 200, `{"code":1000.0}`, true},
+		{"large exponent", 200, `{"code":1e10000000}`, false},
+		{"numeric exponent", 200, `{"code":1e3}`, true},
+		{"rounded code", 200, `{"code":1000.00000000000001}`, false},
+		{"rounded target code", 200, `{"code":1000,"data":[{"uid":"UID_ONE","code":999.99999999999999},{"topicId":123,"code":1000}]}`, false},
+		{"repeated code", 200, `{"code":1001,"code":1000}`, false},
+		{"repeated flag", 200, `{"code":1000,"success":false,"success":true}`, false},
+		{"repeated data", 200, `{"code":1000,"data":[],"data":[{"uid":"UID_ONE","code":1000},{"topicId":123,"code":1000}]}`, false},
+		{"repeated user", 200, `{"code":1000,"data":[{"uid":"UID_BAD","UID":"UID_ONE","code":1000},{"topicId":123,"code":1000}]}`, false},
+		{"repeated topic", 200, `{"code":1000,"data":[{"uid":"UID_ONE","code":1000},{"topicId":456,"topicId":123,"code":1000}]}`, false},
+		{"repeated target flag", 200, `{"code":1000,"data":[{"uid":"UID_ONE","code":1000,"success":false,"success":true},{"topicId":123,"code":1000}]}`, false},
+		{"repeated target code", 200, `{"code":1000,"data":[{"uid":"UID_ONE","code":1000},{"topicId":123,"code":1001,"code":1000}]}`, false},
 		{"targets", 200, `{"code":1000,"success":true,"data":[{"topicId":123,"code":1000},{"uid":"UID_ONE","code":1000,"success":true}]}`, true},
 		{"other 2xx", 201, `{"code":1000}`, false},
 		{"failed HTTP", 503, `{"code":1000}`, false},
@@ -116,18 +130,56 @@ func TestWxPusherRetryOnlyPendingTargets(t *testing.T) {
 		case 4:
 			wantTopics = nil
 			reply = `{"code":1000,"data":[{"uid":"UID_ONE","code":1000}]}`
+		case 5:
+			// A malformed flag for one target must not undo another target's acknowledgment.
+			reply = `{"code":1000,"data":[{"uid":"UID_ONE","code":1000},{"topicId":123,"code":1000,"success":"false"}]}`
+		case 6:
+			wantUsers = nil
+			reply = `{"code":1000,"data":[{"topicId":123,"code":1000}]}`
 		}
 		if !slices.Equal(payload.Users, wantUsers) || !slices.Equal(payload.Topics, wantTopics) {
 			t.Fatalf("unexpected targets on request %d", calls)
 		}
 		return &http.Response{StatusCode: 200, Body: io.NopCloser(strings.NewReader(reply)), Request: r}, nil
 	})}
-	for _, want := range []int{2, 4, 5} {
+	for _, want := range []int{2, 4, 6, 7} {
 		if err := DispatchSendWithOverflow(target, parsed, "body", "title", NotifyInfo, nil); err != nil {
 			t.Fatal(err)
 		}
 		if calls != want {
 			t.Fatalf("requests=%d, want %d", calls, want)
 		}
+	}
+}
+
+func TestWxPusherResponseBodyDeadline(t *testing.T) {
+	for _, name := range []string{"direct", "configured"} {
+		t.Run(name, func(t *testing.T) {
+			synctest.Test(t, func(t *testing.T) {
+				opts := defaultHTTPOptions()
+				budget := opts.connectTimeout + opts.readTimeout
+				if name == "configured" {
+					budget = time.Second
+					opts.deadline = time.Now().Add(budget)
+				}
+				defer withHTTPOptions(opts)()
+				previous := http.DefaultClient
+				defer func() { http.DefaultClient = previous }()
+				http.DefaultClient = &http.Client{Transport: reviewTransport(func(r *http.Request) (*http.Response, error) {
+					if _, ok := r.Context().Deadline(); !ok {
+						t.Fatal("request body read has no deadline")
+					}
+					reader, writer := io.Pipe()
+					context.AfterFunc(r.Context(), func() { writer.CloseWithError(r.Context().Err()) })
+					return &http.Response{StatusCode: 200, Body: reader, Request: r}, nil
+				})}
+				target := &WxPusherTarget{token: "AT_EXAMPLE", users: []string{"UID_ONE"}}
+				start := time.Now()
+				err := target.Send("body", "title", NotifyInfo)
+				if err == nil || time.Since(start) != budget {
+					t.Fatalf("stalled response: err=%v elapsed=%v, want failure after %v", err, time.Since(start), budget)
+				}
+			})
+		})
 	}
 }
