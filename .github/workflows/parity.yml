@@ -18,7 +18,7 @@ jobs:
     runs-on: ubuntu-latest
     services:
       rabbitmq:
-        image: rabbitmq:4.4.1-management@sha256:61f90c401a5b5ed2486771973ea92ad66046471eacab9c9149f1a6e091c91677
+        image: rabbitmq:4.4.2-management@sha256:bd8ae0ca680050c08d3497cbb1a95b486257d3c1266baf0f67cbbf42c3742f14
         env:
           RABBITMQ_DEFAULT_USER: parity
           RABBITMQ_DEFAULT_PASS: parity-pass
