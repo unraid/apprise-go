@@ -3,6 +3,17 @@
 This project maintains its own release version. Compatibility with upstream
 `caronc/apprise` releases is tracked separately via
 `internal/version.UpstreamVersion`.
+## 0.4.3 (2026-12-29)
+
+### Fixes
+
+- update module github.com/coder/websocket to v1.8.17 (#147)
+- update module github.com/decred/dcrd/dcrec/secp256k1/v4 to v4.4.1 (#148)
+- update module golang.org/x/crypto to v0.62.0 (#135)
+- update fiatjaf.com/nostr digest to 8f05cbe (#150)
+- update github.com/gomarkdown/markdown digest to 2fb8428 (#134)
+- check WxPusher acknowledgments before reporting success (#153)
+
 ## 0.4.2 (2026-12-21)
 
 ### Features
